@@ -1,1 +1,102 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your profile | OvaCare AI</title><link rel="stylesheet" href="styles.css"><script defer src="prototype.js"></script></head><body><header class="shell"><a class="brand" href="index.html"><span class="mark">✿</span><span>OvaCare AI<small>WOMEN’S HEALTH COMPANION</small></span></a><nav aria-label="Main navigation"><a href="index.html"  class=""><span aria-hidden="true">⌂</span>Home</a><a href="cycle.html"  class=""><span aria-hidden="true">◷</span>Cycle</a><a href="chat.html"  class=""><span aria-hidden="true">✦</span>AI Guide</a><a href="health.html"  class=""><span aria-hidden="true">♡</span>Health</a><a href="profile.html" aria-current="page" class="active"><span aria-hidden="true">◎</span>Profile</a></nav><span class="sidebar-note">Team PandaBloom · SDG 3.7</span></header><main><div class="top"><span class="eyebrow">CARE, IN YOUR OWN WORDS</span><span class="pill">Interactive demo</span></div><h1>Your profile</h1><p class="lead">A preview of a place to manage preferences and health history.</p><article class="panel"><h2>Guest demo</h2><p>No account, login, storage or database is connected. All examples are temporary and prewritten.</p><a class="button" href="health.html">Explore the tools →</a></article><footer>Interactive frontend prototype · sample information only · no data is uploaded or saved. Educational content, not diagnosis or emergency care.</footer></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profile | OvaCare AI</title>
+<meta name="description" content="Profile, health overview, language, reminders, privacy, consent and accessibility preferences.">
+<meta name="theme-color" content="#faf7fb">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script defer src="prototype.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<aside class="app-sidebar">
+  <a class="brand" href="index.html" aria-label="OvaCare AI home">
+    <span class="brand-mark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.4"/><path d="M12 9.5C5 8 6 1 11 4c1 .7 1 2 1 3 1-5 8-4 7 1-.2 1-1.5 2-4.5 4 6-1 7 6 2 7-2 .5-3-1-4.5-4.5-1 6-7 7-8 2-.5-2 1-3 4.5-4.5-5 1-7-5-2-6"/></svg></span>
+    <span><span class="brand-name">OvaCare AI</span><span class="brand-tag">Women’s health companion</span></span>
+  </a>
+  <nav class="app-nav" aria-label="Main">
+    <a href="index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6.5H9V21H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+    <a href="cycle.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="M12 12.3c-1.4 1.7-2.1 2.8-2.1 3.7a2.1 2.1 0 0 0 4.2 0c0-.9-.7-2-2.1-3.7Z"/></svg><span>Cycle</span></a>
+    <a href="chat.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.4a8.5 8.5 0 1 1 15.6-4.6Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg><span>AI Guide</span></a>
+    <a href="health.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3.5 12h4.5l2-3.5 3 7 2-3.5h5.5"/></svg><span>Health</span></a>
+    <a href="profile.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1.5a8 8 0 0 1 16 0V21"/></svg><span>Profile</span></a>
+  </nav>
+  <p class="sidebar-foot">Care at every stage.</p>
+</aside>
+<main id="main" class="app-main">
+<header class="profile-head card">
+  <span class="profile-avatar" aria-hidden="true">A</span>
+  <div class="ph-main">
+    <div class="row"><h1>Ayesha</h1><span class="chip chip-sample">Example profile</span></div>
+    <p>26 years · Sylhet · <span lang="bn">বাংলা</span> &amp; English</p>
+  </div>
+  <button type="button" class="secondary" id="signin-btn">Sign in</button>
+</header>
+<p class="profile-note" id="profile-note" aria-live="polite">You’re viewing an example profile. Sign-in isn’t available yet, so nothing you change here is stored.</p>
+
+<section class="section" aria-labelledby="ov-title">
+  <div class="section-head"><h2 id="ov-title">Health overview</h2></div>
+  <div class="ov-grid">
+    <a class="ov-card" href="cycle.html"><span class="icon-tile pink"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="M12 12.3c-1.4 1.7-2.1 2.8-2.1 3.7a2.1 2.1 0 0 0 4.2 0c0-.9-.7-2-2.1-3.7Z"/></svg></span><small>Cycle</small><strong>Day 12</strong><span>Average 28 days</span></a>
+    <a class="ov-card" href="timeline.html"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><small>Latest report</small><strong>CBC · 30 Nov</strong><span>3 results to review</span></a>
+    <a class="ov-card" href="followup.html"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 7 2.5 7h-17S6 15 6 9.5Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><small>Next reminder</small><strong>Repeat CBC</strong><span>9 Dec · 1 overdue</span></a>
+    <a class="ov-card" href="assessment.html"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4"/><path d="m9 13 2 2 4-4"/></svg></span><small>Assessments</small><strong>None yet</strong><span>Take a health check</span></a>
+  </div>
+</section>
+
+<div class="grid-2 section profile-grid">
+  <section class="card settings" aria-labelledby="lang-t">
+    <h2 id="lang-t" class="card-title">Language</h2>
+    <p class="side-sub">Used for explanations and the AI Guide.</p>
+    <div class="segmented" data-single role="group" aria-label="Preferred language"><button type="button" aria-pressed="true">English</button><button type="button" aria-pressed="false" lang="bn">বাংলা</button><button type="button" aria-pressed="false">Banglish</button></div>
+  </section>
+
+  <section class="card settings" aria-labelledby="a11y-t">
+    <h2 id="a11y-t" class="card-title">Accessibility</h2>
+    <p class="side-sub">Text size</p>
+    <div class="segmented" data-single role="group" aria-label="Text size" id="text-size"><button type="button" aria-pressed="true" data-size="">Default</button><button type="button" aria-pressed="false" data-size="text-lg">Large</button><button type="button" aria-pressed="false" data-size="text-xl">Larger</button></div>
+    <div class="switch-row"><span class="switch-label"><span><strong>Reduce motion</strong><small>Turn off animations and transitions</small></span></span><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Reduce motion" id="reduce-motion"><span></span></button></div>
+  </section>
+
+  <section class="card settings" aria-labelledby="rem-t">
+    <h2 id="rem-t" class="card-title">Reminders</h2>
+    <div class="switch-row"><span class="switch-label"><span><strong>Tests and checkups</strong><small>Blood tests, scans and routine checks</small></span></span><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Tests and checkups"><span></span></button></div>
+    <div class="switch-row"><span class="switch-label"><span><strong>Doctor appointments</strong><small>Consultations and follow-ups</small></span></span><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Doctor appointments"><span></span></button></div>
+    <div class="switch-row"><span class="switch-label"><span><strong>Period estimate</strong><small>A gentle note before your estimated period</small></span></span><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Period estimate"><span></span></button></div>
+    <div class="switch-row"><span class="switch-label"><span><strong>Daily check-in</strong><small>A short reminder to log mood and water</small></span></span><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Daily check-in"><span></span></button></div>
+    <p class="side-sub" style="margin-top:12px">Send reminders by</p>
+    <div class="segmented" data-single role="group" aria-label="Reminder channel"><button type="button" aria-pressed="true">In the app</button><button type="button" aria-pressed="false">SMS</button><button type="button" aria-pressed="false">Email</button></div>
+  </section>
+
+  <section class="card settings" aria-labelledby="priv-t">
+    <h2 id="priv-t" class="card-title">Privacy &amp; AI Guide</h2>
+    <p class="side-sub">Choose what the AI Guide may use to personalise answers. Everything is off unless you turn it on.</p>
+    <div class="switch-row"><span class="switch-label"><span><strong>Medical reports</strong><small>Lets the AI Guide explain your own results</small></span></span><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Medical reports"><span></span></button></div>
+    <div class="switch-row"><span class="switch-label"><span><strong>Cycle history</strong><small>Period dates, flow and symptoms</small></span></span><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Cycle history"><span></span></button></div>
+    <div class="switch-row"><span class="switch-label"><span><strong>Assessment answers</strong><small>Your most recent health check</small></span></span><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Assessment answers"><span></span></button></div>
+    <a class="text-link" href="chat.html">Try it in the AI Guide <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </section>
+
+  <section class="card settings" aria-labelledby="consent-t">
+    <h2 id="consent-t" class="card-title">Consent</h2>
+    <div class="switch-row"><span class="switch-label"><span><strong>Help improve OvaCare</strong><small>Share anonymised usage information</small></span></span><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Help improve OvaCare"><span></span></button></div>
+    <div class="switch-row"><span class="switch-label"><span><strong>Health tips</strong><small>Occasional tips about women’s health</small></span></span><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Health tips"><span></span></button></div>
+    <div class="data-actions"><button type="button" class="secondary" data-note>Download my data</button><button type="button" class="secondary danger" data-note>Delete my data</button></div>
+  </section>
+
+  <section class="card settings" aria-labelledby="rec-t">
+    <h2 id="rec-t" class="card-title">My records</h2>
+    <div class="stack">
+      <a class="nav-card" href="timeline.html"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3.5V20h16.5"/><path d="m7.5 14.5 3.8-4 3 3 5.2-6"/></svg></span><span><strong>Medical report history</strong><small>9 sample reports</small></span><span class="chev"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span></a>
+      <a class="nav-card" href="cycle.html"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="M12 12.3c-1.4 1.7-2.1 2.8-2.1 3.7a2.1 2.1 0 0 0 4.2 0c0-.9-.7-2-2.1-3.7Z"/></svg></span><span><strong>Cycle history</strong><small>Last 3 cycles</small></span><span class="chev"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span></a>
+      <a class="nav-card" href="followup.html"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 7 2.5 7h-17S6 15 6 9.5Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span><strong>Follow-ups</strong><small>Upcoming tests and visits</small></span><span class="chev"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span></a>
+    </div>
+  </section>
+</div>
+<footer class="app-footer">Illustrative health information and sample records. Not a substitute for professional medical advice.</footer>
+</main>
+</body>
+</html>
