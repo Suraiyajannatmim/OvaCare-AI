@@ -1,1 +1,105 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ask OvaCare | OvaCare AI</title><link rel="stylesheet" href="styles.css"><script defer src="prototype.js"></script></head><body><header class="shell"><a class="brand" href="index.html"><span class="mark">✿</span><span>OvaCare AI<small>WOMEN’S HEALTH COMPANION</small></span></a><nav aria-label="Main navigation"><a href="index.html"  class=""><span aria-hidden="true">⌂</span>Home</a><a href="cycle.html"  class=""><span aria-hidden="true">◷</span>Cycle</a><a href="chat.html" aria-current="page" class="active"><span aria-hidden="true">✦</span>AI Guide</a><a href="health.html"  class=""><span aria-hidden="true">♡</span>Health</a><a href="profile.html"  class=""><span aria-hidden="true">◎</span>Profile</a></nav><span class="sidebar-note">Team PandaBloom · SDG 3.7</span></header><main><div class="top"><span class="eyebrow">CARE, IN YOUR OWN WORDS</span><span class="pill">Interactive demo</span></div><h1>Ask OvaCare</h1><p class="lead">Explore preset conversations in your preferred language. No live AI is connected.</p><article class="panel chat"><div class="chat-head"><span class="mark">✿</span><div><strong>OvaCare AI</strong><small>Example health conversations</small></div></div><div class="language" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="bn" aria-pressed="false" lang="bn">বাংলা</button><button data-lang="mix" aria-pressed="false">Banglish</button></div><div id="messages" role="log" aria-live="polite"><p class="bubble">Choose a sample question below to see an example response.</p></div><div id="questions" class="questions"></div></article><footer>Interactive frontend prototype · sample information only · no data is uploaded or saved. Educational content, not diagnosis or emergency care.</footer></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Guide | OvaCare AI</title>
+<meta name="description" content="Sample conversations about periods, PCOS, thyroid health, lab reports and nutrition in English, Bangla and Banglish.">
+<meta name="theme-color" content="#faf7fb">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script defer src="prototype.js"></script>
+<script defer src="guide.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<aside class="app-sidebar">
+  <a class="brand" href="index.html" aria-label="OvaCare AI home">
+    <span class="brand-mark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.4"/><path d="M12 9.5C5 8 6 1 11 4c1 .7 1 2 1 3 1-5 8-4 7 1-.2 1-1.5 2-4.5 4 6-1 7 6 2 7-2 .5-3-1-4.5-4.5-1 6-7 7-8 2-.5-2 1-3 4.5-4.5-5 1-7-5-2-6"/></svg></span>
+    <span><span class="brand-name">OvaCare AI</span><span class="brand-tag">Women’s health companion</span></span>
+  </a>
+  <nav class="app-nav" aria-label="Main">
+    <a href="index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6.5H9V21H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+    <a href="cycle.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="M12 12.3c-1.4 1.7-2.1 2.8-2.1 3.7a2.1 2.1 0 0 0 4.2 0c0-.9-.7-2-2.1-3.7Z"/></svg><span>Cycle</span></a>
+    <a href="chat.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.4a8.5 8.5 0 1 1 15.6-4.6Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg><span>AI Guide</span></a>
+    <a href="health.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3.5 12h4.5l2-3.5 3 7 2-3.5h5.5"/></svg><span>Health</span></a>
+    <a href="profile.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1.5a8 8 0 0 1 16 0V21"/></svg><span>Profile</span></a>
+  </nav>
+  <p class="sidebar-foot">Care at every stage.</p>
+</aside>
+<main id="main" class="app-main">
+<header class="page-head guide-head">
+  <div>
+  <h1>Ask OvaCare</h1>
+  <p>Health questions explained simply — in English, <span lang="bn">বাংলা</span> or Banglish.</p>
+  </div>
+</header>
+
+<div class="guide-layout">
+  <section class="card chat-card" aria-label="OvaCare conversation">
+    <header class="chat-top">
+      <div class="chat-id">
+        <span class="ova-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.4"/><path d="M12 9.5C5 8 6 1 11 4c1 .7 1 2 1 3 1-5 8-4 7 1-.2 1-1.5 2-4.5 4 6-1 7 6 2 7-2 .5-3-1-4.5-4.5-1 6-7 7-8 2-.5-2 1-3 4.5-4.5-5 1-7-5-2-6"/></svg></span>
+        <div><strong>OvaCare</strong><span class="chip chip-sample">Sample conversations</span></div>
+      </div>
+      <div class="chat-tools">
+        <div class="segmented lang-switch" role="group" aria-label="Conversation language">
+          <button type="button" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-lang="bn" aria-pressed="false" lang="bn">বাংলা</button>
+          <button type="button" data-lang="mix" aria-pressed="false">Banglish</button>
+        </div>
+        <button type="button" class="icon-btn" id="new-chat" aria-label="New conversation" title="New conversation"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M12 8.5v6M9 11.5h6"/></svg></button>
+      </div>
+    </header>
+
+    <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+
+    <div class="chat-suggest">
+      <div class="topic-tabs" id="topic-tabs" role="group" aria-label="Topics"></div>
+      <div class="suggest-list" id="suggest-list"></div>
+    </div>
+
+    <div class="context-strip" id="context-strip" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5.5c0 4.3 3 7.7 7 9.5 4-1.8 7-5.2 7-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg><span id="context-text"></span></div>
+    <form class="composer" id="composer" onsubmit="return false">
+      <label for="composer-input" class="visually-hidden">Message</label>
+      <input id="composer-input" type="text" readonly placeholder="Choose a suggested question" autocomplete="off">
+      <button type="submit" class="send-btn" aria-label="Send" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12 3 4.5l18 7.5-18 7.5z"/><path d="M4.5 12H11"/></svg></button>
+    </form>
+    <p class="composer-hint" id="composer-hint" aria-live="polite">Sample answers for illustration. OvaCare doesn’t replace a doctor.</p>
+  </section>
+
+  <aside class="guide-side" aria-label="Conversation settings and links">
+    <section class="card" id="context" aria-labelledby="ctx-title">
+      <h2 id="ctx-title" class="side-title">Shared with OvaCare</h2>
+      <p class="side-sub">Choose what OvaCare can use to personalise answers. Turn it off any time.</p>
+      <div class="switch-row">
+        <span class="switch-label"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span><strong>Latest CBC report</strong><small>30 Nov 2026 · sample record</small></span></span>
+        <button type="button" class="switch" role="switch" aria-checked="false" data-ctx="report" aria-label="Share latest CBC report"><span></span></button>
+      </div>
+      <div class="switch-row">
+        <span class="switch-label"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="M12 12.3c-1.4 1.7-2.1 2.8-2.1 3.7a2.1 2.1 0 0 0 4.2 0c0-.9-.7-2-2.1-3.7Z"/></svg></span><span><strong>Cycle history</strong><small>Last 3 cycles · sample record</small></span></span>
+        <button type="button" class="switch" role="switch" aria-checked="false" data-ctx="cycle" aria-label="Share cycle history"><span></span></button>
+      </div>
+      <button type="button" class="secondary ctx-try" id="ctx-try">Ask about my latest report</button>
+      <p class="mood-foot"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Example settings — nothing is shared or stored.</p>
+    </section>
+
+    <section class="card" aria-labelledby="next-title">
+      <h2 id="next-title" class="side-title">Helpful next steps</h2>
+      <div class="stack">
+        <a class="nav-card" href="reports.html"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span><strong>Medical reports</strong><small>Understand your lab results</small></span><span class="chev"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span></a>
+        <a class="nav-card" href="assessment.html"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4"/><path d="m9 13 2 2 4-4"/></svg></span><span><strong>Check symptoms</strong><small>Find a sensible next step</small></span><span class="chev"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span></a>
+        <a class="nav-card" href="doctor.html"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5v6a5 5 0 0 0 10 0v-6M3.5 3.5H6.5M13.5 3.5h3M10 14.5v2a4.5 4.5 0 0 0 9 0v-2"/><circle cx="19" cy="12" r="2.4"/></svg></span><span><strong>Find a doctor</strong><small>Gynecology, endocrinology and more</small></span><span class="chev"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span></a>
+      </div>
+    </section>
+
+    <section class="card urgent-card" aria-labelledby="help-title">
+      <h2 id="help-title" class="side-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z"/></svg>Need help now?</h2>
+      <p>For severe pain, very heavy bleeding, or if you feel faint, get emergency care. In Bangladesh, call <a href="tel:999"><strong>999</strong></a>.</p>
+    </section>
+  </aside>
+</div>
+<footer class="app-footer">Illustrative health information and sample records. Not a substitute for professional medical advice.</footer>
+</main>
+</body>
+</html>
