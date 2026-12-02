@@ -1,1 +1,131 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Find the right care | OvaCare AI</title><link rel="stylesheet" href="styles.css"><script defer src="prototype.js"></script></head><body><header class="shell"><a class="brand" href="index.html"><span class="mark">✿</span><span>OvaCare AI<small>WOMEN’S HEALTH COMPANION</small></span></a><nav aria-label="Main navigation"><a href="index.html"  class=""><span aria-hidden="true">⌂</span>Home</a><a href="cycle.html"  class=""><span aria-hidden="true">◷</span>Cycle</a><a href="chat.html"  class=""><span aria-hidden="true">✦</span>AI Guide</a><a href="health.html"  class="active"><span aria-hidden="true">♡</span>Health</a><a href="profile.html"  class=""><span aria-hidden="true">◎</span>Profile</a></nav><span class="sidebar-note">Team PandaBloom · SDG 3.7</span></header><main><div class="top"><span class="eyebrow">CARE, IN YOUR OWN WORDS</span><span class="pill">Interactive demo</span></div><h1>Find the right care</h1><p class="lead">Learn what kind of healthcare professional to consider. This is not a live doctor directory.</p><div class="actions"><article class="panel" id="blood"><span class="icon">✚</span><h2>Primary care / internal medicine</h2><p>Discuss abnormal blood results, fatigue and the need for further tests.</p></article><article class="panel" id="cycle"><span class="icon">✚</span><h2>Gynecology</h2><p>Discuss persistent menstrual changes, pelvic symptoms and reproductive health concerns.</p></article><article class="panel" id="thyroid"><span class="icon">✚</span><h2>Endocrinology</h2><p>Discuss thyroid and other hormonal concerns when appropriate.</p></article><article class="panel" id="nutrition"><span class="icon">✚</span><h2>Qualified dietitian</h2><p>Discuss food choices and nutrition goals.</p></article></div><article class="panel"><h2>Prepare for a visit</h2><p>Bring your original reports, medication list and a short symptom history. Confirm credentials and appointment availability directly with the clinic.</p></article><footer>Interactive frontend prototype · sample information only · no data is uploaded or saved. Educational content, not diagnosis or emergency care.</footer></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find a doctor | OvaCare AI</title>
+<meta name="description" content="Choose between gynecology, endocrinology, general medicine and nutrition, in person or online, and prepare for your visit.">
+<meta name="theme-color" content="#faf7fb">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script defer src="prototype.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<aside class="app-sidebar">
+  <a class="brand" href="index.html" aria-label="OvaCare AI home">
+    <span class="brand-mark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.4"/><path d="M12 9.5C5 8 6 1 11 4c1 .7 1 2 1 3 1-5 8-4 7 1-.2 1-1.5 2-4.5 4 6-1 7 6 2 7-2 .5-3-1-4.5-4.5-1 6-7 7-8 2-.5-2 1-3 4.5-4.5-5 1-7-5-2-6"/></svg></span>
+    <span><span class="brand-name">OvaCare AI</span><span class="brand-tag">Women’s health companion</span></span>
+  </a>
+  <nav class="app-nav" aria-label="Main">
+    <a href="index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6.5H9V21H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+    <a href="cycle.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="M12 12.3c-1.4 1.7-2.1 2.8-2.1 3.7a2.1 2.1 0 0 0 4.2 0c0-.9-.7-2-2.1-3.7Z"/></svg><span>Cycle</span></a>
+    <a href="chat.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.4a8.5 8.5 0 1 1 15.6-4.6Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg><span>AI Guide</span></a>
+    <a href="health.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3.5 12h4.5l2-3.5 3 7 2-3.5h5.5"/></svg><span>Health</span></a>
+    <a href="profile.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1.5a8 8 0 0 1 16 0V21"/></svg><span>Profile</span></a>
+  </nav>
+  <p class="sidebar-foot">Care at every stage.</p>
+</aside>
+<main id="main" class="app-main">
+<header class="page-head">
+  <div>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="health.html">Health</a><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg><span aria-current="page">Find a doctor</span></nav>
+  <h1>Find a doctor</h1>
+  <p>Choose the right specialist, in person or online, and get ready for your visit.</p>
+  </div>
+</header>
+
+<section class="card finder" aria-label="Filters">
+  <div class="finder-row">
+    <label class="field"><span>Your division</span>
+      <select id="f-loc"><option>Dhaka</option><option>Chattogram</option><option>Sylhet</option><option>Rajshahi</option><option>Khulna</option><option>Barishal</option><option>Rangpur</option><option>Mymensingh</option></select></label>
+    <div class="field"><span id="f-spec-l">Specialty</span>
+      <div class="segmented wrap" data-single role="group" aria-labelledby="f-spec-l" id="f-spec">
+        <button type="button" aria-pressed="true" data-v="all">All</button><button type="button" aria-pressed="false" data-v="gyn">Gynecology</button><button type="button" aria-pressed="false" data-v="endo">Endocrinology</button><button type="button" aria-pressed="false" data-v="gp">General medicine</button><button type="button" aria-pressed="false" data-v="diet">Nutrition</button>
+      </div></div>
+    <div class="field"><span id="f-mode-l">Consultation</span>
+      <div class="segmented wrap" data-single role="group" aria-labelledby="f-mode-l" id="f-mode">
+        <button type="button" aria-pressed="true" data-v="all">Any</button><button type="button" aria-pressed="false" data-v="person">In person</button><button type="button" aria-pressed="false" data-v="online">Online</button>
+      </div></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="list-title">
+  <div class="section-head"><h2 id="list-title">Care options <span class="count-pill" id="f-count">6</span></h2><small>Example listings — not real clinicians</small></div>
+  <div class="listing-grid" id="listings"><article class="card listing" data-spec="gyn" data-mode="person">
+      <div class="listing-top"><span class="listing-avatar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5v6a5 5 0 0 0 10 0v-6M3.5 3.5H6.5M13.5 3.5h3M10 14.5v2a4.5 4.5 0 0 0 9 0v-2"/><circle cx="19" cy="12" r="2.4"/></svg></span><div><strong>Gynecologist</strong><small>District hospital · women’s health outpatient</small></div><span class="chip chip-sample">Example listing</span></div>
+      <div class="listing-meta"><span class="chip chip-ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6.5H9V21H4a1 1 0 0 1-1-1z"/></svg>In person</span><span class="listing-loc">Near <b class="loc-name">Dhaka</b></span></div>
+      <p class="listing-lang">Languages: <span lang="bn">বাংলা</span>, English</p>
+      <a class="secondary" href="#prepare">Prepare for this visit</a>
+    </article><article class="card listing" data-spec="gyn" data-mode="online">
+      <div class="listing-top"><span class="listing-avatar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5v6a5 5 0 0 0 10 0v-6M3.5 3.5H6.5M13.5 3.5h3M10 14.5v2a4.5 4.5 0 0 0 9 0v-2"/><circle cx="19" cy="12" r="2.4"/></svg></span><div><strong>Gynecologist</strong><small>Video consultation</small></div><span class="chip chip-sample">Example listing</span></div>
+      <div class="listing-meta"><span class="chip chip-info"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.4a8.5 8.5 0 1 1 15.6-4.6Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>Online</span><span class="listing-loc">Anywhere with internet</span></div>
+      <p class="listing-lang">Languages: <span lang="bn">বাংলা</span>, English</p>
+      <a class="secondary" href="#prepare">Prepare for this visit</a>
+    </article><article class="card listing" data-spec="endo" data-mode="person">
+      <div class="listing-top"><span class="listing-avatar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5v6a5 5 0 0 0 10 0v-6M3.5 3.5H6.5M13.5 3.5h3M10 14.5v2a4.5 4.5 0 0 0 9 0v-2"/><circle cx="19" cy="12" r="2.4"/></svg></span><div><strong>Endocrinologist</strong><small>Medical college hospital · endocrine outpatient</small></div><span class="chip chip-sample">Example listing</span></div>
+      <div class="listing-meta"><span class="chip chip-ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6.5H9V21H4a1 1 0 0 1-1-1z"/></svg>In person</span><span class="listing-loc">Near <b class="loc-name">Dhaka</b></span></div>
+      <p class="listing-lang">Languages: <span lang="bn">বাংলা</span>, English</p>
+      <a class="secondary" href="#prepare">Prepare for this visit</a>
+    </article><article class="card listing" data-spec="gp" data-mode="person">
+      <div class="listing-top"><span class="listing-avatar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5v6a5 5 0 0 0 10 0v-6M3.5 3.5H6.5M13.5 3.5h3M10 14.5v2a4.5 4.5 0 0 0 9 0v-2"/><circle cx="19" cy="12" r="2.4"/></svg></span><div><strong>Medical officer</strong><small>Upazila Health Complex · general outpatient</small></div><span class="chip chip-sample">Example listing</span></div>
+      <div class="listing-meta"><span class="chip chip-ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6.5H9V21H4a1 1 0 0 1-1-1z"/></svg>In person</span><span class="listing-loc">Near <b class="loc-name">Dhaka</b></span></div>
+      <p class="listing-lang">Languages: <span lang="bn">বাংলা</span></p>
+      <a class="secondary" href="#prepare">Prepare for this visit</a>
+    </article><article class="card listing" data-spec="gp" data-mode="online">
+      <div class="listing-top"><span class="listing-avatar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5v6a5 5 0 0 0 10 0v-6M3.5 3.5H6.5M13.5 3.5h3M10 14.5v2a4.5 4.5 0 0 0 9 0v-2"/><circle cx="19" cy="12" r="2.4"/></svg></span><div><strong>General practitioner</strong><small>Video or phone consultation</small></div><span class="chip chip-sample">Example listing</span></div>
+      <div class="listing-meta"><span class="chip chip-info"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.4a8.5 8.5 0 1 1 15.6-4.6Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>Online</span><span class="listing-loc">Anywhere with internet</span></div>
+      <p class="listing-lang">Languages: <span lang="bn">বাংলা</span>, English</p>
+      <a class="secondary" href="#prepare">Prepare for this visit</a>
+    </article><article class="card listing" data-spec="diet" data-mode="online">
+      <div class="listing-top"><span class="listing-avatar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5v6a5 5 0 0 0 10 0v-6M3.5 3.5H6.5M13.5 3.5h3M10 14.5v2a4.5 4.5 0 0 0 9 0v-2"/><circle cx="19" cy="12" r="2.4"/></svg></span><div><strong>Dietitian</strong><small>Video consultation</small></div><span class="chip chip-sample">Example listing</span></div>
+      <div class="listing-meta"><span class="chip chip-info"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.4a8.5 8.5 0 1 1 15.6-4.6Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>Online</span><span class="listing-loc">Anywhere with internet</span></div>
+      <p class="listing-lang">Languages: <span lang="bn">বাংলা</span>, English</p>
+      <a class="secondary" href="#prepare">Prepare for this visit</a>
+    </article></div>
+  <p class="tl-empty" id="f-empty" hidden>No example listings match these filters.</p>
+</section>
+
+<section class="section" aria-labelledby="spec-title">
+  <div class="section-head"><h2 id="spec-title">Which specialist do I need?</h2></div>
+  <div class="grid-2"><article class="card spec-card" id="cycle" data-spec="gyn">
+      <div class="spec-top"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21M8.8 18h6.4"/></svg></span><div><h3>Gynecology</h3><p>Periods, PCOS, pelvic pain, pregnancy planning and reproductive health.</p></div></div>
+      <ul class="check-list"><li>Irregular, heavy or painful periods</li><li>Possible PCOS</li><li>Ultrasound findings</li><li>Planning a pregnancy</li></ul>
+    </article><article class="card spec-card" id="thyroid" data-spec="endo">
+      <div class="spec-top"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5v13"/><path d="M12 9C10.5 6 6 4.5 4.5 7S6 14.5 9.5 15c1.3.2 2.5-.8 2.5-2.5M12 9c1.5-3 6-4.5 7.5-2S18 14.5 14.5 15c-1.3.2-2.5-.8-2.5-2.5"/></svg></span><div><h3>Endocrinology</h3><p>Hormone and gland conditions, including thyroid problems and diabetes.</p></div></div>
+      <ul class="check-list"><li>Abnormal thyroid tests</li><li>High blood sugar or HbA1c</li><li>Hormone imbalances</li><li>PCOS with metabolic concerns</li></ul>
+    </article><article class="card spec-card" id="blood" data-spec="gp">
+      <div class="spec-top"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5v6a5 5 0 0 0 10 0v-6M3.5 3.5H6.5M13.5 3.5h3M10 14.5v2a4.5 4.5 0 0 0 9 0v-2"/><circle cx="19" cy="12" r="2.4"/></svg></span><div><h3>General medicine</h3><p>A good first stop for most concerns, blood test results and ongoing care.</p></div></div>
+      <ul class="check-list"><li>Low hemoglobin or other blood results</li><li>Tiredness and general symptoms</li><li>Vitamin deficiencies</li><li>Referral to a specialist</li></ul>
+    </article><article class="card spec-card" id="nutrition" data-spec="diet">
+      <div class="spec-top"><span class="icon-tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 12h17a8.5 8.5 0 0 1-17 0Z"/><path d="M12 12c.2-4 2.3-6.6 6.5-7.5-.6 4-3 6.6-6.5 7.5ZM9.5 9.5C9 7.7 7.7 6.5 5.5 6c.2 2.2 1.5 3.4 4 3.5Z"/></svg></span><div><h3>Nutrition & dietetics</h3><p>Practical eating plans that fit your health, budget and routine.</p></div></div>
+      <ul class="check-list"><li>Anemia-friendly meals</li><li>Healthy eating with PCOS or diabetes</li><li>Balanced meals during pregnancy</li><li>Building regular eating habits</li></ul>
+    </article></div>
+</section>
+
+<section class="grid-2 section">
+  <article class="card" aria-labelledby="path-title">
+    <h2 id="path-title" class="card-title">Getting care outside major cities</h2>
+    <ol class="care-path">
+      <li><span>1</span><div><strong>Community clinic or Upazila Health Complex</strong><small>First check, basic tests and advice close to home.</small></div></li>
+      <li><span>2</span><div><strong>District hospital</strong><small>Specialist outpatient clinics, including gynecology.</small></div></li>
+      <li><span>3</span><div><strong>Medical college hospital</strong><small>Specialist teams for complex or ongoing conditions.</small></div></li>
+    </ol>
+    <div class="helplines">
+      <a href="tel:16263" class="helpline"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z"/></svg><span><strong>16263</strong><small>Shastho Batayon health helpline</small></span></a>
+      <a href="tel:999" class="helpline urgent-line"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z"/></svg><span><strong>999</strong><small>National emergency service</small></span></a>
+    </div>
+  </article>
+  <article class="card" id="prepare" aria-labelledby="prep-title">
+    <h2 id="prep-title" class="card-title">Prepare for your visit</h2>
+    <p class="q-sub">Tick off what you’ll bring.</p>
+    <div class="prep-list">
+      <button type="button" class="prep-item" data-toggle aria-pressed="false"><span class="oc-check" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span><strong>Original reports</strong><small>Lab reports, scans and earlier prescriptions</small></span></button><button type="button" class="prep-item" data-toggle aria-pressed="false"><span class="oc-check" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span><strong>Medicines list</strong><small>Including vitamins and herbal products</small></span></button><button type="button" class="prep-item" data-toggle aria-pressed="false"><span class="oc-check" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span><strong>Cycle dates</strong><small>Last 2–3 periods — see the Cycle tab</small></span></button><button type="button" class="prep-item" data-toggle aria-pressed="false"><span class="oc-check" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span><strong>Your questions</strong><small>Write the most important one first</small></span></button><button type="button" class="prep-item" data-toggle aria-pressed="false"><span class="oc-check" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span><strong>Someone you trust</strong><small>If you’d like support during the visit</small></span></button>
+    </div>
+    <div class="tl-actions prep-links"><a class="secondary" href="cycle.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="M12 12.3c-1.4 1.7-2.1 2.8-2.1 3.7a2.1 2.1 0 0 0 4.2 0c0-.9-.7-2-2.1-3.7Z"/></svg>Cycle dates</a><a class="secondary" href="timeline.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3.5V20h16.5"/><path d="m7.5 14.5 3.8-4 3 3 5.2-6"/></svg>Report history</a><a class="secondary" href="chat.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.4a8.5 8.5 0 1 1 15.6-4.6Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>Ask OvaCare</a></div>
+  </article>
+</section>
+<footer class="app-footer">Illustrative health information and sample records. Not a substitute for professional medical advice.</footer>
+</main>
+</body>
+</html>
