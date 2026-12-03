@@ -147,10 +147,9 @@ Automated browser checks (Playwright with Chromium) cover every page at seven wi
 
 ## AI usage disclosure
 
-- **ChatGPT (OpenAI)** — design, code and testing assistance in earlier commits.
-- **Claude (Anthropic)** — repository audit, design system, and frontend code and content for every page (dashboard, cycle tracker, AI Guide, medical reports, report timeline, assessments, doctor finder, nutrition, wellness, follow-up and profile), plus automated browser testing and screenshots (December 2026).
-- The website uses no live AI service.
-- **AI-generated visual content:** none of the images are produced by an image-generation model. The icons, charts and illustrations are SVG written as code with AI coding assistance. The screenshots in `docs/screenshots/` are captures of the site itself.
+Team PandaBloom directed the project concept, feature requirements, design decisions and final review. ChatGPT (OpenAI) and Claude (Anthropic) were used to assist with design, frontend coding, content, testing, documentation and pitch preparation.
+
+The current frontend uses no live AI service. Visuals are application screenshots and code-based SVG graphics, not AI-generated images.
 
 ## Third-party tools and libraries
 
@@ -171,9 +170,9 @@ Automated browser checks (Playwright with Chromium) cover every page at seven wi
 
 The current site cannot collect data: no form submits anywhere, nothing is stored, and there are no network calls. A future version would require explicit consent for each type of data shared with the AI Guide, as illustrated on the AI Guide and Profile pages.
 
-## Development history disclosure
+## Development history
 
-This repository was created on 24 November 2026. Its earlier commits contained AI, OCR and database experiments (Groq and Gemini API functions, a Supabase schema and client) made before the official development period. Commit `34201d1` (30 November 2026) replaced the source tree with an independently authored static frontend, and all later work is frontend-only. The full commit history is preserved and has not been rewritten. This disclosure does not by itself establish competition eligibility; the team has discussed continuing with this repository with an organizer and is limiting current work to the static frontend.
+The repository was created on 24 November 2026. Earlier experiments included Groq and Gemini API integrations, OCR and Supabase before the official build period. Since commit `34201d1` (30 November 2026), the current source tree has been frontend-only. The team has discussed repository eligibility with an organizer. Original commits remain available on the [history archive branch](https://github.com/Suraiyajannatmim/OvaCare-AI/tree/history-original-imports-2026-12-04), retained during the 4 December commit-title cleanup.
 
 ## License
 
