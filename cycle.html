@@ -1,1 +1,240 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your cycle | OvaCare AI</title><link rel="stylesheet" href="styles.css"><script defer src="prototype.js"></script></head><body><header class="shell"><a class="brand" href="index.html"><span class="mark">✿</span><span>OvaCare AI<small>WOMEN’S HEALTH COMPANION</small></span></a><nav aria-label="Main navigation"><a href="index.html"  class=""><span aria-hidden="true">⌂</span>Home</a><a href="cycle.html" aria-current="page" class="active"><span aria-hidden="true">◷</span>Cycle</a><a href="chat.html"  class=""><span aria-hidden="true">✦</span>AI Guide</a><a href="health.html"  class=""><span aria-hidden="true">♡</span>Health</a><a href="profile.html"  class=""><span aria-hidden="true">◎</span>Profile</a></nav><span class="sidebar-note">Team PandaBloom · SDG 3.7</span></header><main><div class="top"><span class="eyebrow">CARE, IN YOUR OWN WORDS</span><span class="pill">Interactive demo</span></div><h1>Your cycle</h1><p class="lead">See a calendar example without recording or predicting your personal cycle.</p><article class="panel"><h2>December 2026 · sample calendar</h2><div class="calendar"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span></span><span></span><span class="date period">1</span><span class="date period">2</span><span class="date period">3</span><span class="date period">4</span><span class="date period">5</span><span class="date ">6</span><span class="date ">7</span><span class="date ">8</span><span class="date spot">9</span><span class="date ">10</span><span class="date ">11</span><span class="date ">12</span><span class="date ">13</span><span class="date ">14</span><span class="date ">15</span><span class="date ">16</span><span class="date ">17</span><span class="date ">18</span><span class="date ">19</span><span class="date ">20</span><span class="date ">21</span><span class="date ">22</span><span class="date ">23</span><span class="date ">24</span><span class="date ">25</span><span class="date ">26</span><span class="date ">27</span><span class="date ">28</span><span class="date ">29</span><span class="date ">30</span><span class="date ">31</span></div><p><span class="legend-dot"></span> Sample period days &nbsp; <span class="legend-dot spot"></span> Sample spotting</p></article><div class="two"><article class="panel"><h2>Period history</h2><p>1–5 December · 5 sample days</p></article><article class="panel"><h2>Cycle insight</h2><p>Estimates may be unreliable, especially with irregular cycles. This demo does not predict ovulation or fertility.</p></article></div><footer>Interactive frontend prototype · sample information only · no data is uploaded or saved. Educational content, not diagnosis or emergency care.</footer></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cycle | OvaCare AI</title>
+<meta name="description" content="Period days, spotting, estimated dates and cycle history at a glance.">
+<meta name="theme-color" content="#faf7fb">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script defer src="prototype.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<aside class="app-sidebar">
+  <a class="brand" href="index.html" aria-label="OvaCare AI home">
+    <span class="brand-mark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.4"/><path d="M12 9.5C5 8 6 1 11 4c1 .7 1 2 1 3 1-5 8-4 7 1-.2 1-1.5 2-4.5 4 6-1 7 6 2 7-2 .5-3-1-4.5-4.5-1 6-7 7-8 2-.5-2 1-3 4.5-4.5-5 1-7-5-2-6"/></svg></span>
+    <span><span class="brand-name">OvaCare AI</span><span class="brand-tag">Women’s health companion</span></span>
+  </a>
+  <nav class="app-nav" aria-label="Main">
+    <a href="index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6.5H9V21H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+    <a href="cycle.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="M12 12.3c-1.4 1.7-2.1 2.8-2.1 3.7a2.1 2.1 0 0 0 4.2 0c0-.9-.7-2-2.1-3.7Z"/></svg><span>Cycle</span></a>
+    <a href="chat.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.4a8.5 8.5 0 1 1 15.6-4.6Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg><span>AI Guide</span></a>
+    <a href="health.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3.5 12h4.5l2-3.5 3 7 2-3.5h5.5"/></svg><span>Health</span></a>
+    <a href="profile.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1.5a8 8 0 0 1 16 0V21"/></svg><span>Profile</span></a>
+  </nav>
+  <p class="sidebar-foot">Care at every stage.</p>
+</aside>
+<main id="main" class="app-main">
+<header class="page-head">
+  <div>
+  <h1>Your cycle</h1>
+  <p>Period days, spotting and cycle history at a glance.</p>
+  </div>
+  <span class="chip chip-sample">Sample cycle</span>
+</header>
+
+<section class="cycle-overview card" aria-label="Cycle overview">
+  <div class="ov-item ov-main">
+    <div class="cycle-ring ov-ring">
+      <svg viewBox="0 0 140 140" aria-hidden="true">
+        <defs><linearGradient id="ringGrad2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9874bb"/><stop offset="1" stop-color="#74518a"/></linearGradient></defs>
+        <circle cx="70" cy="70" r="56" fill="none" stroke="#eee5f5" stroke-width="12"/>
+        <circle cx="70" cy="70" r="56" fill="none" stroke="url(#ringGrad2)" stroke-width="12" stroke-linecap="round" stroke-dasharray="150.8 351.9" transform="rotate(-90 70 70)"/>
+        <circle cx="70" cy="70" r="56" fill="none" stroke="#d9789e" stroke-width="12" stroke-linecap="round" stroke-dasharray="56 351.9" transform="rotate(-90 70 70)"/>
+        <circle cx="70" cy="70" r="56" fill="none" stroke="#e7a9c2" stroke-opacity=".55" stroke-width="12" stroke-dasharray="25.9 351.9" stroke-dashoffset="-326" transform="rotate(-90 70 70)"/>
+        <circle cx="94.3" cy="120.5" r="8.5" fill="#fff" stroke="#74518a" stroke-width="3"/>
+      </svg>
+      <div class="cycle-ring-label"><small>Cycle day</small><strong>12</strong></div>
+    </div>
+    <div><small>Today · Thu, 3 Dec</small><strong>Day 12 of your cycle</strong></div>
+  </div>
+  <div class="ov-item"><small>Next period (estimate)</small><strong>20–24 Dec</strong></div>
+  <div class="ov-item"><small>Average cycle</small><strong>28 days</strong></div>
+  <div class="ov-item"><small>Average period</small><strong>5 days</strong></div>
+</section>
+
+<div class="cycle-layout">
+  <div class="col-a">
+  <section class="card cal-card" aria-labelledby="cal-title">
+    <div class="cal-head">
+      <button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button>
+      <h2 id="cal-title" aria-live="polite">December 2026</h2>
+      <button type="button" class="icon-btn" id="cal-next" aria-label="Next month" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+    <div class="cal-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+    <div class="cal-month" data-month="October 2026" role="group" aria-label="October 2026" hidden>
+      <span class="cal-blank" aria-hidden="true"></span>
+      <span class="cal-blank" aria-hidden="true"></span>
+      <span class="cal-blank" aria-hidden="true"></span>
+      <span class="cal-blank" aria-hidden="true"></span>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="1 October, period day 5, cycle day 5" data-label="Thu, 1 October" data-cycle="Cycle day 5" data-status="Period · day 5" data-tone="chip-alert" data-note="No entries"><span class="num">1</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="2 October, period day 6, cycle day 6" data-label="Fri, 2 October" data-cycle="Cycle day 6" data-status="Period · day 6" data-tone="chip-alert" data-note="No entries"><span class="num">2</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="3 October, cycle day 7" data-label="Sat, 3 October" data-cycle="Cycle day 7" data-status="" data-tone="" data-note="No entries"><span class="num">3</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="4 October, cycle day 8" data-label="Sun, 4 October" data-cycle="Cycle day 8" data-status="" data-tone="" data-note="No entries"><span class="num">4</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="5 October, cycle day 9" data-label="Mon, 5 October" data-cycle="Cycle day 9" data-status="" data-tone="" data-note="No entries"><span class="num">5</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="6 October, cycle day 10" data-label="Tue, 6 October" data-cycle="Cycle day 10" data-status="" data-tone="" data-note="No entries"><span class="num">6</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="7 October, cycle day 11" data-label="Wed, 7 October" data-cycle="Cycle day 11" data-status="" data-tone="" data-note="No entries"><span class="num">7</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="8 October, cycle day 12" data-label="Thu, 8 October" data-cycle="Cycle day 12" data-status="" data-tone="" data-note="No entries"><span class="num">8</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="9 October, cycle day 13" data-label="Fri, 9 October" data-cycle="Cycle day 13" data-status="" data-tone="" data-note="No entries"><span class="num">9</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="10 October, cycle day 14" data-label="Sat, 10 October" data-cycle="Cycle day 14" data-status="" data-tone="" data-note="No entries"><span class="num">10</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="11 October, cycle day 15" data-label="Sun, 11 October" data-cycle="Cycle day 15" data-status="" data-tone="" data-note="No entries"><span class="num">11</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="12 October, cycle day 16" data-label="Mon, 12 October" data-cycle="Cycle day 16" data-status="" data-tone="" data-note="No entries"><span class="num">12</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="13 October, cycle day 17" data-label="Tue, 13 October" data-cycle="Cycle day 17" data-status="" data-tone="" data-note="No entries"><span class="num">13</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="14 October, cycle day 18" data-label="Wed, 14 October" data-cycle="Cycle day 18" data-status="" data-tone="" data-note="No entries"><span class="num">14</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="15 October, cycle day 19" data-label="Thu, 15 October" data-cycle="Cycle day 19" data-status="" data-tone="" data-note="No entries"><span class="num">15</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="16 October, cycle day 20" data-label="Fri, 16 October" data-cycle="Cycle day 20" data-status="" data-tone="" data-note="No entries"><span class="num">16</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="17 October, cycle day 21" data-label="Sat, 17 October" data-cycle="Cycle day 21" data-status="" data-tone="" data-note="No entries"><span class="num">17</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="18 October, cycle day 22" data-label="Sun, 18 October" data-cycle="Cycle day 22" data-status="" data-tone="" data-note="No entries"><span class="num">18</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="19 October, cycle day 23" data-label="Mon, 19 October" data-cycle="Cycle day 23" data-status="" data-tone="" data-note="No entries"><span class="num">19</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="20 October, cycle day 24" data-label="Tue, 20 October" data-cycle="Cycle day 24" data-status="" data-tone="" data-note="No entries"><span class="num">20</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="21 October, cycle day 25" data-label="Wed, 21 October" data-cycle="Cycle day 25" data-status="" data-tone="" data-note="No entries"><span class="num">21</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="22 October, cycle day 26" data-label="Thu, 22 October" data-cycle="Cycle day 26" data-status="" data-tone="" data-note="No entries"><span class="num">22</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="23 October, cycle day 27" data-label="Fri, 23 October" data-cycle="Cycle day 27" data-status="" data-tone="" data-note="No entries"><span class="num">23</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="24 October, period day 1, cycle day 1" data-label="Sat, 24 October" data-cycle="Cycle day 1" data-status="Period · day 1" data-tone="chip-alert" data-note="Medium flow · Cramps"><span class="num">24</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="25 October, period day 2, cycle day 2" data-label="Sun, 25 October" data-cycle="Cycle day 2" data-status="Period · day 2" data-tone="chip-alert" data-note="Heavy flow · Cramps, Fatigue"><span class="num">25</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="26 October, period day 3, cycle day 3" data-label="Mon, 26 October" data-cycle="Cycle day 3" data-status="Period · day 3" data-tone="chip-alert" data-note="Medium flow"><span class="num">26</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="27 October, period day 4, cycle day 4" data-label="Tue, 27 October" data-cycle="Cycle day 4" data-status="Period · day 4" data-tone="chip-alert" data-note="Light flow"><span class="num">27</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="28 October, period day 5, cycle day 5" data-label="Wed, 28 October" data-cycle="Cycle day 5" data-status="Period · day 5" data-tone="chip-alert" data-note="Light flow"><span class="num">28</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="29 October, cycle day 6" data-label="Thu, 29 October" data-cycle="Cycle day 6" data-status="" data-tone="" data-note="No entries"><span class="num">29</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="30 October, cycle day 7" data-label="Fri, 30 October" data-cycle="Cycle day 7" data-status="" data-tone="" data-note="No entries"><span class="num">30</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="31 October, cycle day 8" data-label="Sat, 31 October" data-cycle="Cycle day 8" data-status="" data-tone="" data-note="No entries"><span class="num">31</span><span class="mark" aria-hidden="true"></span></button>
+    </div>
+    <div class="cal-month" data-month="November 2026" role="group" aria-label="November 2026" hidden>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="1 November, cycle day 9" data-label="Sun, 1 November" data-cycle="Cycle day 9" data-status="" data-tone="" data-note="No entries"><span class="num">1</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="2 November, cycle day 10" data-label="Mon, 2 November" data-cycle="Cycle day 10" data-status="" data-tone="" data-note="No entries"><span class="num">2</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="3 November, cycle day 11" data-label="Tue, 3 November" data-cycle="Cycle day 11" data-status="" data-tone="" data-note="No entries"><span class="num">3</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="4 November, cycle day 12" data-label="Wed, 4 November" data-cycle="Cycle day 12" data-status="" data-tone="" data-note="No entries"><span class="num">4</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="5 November, cycle day 13" data-label="Thu, 5 November" data-cycle="Cycle day 13" data-status="" data-tone="" data-note="No entries"><span class="num">5</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="6 November, cycle day 14" data-label="Fri, 6 November" data-cycle="Cycle day 14" data-status="" data-tone="" data-note="No entries"><span class="num">6</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-spotting" aria-pressed="false" aria-label="7 November, spotting, cycle day 15" data-label="Sat, 7 November" data-cycle="Cycle day 15" data-status="Spotting" data-tone="chip-warn" data-note="Light spotting"><span class="num">7</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="8 November, cycle day 16" data-label="Sun, 8 November" data-cycle="Cycle day 16" data-status="" data-tone="" data-note="No entries"><span class="num">8</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="9 November, cycle day 17" data-label="Mon, 9 November" data-cycle="Cycle day 17" data-status="" data-tone="" data-note="No entries"><span class="num">9</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="10 November, cycle day 18" data-label="Tue, 10 November" data-cycle="Cycle day 18" data-status="" data-tone="" data-note="No entries"><span class="num">10</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="11 November, cycle day 19" data-label="Wed, 11 November" data-cycle="Cycle day 19" data-status="" data-tone="" data-note="No entries"><span class="num">11</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="12 November, cycle day 20" data-label="Thu, 12 November" data-cycle="Cycle day 20" data-status="" data-tone="" data-note="No entries"><span class="num">12</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="13 November, cycle day 21" data-label="Fri, 13 November" data-cycle="Cycle day 21" data-status="" data-tone="" data-note="No entries"><span class="num">13</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="14 November, cycle day 22" data-label="Sat, 14 November" data-cycle="Cycle day 22" data-status="" data-tone="" data-note="No entries"><span class="num">14</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="15 November, cycle day 23" data-label="Sun, 15 November" data-cycle="Cycle day 23" data-status="" data-tone="" data-note="Mood: Good"><span class="num">15</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="16 November, cycle day 24" data-label="Mon, 16 November" data-cycle="Cycle day 24" data-status="" data-tone="" data-note="No entries"><span class="num">16</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="17 November, cycle day 25" data-label="Tue, 17 November" data-cycle="Cycle day 25" data-status="" data-tone="" data-note="No entries"><span class="num">17</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="18 November, cycle day 26" data-label="Wed, 18 November" data-cycle="Cycle day 26" data-status="" data-tone="" data-note="No entries"><span class="num">18</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="19 November, cycle day 27" data-label="Thu, 19 November" data-cycle="Cycle day 27" data-status="" data-tone="" data-note="No entries"><span class="num">19</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="20 November, cycle day 28" data-label="Fri, 20 November" data-cycle="Cycle day 28" data-status="" data-tone="" data-note="No entries"><span class="num">20</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="21 November, cycle day 29" data-label="Sat, 21 November" data-cycle="Cycle day 29" data-status="" data-tone="" data-note="No entries"><span class="num">21</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="22 November, period day 1, cycle day 1" data-label="Sun, 22 November" data-cycle="Cycle day 1" data-status="Period · day 1" data-tone="chip-alert" data-note="Medium flow · Cramps, Back pain · Mood: Low"><span class="num">22</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="23 November, period day 2, cycle day 2" data-label="Mon, 23 November" data-cycle="Cycle day 2" data-status="Period · day 2" data-tone="chip-alert" data-note="Heavy flow · Cramps, Fatigue"><span class="num">23</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="24 November, period day 3, cycle day 3" data-label="Tue, 24 November" data-cycle="Cycle day 3" data-status="Period · day 3" data-tone="chip-alert" data-note="Medium flow · Bloating"><span class="num">24</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="25 November, period day 4, cycle day 4" data-label="Wed, 25 November" data-cycle="Cycle day 4" data-status="Period · day 4" data-tone="chip-alert" data-note="Light flow"><span class="num">25</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-period" aria-pressed="false" aria-label="26 November, period day 5, cycle day 5" data-label="Thu, 26 November" data-cycle="Cycle day 5" data-status="Period · day 5" data-tone="chip-alert" data-note="Light flow"><span class="num">26</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-spotting" aria-pressed="false" aria-label="27 November, spotting, cycle day 6" data-label="Fri, 27 November" data-cycle="Cycle day 6" data-status="Spotting" data-tone="chip-warn" data-note="Spotting"><span class="num">27</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="28 November, cycle day 7" data-label="Sat, 28 November" data-cycle="Cycle day 7" data-status="" data-tone="" data-note="No entries"><span class="num">28</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="29 November, cycle day 8" data-label="Sun, 29 November" data-cycle="Cycle day 8" data-status="" data-tone="" data-note="No entries"><span class="num">29</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="30 November, cycle day 9" data-label="Mon, 30 November" data-cycle="Cycle day 9" data-status="" data-tone="" data-note="No entries"><span class="num">30</span><span class="mark" aria-hidden="true"></span></button>
+    </div>
+    <div class="cal-month" data-month="December 2026" role="group" aria-label="December 2026">
+      <span class="cal-blank" aria-hidden="true"></span>
+      <span class="cal-blank" aria-hidden="true"></span>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="1 December, cycle day 10" data-label="Tue, 1 December" data-cycle="Cycle day 10" data-status="" data-tone="" data-note="Mood: Good · Energy steady"><span class="num">1</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="2 December, cycle day 11" data-label="Wed, 2 December" data-cycle="Cycle day 11" data-status="" data-tone="" data-note="No entries"><span class="num">2</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-today" aria-pressed="true" aria-label="3 December, today, cycle day 12" data-label="Thu, 3 December" data-cycle="Cycle day 12" data-status="" data-tone="" data-note="Log flow, symptoms and mood for today."><span class="num">3</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="4 December, upcoming" data-label="Fri, 4 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">4</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="5 December, upcoming" data-label="Sat, 5 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">5</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="6 December, upcoming" data-label="Sun, 6 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">6</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="7 December, upcoming" data-label="Mon, 7 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">7</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="8 December, upcoming" data-label="Tue, 8 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">8</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="9 December, upcoming" data-label="Wed, 9 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">9</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="10 December, upcoming" data-label="Thu, 10 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">10</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="11 December, upcoming" data-label="Fri, 11 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">11</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="12 December, upcoming" data-label="Sat, 12 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">12</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="13 December, upcoming" data-label="Sun, 13 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">13</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="14 December, upcoming" data-label="Mon, 14 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">14</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="15 December, upcoming" data-label="Tue, 15 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">15</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="16 December, upcoming" data-label="Wed, 16 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">16</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="17 December, upcoming" data-label="Thu, 17 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">17</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="18 December, upcoming" data-label="Fri, 18 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">18</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="19 December, upcoming" data-label="Sat, 19 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">19</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-estimate" aria-pressed="false" aria-label="20 December, estimated period, upcoming" data-label="Sun, 20 December" data-cycle="Upcoming" data-status="Estimated period" data-tone="chip-sample" data-note=""><span class="num">20</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-estimate" aria-pressed="false" aria-label="21 December, estimated period, upcoming" data-label="Mon, 21 December" data-cycle="Upcoming" data-status="Estimated period" data-tone="chip-sample" data-note=""><span class="num">21</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-estimate" aria-pressed="false" aria-label="22 December, estimated period, upcoming" data-label="Tue, 22 December" data-cycle="Upcoming" data-status="Estimated period" data-tone="chip-sample" data-note=""><span class="num">22</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-estimate" aria-pressed="false" aria-label="23 December, estimated period, upcoming" data-label="Wed, 23 December" data-cycle="Upcoming" data-status="Estimated period" data-tone="chip-sample" data-note=""><span class="num">23</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day is-estimate" aria-pressed="false" aria-label="24 December, estimated period, upcoming" data-label="Thu, 24 December" data-cycle="Upcoming" data-status="Estimated period" data-tone="chip-sample" data-note=""><span class="num">24</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="25 December, upcoming" data-label="Fri, 25 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">25</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="26 December, upcoming" data-label="Sat, 26 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">26</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="27 December, upcoming" data-label="Sun, 27 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">27</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="28 December, upcoming" data-label="Mon, 28 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">28</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="29 December, upcoming" data-label="Tue, 29 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">29</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="30 December, upcoming" data-label="Wed, 30 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">30</span><span class="mark" aria-hidden="true"></span></button>
+      <button type="button" class="cal-day" aria-pressed="false" aria-label="31 December, upcoming" data-label="Thu, 31 December" data-cycle="Upcoming" data-status="" data-tone="" data-note=""><span class="num">31</span><span class="mark" aria-hidden="true"></span></button>
+    </div>
+    <ul class="cal-legend" aria-label="Legend">
+      <li><span class="lg lg-period" aria-hidden="true"></span>Period</li>
+      <li><span class="lg lg-spotting" aria-hidden="true"></span>Spotting</li>
+      <li><span class="lg lg-estimate" aria-hidden="true"></span>Estimated period</li>
+      <li><span class="lg lg-today" aria-hidden="true"></span>Today</li>
+    </ul>
+  </section>
+  <section class="card hist-card" aria-labelledby="hist-title">
+    <div class="section-head"><h2 id="hist-title">Cycle history</h2><span class="chip chip-sample">Sample</span></div>
+    <ul class="hist-list">
+      <li class="hrow" aria-label="22 Nov – now: current cycle, day 12, period 5 days"><span class="hlabel">22 Nov – now</span><span class="hbar"><span class="hbar-fill" style="width:34.3%"></span><span class="hbar-period" style="width:14.3%"></span></span><span class="hmeta"><strong>Day 12</strong><small>in progress</small></span></li>
+      <li class="hrow" aria-label="24 Oct – 21 Nov: cycle 29 days, period 5 days"><span class="hlabel">24 Oct – 21 Nov</span><span class="hbar"><span class="hbar-fill" style="width:82.9%"></span><span class="hbar-period" style="width:14.3%"></span></span><span class="hmeta"><strong>29 days</strong><small>period 5 days</small></span></li>
+      <li class="hrow" aria-label="27 Sep – 23 Oct: cycle 27 days, period 6 days"><span class="hlabel">27 Sep – 23 Oct</span><span class="hbar"><span class="hbar-fill" style="width:77.1%"></span><span class="hbar-period" style="width:17.1%"></span></span><span class="hmeta"><strong>27 days</strong><small>period 6 days</small></span></li>
+      <li class="hrow" aria-label="29 Aug – 26 Sep: cycle 29 days, period 5 days"><span class="hlabel">29 Aug – 26 Sep</span><span class="hbar"><span class="hbar-fill" style="width:82.9%"></span><span class="hbar-period" style="width:14.3%"></span></span><span class="hmeta"><strong>29 days</strong><small>period 5 days</small></span></li>
+    </ul>
+    <div class="hist-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:20%">7</span><span style="left:40%">14</span><span style="left:60%">21</span><span style="left:80%">28</span><span style="left:100%">35</span></div>
+    <p class="hist-legend"><span class="lg lg-period" aria-hidden="true"></span>Period <span class="lg lg-cycle" aria-hidden="true"></span>Rest of cycle <span class="hist-unit">Scale: days</span></p>
+    <p class="history-note">Estimates use these example cycles and are less reliable when cycles are irregular. OvaCare does not predict ovulation or fertility.</p>
+  </section>
+  </div>
+
+  <div class="col-b">
+    <section class="card day-card" aria-live="polite" aria-labelledby="day-title">
+      <p class="day-cycle" id="day-cycle">Cycle day 12</p>
+      <h2 id="day-title">Thu, 3 December</h2>
+      <p class="day-status" id="day-status"></p>
+      <p class="day-note" id="day-note">Log flow, symptoms and mood for today.</p>
+    </section>
+
+    <section class="card log-card" aria-labelledby="log-title">
+      <div class="section-head"><h2 id="log-title">Log today</h2></div>
+      <fieldset class="log-group">
+        <legend>Flow</legend>
+        <div class="segmented" id="flow-options">
+          <button type="button" aria-pressed="false" data-flow="None">None</button><button type="button" aria-pressed="false" data-flow="Spotting">Spotting</button><button type="button" aria-pressed="false" data-flow="Light">Light</button><button type="button" aria-pressed="false" data-flow="Medium">Medium</button><button type="button" aria-pressed="false" data-flow="Heavy">Heavy</button>
+        </div>
+      </fieldset>
+      <fieldset class="log-group">
+        <legend>Symptoms</legend>
+        <div class="toggle-chips" id="symptom-options">
+          <button type="button" aria-pressed="false" data-symptom="Cramps">Cramps</button><button type="button" aria-pressed="false" data-symptom="Back pain">Back pain</button><button type="button" aria-pressed="false" data-symptom="Headache">Headache</button><button type="button" aria-pressed="false" data-symptom="Bloating">Bloating</button><button type="button" aria-pressed="false" data-symptom="Fatigue">Fatigue</button><button type="button" aria-pressed="false" data-symptom="Acne">Acne</button><button type="button" aria-pressed="false" data-symptom="Tender breasts">Tender breasts</button><button type="button" aria-pressed="false" data-symptom="Cravings">Cravings</button>
+        </div>
+      </fieldset>
+      <fieldset class="log-group">
+        <legend>Mood</legend>
+        <div class="mini-moods" id="cycle-moods">
+          <button type="button" aria-pressed="false" data-cmood="Low"><span aria-hidden="true">😞</span>Low</button><button type="button" aria-pressed="false" data-cmood="Uneasy"><span aria-hidden="true">😕</span>Uneasy</button><button type="button" aria-pressed="false" data-cmood="Okay"><span aria-hidden="true">😐</span>Okay</button><button type="button" aria-pressed="false" data-cmood="Good"><span aria-hidden="true">🙂</span>Good</button><button type="button" aria-pressed="false" data-cmood="Great"><span aria-hidden="true">😊</span>Great</button>
+        </div>
+      </fieldset>
+      <p class="log-summary" id="log-summary" aria-live="polite">Nothing selected yet.</p>
+      <p class="mood-foot"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Entries stay on this screen and aren’t saved.</p>
+    </section>
+  <section class="card doc-card" aria-labelledby="doc-title">
+    <div class="section-head"><h2 id="doc-title">When to talk to a doctor</h2></div>
+    <ul class="check-list">
+      <li>Periods often come less than 21 or more than 35 days apart</li>
+      <li>Bleeding lasts longer than 7 days, or you soak a pad every hour or two</li>
+      <li>Bleeding between periods or after sex</li>
+      <li>Pain that stops you from doing everyday things</li>
+      <li>No period for 3 months, or you think you may be pregnant</li>
+    </ul>
+    <div class="urgent"><strong>Get urgent care</strong><p>for very heavy bleeding with dizziness or fainting, or sudden severe pelvic pain.</p></div>
+    <a class="secondary" href="doctor.html#cycle">Find a gynecologist <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </section>
+  </div>
+</div>
+<footer class="app-footer">Illustrative health information and sample records. Not a substitute for professional medical advice.</footer>
+</main>
+</body>
+</html>
