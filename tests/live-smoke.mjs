@@ -14,6 +14,19 @@ class Q{constructor(t){this.t=t;this.filters=[];this.mode='select';this.one=fals
 export function createClient(){return {from:t=>new Q(t),rpc:async()=>({data:'ok',error:null}),storage:{from:()=>({download:async()=>({data:new Blob(['synthetic']),error:null})})},auth:{getSession:async()=>({data:{session},error:null}),onAuthStateChange:fn=>{listener=fn;queueMicrotask(()=>fn('INITIAL_SESSION',session))},signInWithPassword:async()=>{session={user,access_token:'synthetic-token'};listener('SIGNED_IN',session);return {data:{session},error:null}},signUp:async()=>({data:{session:null},error:null}),signOut:async()=>{session=null;listener('SIGNED_OUT',null);return {data:null,error:null}}}}}
 `;
 await page.route('https://esm.sh/@supabase/supabase-js@2.49.4',r=>r.fulfill({status:200,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:mock}));
+const membership={plan:'free',subscription:{plan:'free',status:'active',preferred_cycle:'monthly',activated_at:'2026-12-01T00:00:00Z',expires_at:null,payment_mode:'none'},pricing:{monthly:199,yearly:1999},demo_enabled:true,usage:{chat_used:0,chat_limit:10,free_chat_limit:10,plus_chat_limit:100},history:[]};
+let order=null;
+await page.route('**/functions/v1/api/billing',async r=>{
+ const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};
+ if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers,body:''});
+ const b=r.request().postDataJSON();let result={};
+ if(b.action==='state')result=membership;
+ else if(b.action==='checkout'){order={id:'synthetic-order',billing_cycle:b.cycle,amount_bdt:membership.pricing[b.cycle]};result={result:order}}
+ else if(b.action==='simulate'){assert.equal(b.order_id,order.id);membership.plan='plus';Object.assign(membership.subscription,{plan:'plus',billing_cycle:order.billing_cycle,preferred_cycle:order.billing_cycle,expires_at:'2027-12-11T00:00:00Z',payment_mode:'demo'});membership.usage.chat_limit=100;membership.history=[{...order,paid_at:'2026-12-11T00:00:00Z',payment_method:b.method}];result={result:membership}}
+ else if(b.action==='cancel'){membership.subscription.status='cancelled';result={result:membership}}
+ else if(b.action==='preference'){membership.subscription.preferred_cycle=b.cycle;result={result:membership}}
+ return r.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify(result)});
+});
 const guideRequests=[];
 await page.route('**/functions/v1/api/guide',async r=>{const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers,body:''});const body=r.request().postDataJSON();guideRequests.push(body);return r.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify({conversation_id:'synthetic',message:{content:"Synthetic education reply\n\n### খাবারের তালিকা\n\n| খাবার | উদাহরণ |\n| --- | --- |\n| **সকালের খাবার** | রুটি ও ডাল |\n| দুপুর | ভাত ও সবজি |\n\n### পরবর্তী পদক্ষেপ\n\n- **পরিকল্পনা** অনুসরণ করুন।\n- *ঐচ্ছিক* উদাহরণ।\n\n1. প্রথম ধাপ\n2. দ্বিতীয় ধাপ\n\n<script>window.__qaUnsafe=true</script>"},context_used:Object.keys(body.share||{}).filter(k=>body.share[k])})})});
 await page.route('**/functions/v1/api/meal-plan',async route=>{
@@ -29,7 +42,7 @@ await page.route('**/functions/v1/api/preview-analysis',async route=>{
  assert.equal(route.request().postDataJSON().consent,true);
  return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({preliminary:true,interpretation:{generator:'synthetic',content:{summary:'Synthetic preliminary analysis',practical_steps:['Synthetic practical suggestion'],items:[{observation_id:'e1',plain_explanation:'Synthetic result explanation'}],limitations:['Synthetic test only']}}})});
 });
-const click=async name=>{const target=page.getByRole('button',{name,exact:true});if(['Verified timeline','Follow-up','Health assessment','Account','Health Analytics'].includes(name)&&!(await target.isVisible())&&await page.getByRole('button',{name:'More',exact:true}).isVisible())await page.getByRole('button',{name:'More',exact:true}).click();await target.click()};
+const click=async name=>{const target=page.getByRole('button',{name,exact:true});if(['Verified timeline','Follow-up','Health assessment','Account','Health Analytics','Subscription','Supplement Safety'].includes(name)&&!(await target.isVisible())&&await page.getByRole('button',{name:'More',exact:true}).isVisible())await page.getByRole('button',{name:'More',exact:true}).click();await target.click()};
 try{
   await page.goto('http://127.0.0.1:8080/live.html');
   await click('Create account');await page.getByRole('heading',{name:'Create your OvaCare account'}).waitFor();await page.getByLabel('Confirm password',{exact:true}).waitFor();await page.getByLabel('Full name',{exact:true}).waitFor();await page.getByLabel('Date of birth',{exact:true}).waitFor();await page.getByLabel('Gender',{exact:true}).waitFor();await page.getByLabel('Phone number',{exact:true}).waitFor();await page.getByLabel('Height (cm)',{exact:true}).waitFor();await page.getByLabel('Weight (kg)',{exact:true}).waitFor();assert.equal(await page.getByLabel('Email',{exact:true}).inputValue(),'');await click('Back to sign in');await page.getByRole('heading',{name:'Sign in to OvaCare'}).waitFor();await click('Forgot password?');await page.getByRole('heading',{name:'Recover your OvaCare account'}).waitFor();await page.getByRole('button',{name:'Send password reset email'}).waitFor();await click('Back to sign in');
@@ -45,6 +58,24 @@ try{
   await click('Complete profile & open dashboard');
   await page.getByRole('heading',{name:'Welcome, QA Tester'}).waitFor();
   await page.getByRole('heading',{name:'25.0 kg/m²',exact:true}).waitFor();
+  await page.locator('.billing-overview').getByText('OvaCare Free',{exact:true}).waitFor();
+  await click('See plans');
+  await page.getByRole('heading',{name:'Care that grows with you'}).waitFor();
+  await page.getByText('৳199',{exact:true}).waitFor();
+  await click('Yearly');
+  await page.getByText('৳1,999',{exact:true}).waitFor();
+  await click('Upgrade to Plus');
+  await page.getByRole('heading',{name:'Review demo order'}).waitFor();
+  await page.getByLabel('Demo payment method',{exact:true}).selectOption('nagad');
+  await click('Simulate payment');
+  await page.getByRole('heading',{name:'Demo payment successful'}).waitFor();
+  await click('View active subscription');
+  await page.locator('.billing-plus').getByText('Current plan',{exact:true}).waitFor();
+  await page.getByText('Simulated · paid',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'subscription mobile overflow');
+  await page.screenshot({path:'subscription-mobile.png',fullPage:true});
+  await click('Overview');
+  await page.locator('.billing-overview').getByText('OvaCare Plus',{exact:true}).waitFor();
   await click('Update height & weight');
   await page.getByLabel('Weight (kg)',{exact:true}).fill('60');
   await click('Save health profile');
@@ -222,6 +253,16 @@ try{
   await click('90 days');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'analytics desktop overflow');
   await page.screenshot({path:'analytics-desktop.png',fullPage:true});
+  await click('Subscription');await page.getByRole('heading',{name:'Manage subscription',exact:true}).waitFor();
+  await page.getByLabel('Preferred billing cycle for future orders').selectOption('monthly');
+  await click('Save billing preference');
+  await page.getByText('Billing preference saved.',{exact:true}).waitFor();
+  page.once('dialog',d=>d.accept());
+  await click('Cancel subscription');
+  await page.getByText('Cancelled · access continues until expiry',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'subscription desktop overflow');
+  await page.screenshot({path:'subscription-desktop.png',fullPage:true});
+
   assert.deepEqual(errors,[],'unexpected browser errors');
   console.log('PASS: registration navigation, initial profile, editable BMI, mobile sign-in, daily log, report preview and correction, verified chart, AI Guide request, no horizontal overflow (mocked service)');
 }finally{await browser.close()}
