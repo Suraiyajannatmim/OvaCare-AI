@@ -1,4 +1,3 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 const URL='https://sghdlolcsnujxwchacoh.supabase.co', KEY="sb_publishable_q8NuJFb3Pl-07bZLQDAuIw_tHMLhTYc";
 
 /* Guest demo is a separate in-memory workspace. It never initializes Supabase
@@ -107,7 +106,11 @@ function createDemoWorkspace(){
 }
 const demoWorkspace=demoMode?createDemoWorkspace():null;
 
-const db=sharedVisitMode?null:demoWorkspace?demoWorkspace.db:createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let sdkFailed=false,db=demoWorkspace?.db||null;
+if(!sharedVisitMode&&!demoMode){
+ try{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4');db=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
+ catch{sdkFailed=true}
+}
 const $=s=>document.querySelector(s);
 const host=$('#live-content'), status=$('#live-status'), nav=$('#live-tabs');
 let user=null,section='home',epoch=0,conversation=null,recoveryMode=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';
@@ -131,7 +134,8 @@ const list=(rows,render)=>{const out=E('div',null,'live-list');if(!rows?.length)
 const own=async(table,sort='created_at')=>checked(await db.from(table).select('*').eq('user_id',user.id).order(sort,{ascending:false}).limit(100));
 const save=async(table,data,conflict)=>checked(await db.from(table).upsert({...data,user_id:user.id},conflict?{onConflict:conflict}:{}));
 const insert=async(table,data)=>checked(await db.from(table).insert({...data,user_id:user.id}));
-async function api(route,body){if(demoWorkspace)return demoWorkspace.api(route,body);const session=checked(await db.auth.getSession()).session;if(!session||session.user.id!==user?.id)throw Error('Please sign in again.');const res=await fetch(URL+'/functions/v1/api/'+route,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error?.message||'Service returned '+res.status);return data}
+async function api(route,body){if(demoWorkspace)return demoWorkspace.api(route,body);const session=checked(await db.auth.getSession()).session;if(!session||session.user.id!==user?.id)throw Error('Please sign in again.');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),route==='guide'?60000:route==='billing'||route==='visit-summary'?30000:150000);let res;
+try{res=await fetch(URL+'/functions/v1/api/'+route,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal,cache:'no-store'})}catch(e){throw Error(controller.signal.aborted?'The service took too long. Check your connection and refresh the page before retrying an order or other saved action.':'Connection unavailable. Check your internet and try again.')}finally{clearTimeout(timer)}const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error?.message||'Service returned '+res.status);return data}
 
 function ageYears(dob){
   if(!dob)return null;const [y,m,d]=dob.split('-').map(Number),[ny,nm,nd]=today().split('-').map(Number);
@@ -1367,8 +1371,9 @@ pages.visit=async()=>{
  const days=select([['30','Last 30 days'],['90','Last 90 days']],'30'),lang=select([['en','English'],['bn','বাংলা'],['both','English + বাংলা']],'en'),consent=input('checkbox');
  const print=button('Print / Save as PDF',()=>printVisit(output.querySelector('.visit-sheet'))),share=button('Create 24-hour share link',async()=>{
   if(!prepared||user?.id!==uid)return;
+  const reviewed=prepared,shareRevision=revision;
   if(!confirm('Anyone with this link can view the selected health information until it expires or you revoke it. Create the link? This replaces any previous link.'))return;
-  try{const r=await api('visit-summary',{...prepared.request,action:'share',hash:prepared.hash,confirm_share:true});const u=new globalThis.URL(location.origin+location.pathname);u.hash='visit-share='+r.token;const link=output.querySelector('.visit-share-url');link.value=u.href;link.hidden=false;copy.hidden=false;shareState.textContent='Link active until '+new Date(r.expires_at).toLocaleString()+'.';feedback.textContent='Share only with your clinician. The preview deployment may require access permission.'}catch(e){feedback.textContent=e.message;notice(e.message,true)}
+  try{const r=await api('visit-summary',{...reviewed.request,action:'share',hash:reviewed.hash,confirm_share:true});if(user?.id!==uid||shareRevision!==revision||!output.isConnected){if(user?.id===uid)await api('visit-summary',{action:'revoke'});return}const u=new globalThis.URL(location.origin+location.pathname);u.hash='visit-share='+r.token;const link=output.querySelector('.visit-share-url');if(!link)throw Error('Generate and review the summary again.');link.value=u.href;link.hidden=false;copy.hidden=false;shareState.textContent='Link active until '+new Date(r.expires_at).toLocaleString()+'.';feedback.textContent='Share only with your clinician. The preview deployment may require access permission.'}catch(e){feedback.textContent=e.message;notice(e.message,true)}
  });
  print.className='secondary';share.className='secondary';
  const copy=button('Copy share link',async()=>{const link=output.querySelector('.visit-share-url');if(!link?.value)throw Error('Create a link first.');if(navigator.clipboard)await navigator.clipboard.writeText(link.value);else{link.focus();link.select();throw Error('Copy the selected link manually.')}notice('Link copied. Share it privately.')});copy.className='secondary visit-copy-button';copy.hidden=true;
@@ -1397,7 +1402,10 @@ async function renderSharedVisit(){
 }
 
 pages.timeline=async()=>{const [rows,reports]=await Promise.all([own('observations','collection_date'),own('reports')]);const verified=new Map(reports.filter(r=>r.status==='verified').map(r=>[r.id,r.current_version_id]));const current=rows.filter(r=>verified.get(r.report_id)===r.report_version_id);return add(E('div',null,'live-grid'),trendChart(current),card('Verified report history',E('p','Only confirmed results from current verified reports are shown.','sub'),list(current,r=>add(E('div',null,'live-record'),E('strong',r.test_name),E('p',[r.collection_date,r.value_text,r.unit,r.ref_text,r.range_status].filter(Boolean).join(' · '))))))};
-if(sharedVisitMode){await renderSharedVisit()}else if(demoMode){
+if(sdkFailed){
+ nav.hidden=true;
+ host.replaceChildren(card('Connection unavailable',E('p','The sign-in service could not load. Your saved health records remain unchanged. Try again when connected, or explore the fictional guest demo.','dash-muted'),button('Retry connection',()=>location.reload()),button('Try Demo — no account needed',()=>{const u=new globalThis.URL(location.href);u.searchParams.set('demo','1');u.hash='home';location.assign(u.href)})));
+}else if(sharedVisitMode){await renderSharedVisit()}else if(demoMode){
  user=demoWorkspace.user;document.body.classList.add('guest-demo');
  const top=$('.live-topbar');if(top){const label=top.querySelector('.live-qa-label');if(label)label.textContent='Demo · fictional data';const exit=button('Exit',demoWorkspace.leave);exit.className='secondary guest-demo-exit';top.append(exit)}
  const brand=$('.brand');if(brand){const u=new globalThis.URL(location.href);u.hash='home';brand.href=u.href}
