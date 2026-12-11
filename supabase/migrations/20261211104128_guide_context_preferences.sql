@@ -1,0 +1,1 @@
+alter table public.consents drop constraint if exists consents_consent_type_check; alter table public.consents add constraint consents_consent_type_check check (consent_type in ('ai_report_processing','ai_guide_reports','ai_guide_cycle','ai_guide_symptoms','ai_guide_wellness','ai_guide_profile','ai_guide_medications','email_reminders'));;
