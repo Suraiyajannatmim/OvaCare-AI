@@ -94,8 +94,8 @@ function login(mode='signin',initialEmail=''){releaseReportPreview();
   if(!signup&&!reset)panel.append(button('Forgot password?',()=>login('reset',email.value.trim())),button('Resend confirmation email',async()=>{const addr=emailValue(),url=redirectURL();checked(await db.auth.resend({type:'signup',email:addr,options:url?{emailRedirectTo:url}:undefined}));feedback.textContent='If your account needs confirmation, check your inbox and spam folder.';notice('Confirmation requested.')}));
   host.append(panel);
 }
-const sections=[['home','Overview'],['cycle','Cycle & wellness'],['reports','Medical reports'],['timeline','Verified timeline'],['guide','AI Guide'],['care','Follow-up'],['plan','Care plan'],['assessment','Health assessment'],['account','Account']];
-function navigation(){nav.hidden=false;const title=$('#live-page-title');if(title)title.textContent=sections.find(([id])=>id===section)?.[1]||'OvaCare AI';nav.replaceChildren();const main=E('div',null,'live-nav-primary'),extra=E('div',null,'live-nav-extra'),mobile=E('div',null,'live-nav-mobile-more');const map={home:'heart',cycle:'cycle',reports:'report',timeline:'chart',guide:'chat',care:'calendar',plan:'heart',assessment:'check',account:'profile'};
+const sections=[['home','Overview'],['cycle','Cycle & wellness'],['reports','Medical reports'],['timeline','Verified timeline'],['analytics','Health Analytics'],['guide','AI Guide'],['care','Follow-up'],['plan','Care plan'],['assessment','Health assessment'],['account','Account']];
+function navigation(){nav.hidden=false;const title=$('#live-page-title');if(title)title.textContent=sections.find(([id])=>id===section)?.[1]||'OvaCare AI';nav.replaceChildren();const main=E('div',null,'live-nav-primary'),extra=E('div',null,'live-nav-extra'),mobile=E('div',null,'live-nav-mobile-more');const map={home:'heart',cycle:'cycle',reports:'report',timeline:'chart',analytics:'chart',guide:'chat',care:'calendar',plan:'heart',assessment:'check',account:'profile'};
 for(const [id,label] of sections){const b=button(label,()=>{mobile.classList.remove('is-open');open(id)});b.className='live-nav-item';b.setAttribute('aria-label',label);b.setAttribute('aria-current',id===section?'page':'false');b.replaceChildren(dashIcon(map[id]),E('span',id==='home'?'Home':id==='cycle'?'Cycle':id==='reports'?'Reports':id==='guide'?'AI Guide':label));(['home','cycle','reports','guide'].includes(id)?main:extra).append(b)}
 const more=button('More',()=>{const on=mobile.classList.toggle('is-open');more.setAttribute('aria-expanded',String(on))});more.className='live-nav-item live-more-btn';more.setAttribute('aria-expanded','false');more.replaceChildren(dashIcon('profile'),E('span','More'));mobile.append(more,extra);nav.append(main,mobile);
 document.body.classList.add('live-signed-in');document.body.dataset.section=section;
@@ -476,7 +476,7 @@ pages.home=async()=>{
   if(p.health_concerns?.length)concerns.append(add(E('div',null,'dash-tags'),...p.health_concerns.map(c=>E('span',c,'dash-tag'))));else concerns.append(E('p','No health concerns added. You can add any symptoms or existing diagnoses in your profile.','dash-muted'));
   concerns.append(E('p','Self-reported information, not a diagnosis.','dash-muted'),button('Edit health profile',()=>open('account')));
   profile.classList.add('dash-profile-card');cycleCard.classList.add('dash-cycle-card');mood.classList.add('dash-mood-card');wellness.classList.add('dash-wellness-card');
-  const actions=add(E('section',null,'dash-actions-section'),E('h2','Explore your health'),add(E('div',null,'dash-actions'),dashAction('Ask OvaCare','English · বাংলা · Banglish','chat','guide'),dashAction('Scan a report','Upload and verify results','report','reports'),dashAction('Check symptoms','Prepare for a doctor visit','heart','assessment'),dashAction('Plan follow-up','Appointments and tests','calendar','care')));
+  const actions=add(E('section',null,'dash-actions-section'),E('h2','Explore your health'),add(E('div',null,'dash-actions'),dashAction('Ask OvaCare','English · বাংলা · Banglish','chat','guide'),dashAction('Scan a report','Upload and verify results','report','reports'),dashAction('Check symptoms','Prepare for a doctor visit','heart','assessment'),dashAction('Plan follow-up','Appointments and tests','calendar','care'),dashAction('Health analytics','See your recorded trends','chart','analytics')));
   root.append(add(E('div',null,'dash-overview-grid'),profile,cycleCard),carePlanOverview(p,dayProgress),add(E('div',null,'dash-primary'),mood,wellness),moodHistory(logs,periods,date,logResult.ok,periodResult.ok),actions,add(E('div',null,'dash-primary'),care,reportsCard,concerns),E('p','Your records are private to your account. OvaCare provides educational support, not medical diagnosis.','dash-footer'));
   return root
 };
@@ -546,7 +546,8 @@ pages.cycle=async()=>{
    const moodGroup=E('div',null,'mini-moods');for(const [v,l,emoji] of moodOptions){const b=button(l,()=>persist(selected,{mood:mood===v?null:v,mood_context:[],mood_action:null,mood_action_done:false}));b.dataset.value=v;b.setAttribute('aria-label',l);b.setAttribute('aria-pressed',String(mood===v));b.replaceChildren(E('span',emoji),E('span',l));moodGroup.append(b)}
    const sleep=input('number',r.sleep_hours??''),water=input('number',r.water_glasses??''),movement=input('number',r.activity_minutes??'');for(const [e,max] of [[sleep,24],[water,40],[movement,1440]]){e.min=0;e.max=max;e.step=e===sleep?'0.5':'1';e.onchange=()=>{if(!e.checkValidity()){setSaving('Check the wellness value before saving.',true);return}const key=e===sleep?'sleep_hours':e===water?'water_glasses':'activity_minutes';persist(selected,{[key]:e.value===''?null:Number(e.value)})}}
    const notes=E('textarea');notes.value=r.notes||'';notes.maxLength=2000;notes.onchange=()=>persist(selected,{notes:notes.value||null});
-   const wellness=add(E('details',null,'cycle-wellness-details'),E('summary','Wellness & notes'),field('Sleep hours',sleep),field('Water glasses',water),field('Movement minutes',movement),field('Notes',notes));
+   const weight=input('number',r.weight_kg??'');weight.min=20;weight.max=300;weight.step='0.1';weight.onchange=()=>{if(!weight.checkValidity()){setSaving('Check the weight value before saving.',true);return}persist(selected,{weight_kg:weight.value===''?null:Number(weight.value)})};
+   const wellness=add(E('details',null,'cycle-wellness-details'),E('summary','Wellness & notes'),field('Sleep hours',sleep),field('Water glasses',water),field('Movement minutes',movement),field('Weight (kg, optional)',weight),field('Notes',notes));
    wellness.open=wellnessExpanded;wellness.ontoggle=()=>{wellnessExpanded=wellness.open};
    editor.append(label,head,statusLine,fieldset('Flow',flowGroup),fieldset('Symptoms',symptomGroup),fieldset('Mood',moodGroup),wellness,E('p','Changes are saved automatically. Wellness numbers and notes save when you leave the field.','dash-muted'))
 
@@ -847,6 +848,82 @@ pages.reports=async()=>{
  function renderLibrary(){const query=search.value.trim().toLowerCase();const rows=reports.filter(r=>(filter.value==='all'||r.status===filter.value)&&(!query||String(r.title).toLowerCase().includes(query)));records.replaceChildren();if(!rows.length){records.append(E('p',reports.length?'No matching reports.':'No reports yet. Upload a document to get started.','dash-muted'));return}for(const r of rows){const openButton=button('Open report',()=>reviewReport(r));openButton.className='secondary';records.append(add(E('div',null,'report-library-row'),dashIcon('report'),add(E('div',null,'report-library-copy'),E('strong',r.title),E('p',[reportCategories.find(([k])=>k===r.category)?.[1],r.collection_date?dashDate(r.collection_date):r.report_date?dashDate(r.report_date):null].filter(Boolean).join(' · '),'dash-muted'),reportChip(r.status)),openButton))}}
  search.oninput=renderLibrary;filter.onchange=renderLibrary;renderLibrary();root.append(add(E('div',null,'report-review-grid'),uploadCard,library));return root
 };
+
+const analyticsMean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+const analyticsNumber=(value,lo,hi)=>value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value))&&Number(value)>=lo&&Number(value)<=hi;
+function analyticsBars(rows,max){
+ const wrap=E('div',null,'analytics-bars');for(const r of rows){const track=E('div',null,'analytics-bar-track'),fill=E('div',null,'analytics-bar-fill');fill.style.width=(max?100*r.value/max:0)+'%';track.append(fill);wrap.append(add(E('div',null,'analytics-bar-row'),E('span',r.label),track,E('strong',String(r.value))))}return wrap
+}
+function analyticsSeries(rows,label,unit,from,to){
+ const box=E('div',null,'analytics-series');if(!rows.length){box.append(E('p','No measurements logged in this period.','dash-muted'));return box}
+ const data=rows.slice().sort((a,b)=>a.date.localeCompare(b.date));const vals=data.map(r=>r.value);const low=Math.min(...vals),high=Math.max(...vals),pad=Math.max((high-low)*.15,.2);const lo=low-pad,hi=high+pad;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 340 150');svg.setAttribute('role','img');svg.setAttribute('aria-label',label+' trend in '+unit);
+ const el=(tag,attrs,text)=>{const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!=null)n.textContent=text;svg.append(n);return n};
+ const x=d=>48+(dayNumber(d)-dayNumber(from))/Math.max(1,dayNumber(to)-dayNumber(from))*275,y=v=>112-(v-lo)/(hi-lo)*90;
+ for(let i=0;i<4;i++){const value=lo+(hi-lo)*i/3;el('line',{x1:48,x2:323,y1:y(value),y2:y(value),stroke:'#e8dfee'});el('text',{x:40,y:y(value)+4,'text-anchor':'end','font-size':10,fill:'#65576e'},Number(value.toFixed(1)))}
+ if(data.length>1)el('polyline',{points:data.map(r=>x(r.date)+','+y(r.value)).join(' '),fill:'none',stroke:'#9874bb','stroke-width':2.4,'stroke-dasharray':'4 2'});
+ for(const r of data){const c=el('circle',{cx:x(r.date),cy:y(r.value),r:3.6,fill:'#74518a'});const t=document.createElementNS(svg.namespaceURI,'title');t.textContent=r.date+': '+r.value+' '+unit;c.append(t)}
+ el('text',{x:48,y:136,'font-size':10,fill:'#65576e'},from.slice(5));el('text',{x:323,y:136,'text-anchor':'end','font-size':10,fill:'#65576e'},to.slice(5));
+ box.append(svg,E('p','Latest logged: '+data.at(-1).value+' '+unit+' · '+data.length+' measurement(s). '+(data.length===1?'One point, not a trend.':'Dashed lines connect recorded values only.'),'dash-muted'));const details=E('details',null,'analytics-history');details.append(E('summary','View recorded values'));for(const r of data.slice().reverse())details.append(add(E('div',null,'analytics-history-row'),E('span',dashDate(r.date)),E('strong',r.value+' '+unit)));box.append(details);return box
+}
+function analyticsMedication(meds,checks,dates,now){
+ const counts={taken:0,skipped:0,not_recorded:0};const lookup=new Map(checks.map(c=>[c.reminder_id+'|'+c.log_date,c.status]));
+ const currentTime=new Date(Date.now()+21600000).toISOString().slice(11,16);
+ for(const date of dates)for(const m of activeMeds(meds,date)){if(date===now&&String(m.reminder_time).slice(0,5)>currentTime)continue;const status=lookup.get(m.id+'|'+date);counts[status==='taken'?'taken':status==='skipped'?'skipped':'not_recorded']++}
+ return counts
+}
+async function analyticsRecords(){
+ const uid=user.id;
+ const sources=[['logs',()=>cycleRows('daily_logs','log_date')],['periods',()=>cycleRows('cycle_periods','start_date')],['meds',()=>careReminderRows()],['medChecks',()=>cycleRows('medication_checkins','log_date')],['checks',()=>cycleRows('care_daily_checks','log_date')],['reports',()=>cycleRows('reports','created_at')],['observations',()=>cycleRows('observations','collection_date')],['verifications',()=>cycleRows('verifications','verified_at')]];
+ const result=await Promise.all(sources.map(async([key,load])=>{try{return [key,{ok:true,rows:await load()}]}catch{return [key,{ok:false,rows:[]}]}}));if(user?.id!==uid)throw Error('Session changed.');return Object.fromEntries(result)
+}
+pages.analytics=async()=>{
+ const data=await analyticsRecords(),now=today(),root=E('div',null,'analytics-root'),panel=E('div',null,'analytics-grid');let days=30;
+ const filter=E('div',null,'analytics-periods');filter.setAttribute('role','group');filter.setAttribute('aria-label','Analytics date range');
+ const datesLabel=E('p','','dash-muted');
+ for(const n of [7,30,90]){const b=button(n+' days',()=>{days=n;render()});b.className='secondary';b.dataset.days=String(n);filter.append(b)}
+ const section=(title,icon,...children)=>dashCard(title,icon,...children);
+ const unavailable=(title,icon)=>section(title,icon,E('p','These records could not be loaded. No estimate is shown.','dash-muted'));
+ function render(){
+  const from=fromDay(dayNumber(now)-days+1),dates=Array.from({length:days},(_,i)=>fromDay(dayNumber(from)+i));const inRange=d=>d&&d>=from&&d<=now;
+  datesLabel.textContent=dashDate(from)+' – '+dashDate(now);
+  for(const b of filter.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.days===days));
+  panel.replaceChildren();
+  const logs=data.logs.rows.filter(l=>inRange(l.log_date));
+  if(data.logs.ok){
+   const moods=moodOptions.map(([key,title,emoji])=>({label:emoji+' '+title,value:logs.filter(l=>l.mood===key).length}));const n=moods.reduce((a,b)=>a+b.value,0);
+   const mood=section('Mood history','heart',E('p',n+' of '+days+' days with mood recorded.','analytics-lead'),n?analyticsBars(moods,n):E('p','No mood check-ins yet.','dash-muted'),E('p','Mood counts describe your check-ins, not a mental health diagnosis.','dash-muted'),button('Log your mood',()=>open('cycle')));panel.append(mood);
+   const symptoms=new Map();for(const l of logs)for(const symptom of new Set(l.symptoms||[]))symptoms.set(symptom,(symptoms.get(symptom)||0)+1);
+   const symptomRows=[...symptoms].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([label,value])=>({label,value}));
+   panel.append(section('Symptoms recorded','report',symptomRows.length?analyticsBars(symptomRows,days):E('p','No symptoms recorded in this period.','dash-muted'),E('p','Counts are days with a symptom logged. Unlogged days are unknown.','dash-muted')));
+   const stats=E('div',null,'analytics-mini-metrics');for(const [key,title,unit,lo,hi] of [['sleep_hours','Sleep','h',0,24],['water_glasses','Water','glasses',0,40],['activity_minutes','Movement','min',0,1440]]){const vals=logs.filter(l=>analyticsNumber(l[key],lo,hi)).map(l=>Number(l[key]));const avg=analyticsMean(vals);stats.append(add(E('div'),E('small',title),E('strong',avg===null?'—':Number(avg.toFixed(1))+' '+unit),E('small',vals.length+' recorded days')))}
+   panel.append(section('Daily wellness','water',stats,E('p','Averages use only recorded values, including a logged zero.','dash-muted')));
+   const weights=logs.filter(l=>analyticsNumber(l.weight_kg,20,300)).map(l=>({date:l.log_date,value:Number(l.weight_kg)}));
+   panel.append(section('Weight history','chart',analyticsSeries(weights,'Weight','kg',from,now),E('p','Daily measurements only. Profile weight changes are not reconstructed. No weight-loss target is implied.','dash-muted'),button('Log a weight measurement',()=>open('cycle'))));
+  }else for(const [name,icon] of [['Mood history','heart'],['Symptoms recorded','report'],['Daily wellness','water'],['Weight history','chart']])panel.append(unavailable(name,icon));
+  if(data.logs.ok&&data.periods.ok){
+   const episodes=recordedCycleEpisodes(data.logs.rows,data.periods.rows,now),visible=episodes.filter(e=>e.start_date<=now&&e.end_date>=from);
+   const starts=episodes.filter(e=>e.explicit).map(e=>e.start_date).sort();const intervals=starts.slice(1).map((date,i)=>({date,value:dayNumber(date)-dayNumber(starts[i])})).filter(r=>inRange(r.date)&&r.value>0);
+   const bleeding=dates.filter(d=>cycleLogState(d,logs,data.periods.rows).kind==='period').length;
+   const spotting=logs.filter(l=>l.flow==='spotting').length;
+   const body=section('Cycle insights','cycle',add(E('div',null,'analytics-mini-metrics'),...[[bleeding,'Recorded period days'],[spotting,'Spotting days'],[intervals.length?Number(analyticsMean(intervals.map(x=>x.value)).toFixed(1))+' days':'—','Average confirmed start interval']].map(([v,t])=>add(E('div'),E('strong',String(v)),E('small',t)))),E('p','Recorded period days may be incomplete. Intervals are calculated only between confirmed start dates.','dash-muted'));
+   if(!visible.length)body.append(E('p','No bleeding episodes recorded in this period.','dash-muted'));else for(const e of visible.slice().reverse())body.append(add(E('div',null,'analytics-history-row'),E('span',dashDate(e.start_date)+' – '+dashDate(e.end_date)),E('strong',(dayNumber(e.end_date)-dayNumber(e.start_date)+1)+' recorded days')));
+   body.append(button('Open cycle tracker',()=>open('cycle')));panel.append(body)
+  }else panel.append(unavailable('Cycle insights','cycle'));
+  if(data.meds.ok&&data.medChecks.ok){
+   const c=analyticsMedication(data.meds.rows,data.medChecks.rows,dates,now),total=c.taken+c.skipped+c.not_recorded;
+   panel.append(section('Medication check-ins','calendar',E('p',total+' scheduled doses due in this period','analytics-lead'),total?analyticsBars([{label:'Taken (self-reported)',value:c.taken},{label:'Skipped (self-reported)',value:c.skipped},{label:'Not recorded',value:c.not_recorded}],total):E('p','No scheduled doses due in the selected period.','dash-muted'),E('p','Not recorded does not mean a dose was missed. The counts use saved reminder schedules and do not establish adherence.','dash-muted'),button('Open medication reminders',()=>open('plan'))))
+  }else panel.append(unavailable('Medication check-ins','calendar'));
+  if(data.checks.ok){const checks=data.checks.rows.filter(c=>inRange(c.log_date)&&c.completed),n=new Set(checks.map(c=>c.log_date)).size;panel.append(section('Care plan activity','check',E('p',checks.length+' completed tasks across '+n+' days','analytics-lead'),E('p','Historical plans can change, so no completion percentage is inferred.','dash-muted'),button('Open daily care plan',()=>open('plan'))))}else panel.append(unavailable('Care plan activity','check'));
+  if(data.reports.ok&&data.observations.ok&&data.verifications.ok){
+   const versions=new Set(data.reports.rows.filter(r=>r.status==='verified'&&!r.is_demo).map(r=>r.current_version_id)),active=new Set(data.verifications.rows.filter(v=>!v.invalidated_at&&versions.has(v.report_version_id)).map(v=>v.id));
+   const rows=data.observations.rows.filter(o=>versions.has(o.report_version_id)&&active.has(o.verification_id)&&inRange(o.collection_date));
+   const lab=section('Confirmed lab trends','report',E('p','Only current, user-confirmed results with recorded dates are included. Values are grouped by test and unit.','dash-muted'));lab.classList.add('analytics-lab');if(rows.length)lab.append(trendChart(rows));else lab.append(E('p','No confirmed dated lab results in this period.','dash-muted'));lab.append(button('Open verified timeline',()=>open('timeline')));panel.append(lab)
+  }else panel.append(unavailable('Confirmed lab trends','report'));
+ }
+ root.append(add(E('header',null,'report-heading'),add(E('div'),E('p','YOUR HEALTH OVER TIME','dash-eyebrow'),E('h2','Health analytics'),E('p','Understand your own recorded patterns, without guessing missing data.','dash-muted'))),add(E('section',null,'card analytics-filter'),filter,datesLabel),panel);render();return root
+};
+
 pages.timeline=async()=>{const [rows,reports]=await Promise.all([own('observations','collection_date'),own('reports')]);const verified=new Map(reports.filter(r=>r.status==='verified').map(r=>[r.id,r.current_version_id]));const current=rows.filter(r=>verified.get(r.report_id)===r.report_version_id);return add(E('div',null,'live-grid'),trendChart(current),card('Verified report history',E('p','Only confirmed results from current verified reports are shown.','sub'),list(current,r=>add(E('div',null,'live-record'),E('strong',r.test_name),E('p',[r.collection_date,r.value_text,r.unit,r.ref_text,r.range_status].filter(Boolean).join(' · '))))))};
 db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recoveryMode=true;user=session?.user||null;epoch++;setTimeout(recoveryScreen,0);return}const next=session?.user||null;if(next?.id===user?.id&&next)return;user=next;epoch++;reportAnalysisCache.clear();guideDraftState=null;conversation=null;moodGuideDraft=null;cycleSelection=null;planDateSelection=null;host.replaceChildren();setTimeout(()=>user?open(route()):login(),0)});
 window.addEventListener('hashchange',()=>{if(user)open(route())});
