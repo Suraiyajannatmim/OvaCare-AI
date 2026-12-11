@@ -779,7 +779,7 @@ const doctorDirectory=[
  ['dhanmondi','endo','Dr. Mohammad Jahangir Alam','MBBS, MD (Endocrinology & Metabolism)','https://ibnsinatrust.com/view_departmentwiseDoctor.php?id=578'],
  ['bashundhara','gyn','Dr. Mrinal Kumar Sarker','MBBS, DGO, FCPS','https://www.evercarebd.com/en/dhaka/doctors/dr-mrinal-kumar-sarker-obstetrics-gyneacology'],
  ['bashundhara','endo','Prof. Dr. Abdul Mannan Sarker','MBBS, DEM, MD (Endocrinology)','https://www.evercarebd.com/en/dhaka/doctors/prof-dr-abdul-mannan-sarker']
-].map(([branch,specialty,name,qualification,source])=>({branch,specialty,name,qualification,source,...doctorBranches[branch]}));
+].map(([branch,specialty,name,qualification,source])=>({...doctorBranches[branch],branch,specialty,name,qualification,source}));
 const doctorConcerns=[
  ['general','General health / not sure',['medicine'],'A general physician or internal medicine clinician can help assess symptoms and guide referrals.'],
  ['cycle','Irregular periods / PCOS concerns',['gyn','endo'],'Gynecology can assess menstrual concerns; endocrinology can help evaluate hormone-related problems. This is not a diagnosis.'],
