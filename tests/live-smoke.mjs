@@ -14,7 +14,8 @@ class Q{constructor(t){this.t=t;this.filters=[];this.mode='select';this.one=fals
 export function createClient(){return {from:t=>new Q(t),rpc:async()=>({data:'ok',error:null}),storage:{from:()=>({download:async()=>({data:new Blob(['synthetic']),error:null})})},auth:{getSession:async()=>({data:{session},error:null}),onAuthStateChange:fn=>{listener=fn;queueMicrotask(()=>fn('INITIAL_SESSION',session))},signInWithPassword:async()=>{session={user,access_token:'synthetic-token'};listener('SIGNED_IN',session);return {data:{session},error:null}},signUp:async()=>({data:{session:null},error:null}),signOut:async()=>{session=null;listener('SIGNED_OUT',null);return {data:null,error:null}}}}}
 `;
 await page.route('https://esm.sh/@supabase/supabase-js@2.49.4',r=>r.fulfill({status:200,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:mock}));
-await page.route('**/functions/v1/api/guide',r=>r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'},body:JSON.stringify({conversation_id:'synthetic',message:{content:'Synthetic education reply'}})}));
+const guideRequests=[];
+await page.route('**/functions/v1/api/guide',async r=>{const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers,body:''});const body=r.request().postDataJSON();guideRequests.push(body);return r.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify({conversation_id:'synthetic',message:{content:'Synthetic education reply'},context_used:Object.keys(body.share||{}).filter(k=>body.share[k])})})});
 await page.route('**/functions/v1/api/meal-plan',async route=>{
  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};
  if(route.request().method()==='OPTIONS')return route.fulfill({status:200,headers,body:''});
@@ -169,13 +170,23 @@ try{
   await page.getByText('Synthetic preliminary analysis',{exact:true}).waitFor();
   await page.getByText('Synthetic practical suggestion',{exact:true}).waitFor();
   await page.getByText('Edit incorrect result',{exact:true}).click();
-  await page.getByLabel('Result',{exact:true}).fill('11.5');
+  await page.locator('.report-editable-row').filter({hasText:'Hemoglobin'}).getByLabel('Result',{exact:true}).fill('11.5');
   await click('Save correction & re-analyze');
   await page.getByText('11.5 g/dL',{exact:true}).waitFor();
   await page.getByText('Synthetic preliminary analysis',{exact:true}).waitFor();
   await click('Verified timeline');await page.getByRole('img',{name:'Hemoglobin trend in g/dL'}).waitFor();
   assert.equal(await page.getByText('Unverified sentinel',{exact:true}).count(),0);
-  await click('AI Guide');await page.getByLabel('Your question').fill('What is hemoglobin?');await click('Send');await page.getByText('Synthetic education reply',{exact:true}).waitFor();
+  await click('AI Guide');await page.getByRole('heading',{name:'Personalize your answers'}).waitFor();
+  assert.equal(await page.getByRole('checkbox',{name:'Health profile',exact:true}).isChecked(),false);
+  await page.getByRole('checkbox',{name:'Health profile',exact:true}).check();
+  await page.getByRole('checkbox',{name:'Cycle history',exact:true}).check();
+  await page.getByLabel('Your question').fill('What is hemoglobin?');await click('Send');await page.getByText('Synthetic education reply',{exact:true}).waitFor();
+  await page.getByText('Context used: Health profile · Cycle history',{exact:true}).waitFor();
+  assert.equal(guideRequests.at(-1).share.profile,true);assert.equal(guideRequests.at(-1).share.reports,false);
+  await page.getByRole('checkbox',{name:'Health profile',exact:true}).uncheck();
+  await page.getByRole('checkbox',{name:'Cycle history',exact:true}).uncheck();
+  await page.getByLabel('Your question').fill('Explain a general health concept');await click('Send');await page.getByText('Synthetic education reply',{exact:true}).waitFor();
+  assert.equal(guideRequests.at(-1).conversation_id,null);assert.equal(Object.values(guideRequests.at(-1).share).some(Boolean),false);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'mobile viewport overflow');
   assert.deepEqual(errors,[],'unexpected browser errors');
   console.log('PASS: registration navigation, initial profile, editable BMI, mobile sign-in, daily log, report preview and correction, verified chart, AI Guide request, no horizontal overflow (mocked service)');
