@@ -14,8 +14,9 @@ import { handle as accountDelete } from './routes/account-delete.ts';
 
 import { handle as mealPlan } from './routes/meal-plan.ts';
 
+import { handle as push, dispatch as pushDispatch } from './routes/push.ts';
 const routes: Record<string, (req: Request) => Promise<Response>> = {
-  extract, explain, 'preview-analysis': previewAnalysis, guide, status, 'account-delete': accountDelete, 'meal-plan': mealPlan,
+  extract, explain, 'preview-analysis': previewAnalysis, guide, status, 'account-delete': accountDelete, 'meal-plan': mealPlan, push, 'push-dispatch': pushDispatch,
 };
 
 Deno.serve(async (req) => {
