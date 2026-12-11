@@ -148,14 +148,15 @@ function localReadPanel(file,onRead=()=>{}){
   });
   return card('Local document text',progress,b,result)
 }
-function displayInterpretation(target,interpretation,observations){
-  const data=interpretation?.content||{},out=card('Educational explanation',E('p',data.summary||'No summary returned.'),E('p','This explains the confirmed transcription, not a diagnosis.','sub'));
+function displayInterpretation(target,interpretation,observations,preliminary=false){
+  const data=interpretation?.content||{},out=card('Educational explanation',E('p',data.summary||'No summary returned.'),E('p',preliminary?'AI-read results may contain errors. This is educational guidance, not a diagnosis.':'This explains the confirmed transcription, not a diagnosis.','sub'));
   const map=new Map(observations.map(o=>[o.id,o]));
   for(const item of Array.isArray(data.items)?data.items:[]){const ob=map.get(item.observation_id);if(!ob)continue;
-    const box=add(E('div',null,'live-record'),E('strong',ob.test_name),E('p',[ob.value_text,ob.unit,ob.ref_text].filter(Boolean).join(' · ')),E('p',item.what_it_measures||''),E('p',item.plain_explanation||''));
+    const box=add(E('div',null,'live-record'),E('strong',ob.test_name),E('p',[ob.value_text,ob.unit,ob.ref_text].filter(Boolean).join(' · ')),E('p',item.what_it_measures||''),E('p',item.uncertain?'Check this reading before interpreting it.':item.plain_explanation||''));
     for(const q of Array.isArray(item.questions)?item.questions:[])box.append(E('p','Ask your clinician: '+q));out.append(box)
   }
   if(data.escalation){const alert=E('p',data.escalation,'report-escalation');out.prepend(alert)}
+  if(Array.isArray(data.practical_steps)&&data.practical_steps.length){const steps=card('What you can do',...data.practical_steps.map(t=>E('p',t)));out.append(steps)}
   for(const q of Array.isArray(data.general_questions)?data.general_questions:[])out.append(E('p','Ask your clinician: '+q));
   for(const lim of Array.isArray(data.limitations)?data.limitations:[])out.append(E('p',lim,'dash-muted'));
   if(interpretation.generator)out.append(E('p',interpretation.generator==='ovacare-library'?'Educational reference fallback · AI unavailable or limit reached':'AI-generated educational explanation','dash-muted'));
@@ -566,7 +567,7 @@ pages.account=async()=>{const profile=await getProfile();const pref=checked(awai
 
 const REPORT_TYPES=['application/pdf','image/jpeg','image/png','image/webp'];
 const reportCategories=[['other','Auto-detect / other'],['cbc','CBC / blood count'],['thyroid','Thyroid profile'],['hormonal','Hormone tests'],['vitamin_d','Vitamin D'],['vitamin_b12','Vitamin B12'],['hba1c','HbA1c'],['glucose','Blood glucose'],['lipid','Lipid profile'],['iron','Iron studies'],['urine','Urine test'],['ultrasound','Written ultrasound report']];
-const reportStatus={uploaded:'Uploaded · not scanned',extracting:'Reading document',needs_review:'Review required',verified:'Values confirmed',failed:'Scan unsuccessful',rejected:'Rejected'};
+const reportStatus={uploaded:'Uploaded · not scanned',extracting:'Reading document',needs_review:'Scanned · AI-read',verified:'Values confirmed',failed:'Scan unsuccessful',rejected:'Rejected'};
 const rangeText={below:'Below printed range',above:'Above printed range',within:'Within printed range',unknown:'No comparable printed range',not_applicable:'Written finding'};
 const typeForFile=f=>REPORT_TYPES.includes(f?.type)?f.type:({'pdf':'application/pdf','jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','webp':'image/webp'}[(f?.name||'').split('.').pop().toLowerCase()]||'');
 function validateReportFile(f){const mime=typeForFile(f);if(!f||!mime||!f.size||f.size>9*1024*1024)throw Error('Choose a PDF, JPEG, PNG or WebP file up to 9 MB.');return f.type===mime?f:new File([f],f.name,{type:mime})}
@@ -618,7 +619,8 @@ async function scanReportFile(vid,file,progress,prepared=null){
 }
 function reportChip(status){const chip=E('span',reportStatus[status]||status||'Unknown','report-status-chip');chip.dataset.status=status||'';return chip}
 function observationRow(o){const box=add(E('div',null,'report-result-row'),add(E('div',null,'report-result-main'),E('strong',o.test_name),E('p',[o.value_text,o.unit].filter(Boolean).join(' '),'report-result-value'),E('p',o.ref_text?'Printed reference: '+o.ref_text:(o.ref_low!=null||o.ref_high!=null)?'Printed reference: '+[o.ref_low,o.ref_high].map(x=>x??'—').join(' – '):'No printed reference recorded','dash-muted')),E('span',rangeText[o.range_status]||'Comparison unavailable','report-range-chip'));box.lastChild.dataset.range=o.range_status||'unknown';return box}
-async function reviewReport(report,scanResult=null){
+let reportAnalysisCache=new Map();
+async function reviewReport(report,scanResult=null,autoAnalyze=false){
  const uid=user.id,n=++epoch;section='reports';releaseReportPreview();
  const root=E('div',null,'report-workspace');host.replaceChildren(root);
  const back=button('← All medical reports',()=>open('reports'));back.className='secondary report-back';
@@ -648,29 +650,33 @@ async function reviewReport(report,scanResult=null){
  }
  const values=checked(await db.from('extracted_values').select('*').eq('report_version_id',vid).eq('user_id',uid).order('sort_order'));
  if(epoch!==n||user?.id!==uid)return;
- const review=card('Review original and extracted values',E('p','Check each result, unit and reference interval against the original. Incorrect entries should be rejected and transcribed manually.','dash-muted'));
- right.append(review);
- const date=input('date',report.collection_date||''),reportDate=input('date',report.report_date||''),confirmed=input('checkbox');date.max=reportDate.max=today();
- review.append(add(E('div',null,'report-date-grid'),field('Collection date (if printed)',date),field('Report date (if printed)',reportDate)),field('I checked the dates against the original (leave blank if not printed)',confirmed));
- const decisions=[];const progress=E('p','','report-review-progress');progress.setAttribute('role','status');review.append(progress);
- function updateProgress(){const done=decisions.filter(([,c])=>c.value!=='pending').length;progress.textContent=done+' of '+decisions.length+' values reviewed'}
- if(!values.length)review.append(E('p','No extracted values yet. Read again or enter the printed values manually.','dash-muted'));
- for(const v of values){
-  const choice=select([['pending','Not checked'],['confirmed','Matches exactly'],['rejected','Does not match']],v.user_status==='rejected'?'rejected':['confirmed','added','corrected'].includes(v.user_status)?'confirmed':'pending');choice.onchange=updateProgress;decisions.push([v,choice]);
-  const row=add(E('div',null,'report-result-row report-review-row'),add(E('div',null,'report-result-main'),E('strong',v.test_name),E('p',[v.value_text,v.unit].filter(Boolean).join(' '),'report-result-value'),E('p','Printed reference: '+(v.ref_text||[v.ref_low,v.ref_high].filter(x=>x!=null).join(' – ')||'Not printed / not read'),'dash-muted')));
-  if(v.uncertain||v.evidence_found===false)row.append(E('p','Uncertain reading — compare carefully.','report-warning-text'));
-  if(v.source_page)row.append(E('p','Source page '+v.source_page,'dash-muted'));
-  if(v.source_text)row.append(E('p',v.source_text,'report-evidence'));
-  row.append(field('Verification',choice));review.append(row);
+ const valid=values.filter(v=>v.user_status!=='rejected');
+ const analysisKey=vid+'|'+JSON.stringify(valid.map(v=>[v.id,v.test_name,v.value_text,v.unit,v.ref_text,v.uncertain,v.user_status]));
+ const lang=select([['en','English'],['bn','বাংলা'],['banglish','Banglish']],'en'),out=E('div',null,'report-explanation-output'),analysisStatus=E('p','','dash-muted');analysisStatus.setAttribute('role','status');
+ const analyze=async()=>{if(epoch!==n||user?.id!==uid)return;analysisStatus.textContent='Analyzing your report…';try{await insert('consents',{consent_type:'ai_report_processing',granted:true});const res=await api('preview-analysis',{version_id:vid,language:lang.value,consent:true});if(epoch!==n||user?.id!==uid)return;reportAnalysisCache.set(analysisKey+'|'+lang.value,res.interpretation);displayInterpretation(out,res.interpretation,valid,true);analysisStatus.textContent='Analysis ready.'}catch(e){analysisStatus.textContent='Analysis unavailable: '+e.message;notice(analysisStatus.textContent,true)}};
+ const analysis=card('Your report analysis',E('p','Preliminary educational analysis of AI-read values. Correct any mistakes before relying on a result.','dash-muted'),field('Explanation language',lang),out,analysisStatus,button('Analyze report',analyze),E('p','Analyze report sends these extracted values to Gemini or Groq.','dash-muted'));
+ lang.onchange=()=>{const saved=reportAnalysisCache.get(analysisKey+'|'+lang.value);if(saved){displayInterpretation(out,saved,valid,true);analysisStatus.textContent='Analysis ready.'}else{out.replaceChildren();analysisStatus.textContent='Select Analyze report for this language.'}};
+ const review=card('Extracted results',E('p','Check the original if something looks wrong. Edit only the incorrect entries; no individual confirmation is required.','dash-muted'));
+ right.append(analysis,review);
+ const reload=async()=>{const fresh=checked(await db.from('reports').select('*').eq('id',report.id).eq('user_id',uid).single());if(epoch===n&&user?.id===uid)await reviewReport(fresh,null,true)};
+ function numericRange(v){if(v.kind==='finding')return 'not_applicable';if((v.uncertain||v.evidence_found===false)&&!['corrected','added'].includes(v.user_status))return 'unknown';const val=String(v.value_text||'').trim(),ref=String(v.ref_text||'').trim(),m=ref.match(/^([-+]?\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*([-+]?\d+(?:\.\d+)?)$/i);if(!m||!/^[-+]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(val)||+m[1]>+m[2])return 'unknown';return +val<+m[1]?'below':+val>+m[2]?'above':'within'}
+ function boundsOf(ref){const m=String(ref||'').trim().match(/^([-+]?\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*([-+]?\d+(?:\.\d+)?)$/i);return m&&+m[1]<=+m[2]?{ref_low:+m[1],ref_high:+m[2]}:{ref_low:null,ref_high:null}}
+ if(!valid.length){analysis.hidden=true;review.append(E('p','No readable results yet. Try scanning again or add the printed values.','dash-muted'))}
+ for(const v of valid){
+   const row=observationRow({...v,range_status:numericRange(v)});row.classList.add('report-editable-row');
+   if((v.uncertain||v.evidence_found===false)&&!['corrected','added'].includes(v.user_status))row.append(E('p','Uncertain reading · check this value against the original.','report-warning-text'));
+   if(v.source_page)row.append(E('p','Source page '+v.source_page,'dash-muted'));
+   const edit=E('details',null,'report-manual'),name=input('text',v.test_name),value=E('textarea'),unit=input('text',v.unit||''),ref=input('text',v.ref_text||'');value.value=v.value_text;value.rows=2;name.maxLength=160;value.maxLength=2000;unit.maxLength=40;ref.maxLength=200;
+   edit.append(E('summary','Edit incorrect result'),field('Test name',name),field('Result',value),field('Unit',unit),field('Printed reference interval',ref),button('Save correction & re-analyze',async()=>{if(!name.value.trim()||!value.value.trim())throw Error('Enter the exact printed test name and result.');const num=value.value.trim();checked(await db.from('extracted_values').update({test_name:name.value.trim(),test_code:null,value_text:num,value_numeric:/^[-+]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(num)?Number(num):null,unit:v.kind==='lab'?unit.value.trim()||null:null,ref_text:v.kind==='lab'?ref.value.trim()||null:null,...boundsOf(v.kind==='lab'?ref.value:''),user_status:'corrected'}).eq('id',v.id).eq('user_id',uid));notice('Correction saved.');await reload()}),button('Remove incorrect result',async()=>{checked(await db.from('extracted_values').update({user_status:'rejected'}).eq('id',v.id).eq('user_id',uid));notice('Incorrect result removed.');await reload()}));
+   row.append(edit);review.append(row);
  }
- updateProgress();
- const mn=input('text','','Test or finding name as printed'),mv=E('textarea'),mu=input('text','','Unit as printed'),mr=input('text','','Reference interval as printed'),mc=input('checkbox'),kind=select([['lab','Lab value'],['finding','Written ultrasound / other finding']],'lab');
- mv.placeholder='Exact printed result or written finding';mv.rows=2;mv.maxLength=2000;mn.maxLength=160;mu.maxLength=40;mr.maxLength=200;
- const manual=add(E('details',null,'report-manual'),E('summary','+ Add a missing or corrected result'),field('Result type',kind),field('Test name',mn),field('Result',mv),field('Unit (if printed)',mu),field('Reference interval (if printed)',mr),field('I compared this entry with the original document',mc),button('Save transcribed value',async()=>{if(!mc.checked||!mn.value.trim()||!mv.value.trim())throw Error('Check the original document, then enter the name and result.');await insert('extracted_values',{report_version_id:vid,kind:kind.value,test_name:mn.value.trim().slice(0,160),value_text:mv.value.trim().slice(0,2000),unit:kind.value==='lab'?mu.value.trim().slice(0,40)||null:null,ref_text:kind.value==='lab'?mr.value.trim().slice(0,200)||null:null,user_status:'pending',sort_order:values.length});checked(await db.rpc('mark_report_needs_review',{p_version_id:vid}));notice('Entry saved. Review all values before interpretation.');await reviewReport(report)}));
- review.append(manual);
- if(values.length)review.append(button('Confirm reviewed values',async()=>{if(!confirmed.checked||decisions.some(([v,c])=>c.value==='pending')||!decisions.some(([v,c])=>c.value==='confirmed'))throw Error('Review every value and confirm the date before proceeding.');if((date.value&&date.value>today())||(reportDate.value&&reportDate.value>today())||(date.value&&reportDate.value&&date.value>reportDate.value))throw Error('Check the printed report and collection dates.');checked(await db.from('reports').update({collection_date:date.value||null,report_date:reportDate.value||null}).eq('id',report.id).eq('user_id',uid));for(const [v,c] of decisions)checked(await db.from('extracted_values').update({user_status:c.value}).eq('id',v.id).eq('user_id',uid));checked(await db.rpc('verify_report_version',{p_version_id:vid}));notice('Report verified.');const fresh=checked(await db.from('reports').select('*').eq('id',report.id).eq('user_id',uid).single());await reviewReport(fresh)}));
- const retryStatus=E('p','','dash-muted');retryStatus.setAttribute('role','status');const retryConsent=input('checkbox');
- const retry=card('Document reader',E('p','AI can make transcription errors. Your original remains saved even if scanning fails.','dash-muted'),field('Allow AI providers to read this document',retryConsent),button(values.length?'Re-scan AI results':'Run AI reading',async()=>{if(!retryConsent.checked)throw Error('Choose whether to allow AI processing first.');if(values.length&&!confirm('Re-reading replaces previous AI-extracted values. Manually entered rows will be retained, and all values must be reviewed again. Continue?'))return;try{const source=originalFile||await downloadOriginal();await insert('consents',{consent_type:'ai_report_processing',granted:true});const result=await scanReportFile(vid,source,t=>retryStatus.textContent=t);const fresh=checked(await db.from('reports').select('*').eq('id',report.id).eq('user_id',uid).single());notice('Scan complete. Review every value.');await reviewReport(fresh,result)}catch(e){retryStatus.textContent=e.message;notice('Automatic reading failed. Your document is still saved.',true)}}),retryStatus);
+ const mn=input('text','','Test or finding name as printed'),mv=E('textarea'),mu=input('text','','Unit as printed'),mr=input('text','','Reference interval as printed'),kind=select([['lab','Lab value'],['finding','Written ultrasound / other finding']],'lab');mv.rows=2;mv.maxLength=2000;mn.maxLength=160;mu.maxLength=40;mr.maxLength=200;
+ review.append(add(E('details',null,'report-manual'),E('summary','+ Add a missing result'),field('Result type',kind),field('Test name',mn),field('Result',mv),field('Unit (if printed)',mu),field('Reference interval (if printed)',mr),button('Save result & analyze',async()=>{if(!mn.value.trim()||!mv.value.trim())throw Error('Enter the exact printed name and result.');await insert('extracted_values',{report_version_id:vid,kind:kind.value,test_name:mn.value.trim(),value_text:mv.value.trim(),unit:kind.value==='lab'?mu.value.trim()||null:null,ref_text:kind.value==='lab'?mr.value.trim()||null:null,...boundsOf(kind.value==='lab'?mr.value:''),user_status:'added',sort_order:values.length});checked(await db.rpc('mark_report_needs_review',{p_version_id:vid}));await reload()})));
+ if(valid.length){const date=input('date',report.collection_date||''),reportDate=input('date',report.report_date||'');date.max=reportDate.max=today();
+ const optional=add(E('details',null,'report-manual'),E('summary','Optional: save confirmed results to health timeline'),E('p','Only use this if you have checked the results and dates against the original. Uncertain entries must be corrected or removed first. This is not required for analysis.','dash-muted'),field('Collection date (if printed)',date),field('Report date (if printed)',reportDate),button('Confirm all & save to timeline',async()=>{if(valid.some(v=>(v.uncertain||v.evidence_found===false)&&!['corrected','added'].includes(v.user_status)))throw Error('Correct or remove uncertain results before adding to the confirmed timeline.');if((date.value&&date.value>today())||(reportDate.value&&reportDate.value>today())||(date.value&&reportDate.value&&date.value>reportDate.value))throw Error('Check report dates.');checked(await db.from('reports').update({collection_date:date.value||null,report_date:reportDate.value||null}).eq('id',report.id).eq('user_id',uid));for(const v of valid)if(v.user_status==='pending')checked(await db.from('extracted_values').update({user_status:'confirmed'}).eq('id',v.id).eq('user_id',uid));checked(await db.rpc('verify_report_version',{p_version_id:vid}));notice('Confirmed results saved to timeline.');await reviewReport({...report,status:'verified'},null,true)}));review.append(optional)}
+ const retryStatus=E('p','','dash-muted');retryStatus.setAttribute('role','status');
+ const retry=card('Document reader',E('p','Re-scan sends the original to Gemini or Groq. Your document remains saved if reading fails.','dash-muted'),button(values.length?'Re-scan & analyze':'Scan & analyze',async()=>{if(values.length&&!confirm('Replace previous AI readings? Manually entered results will be retained.'))return;try{const source=originalFile||await downloadOriginal();await insert('consents',{consent_type:'ai_report_processing',granted:true});const result=await scanReportFile(vid,source,t=>retryStatus.textContent=t);const fresh=checked(await db.from('reports').select('*').eq('id',report.id).eq('user_id',uid).single());await reviewReport(fresh,result,true)}catch(e){retryStatus.textContent=e.message;notice('Automatic reading failed. Your document is still saved.',true)}}),retryStatus);
+ if(valid.length){const cached=reportAnalysisCache.get(analysisKey+'|'+lang.value);if(cached){displayInterpretation(out,cached,valid,true);analysisStatus.textContent='Analysis ready.'}else if(scanResult||autoAnalyze)void analyze()}
  left.append(retry,localReadPanel(downloadOriginal));
  }catch(e){if(epoch===n)root.append(card('Could not open report',E('p',e.message),button('Return to reports',()=>open('reports'))))}
 }
@@ -678,15 +684,15 @@ pages.reports=async()=>{
  releaseReportPreview();const uid=user.id,reports=(await own('reports')).filter(r=>!r.is_demo),root=E('div',null,'report-workspace');
  const counts=add(E('div',null,'report-counts report-overview-counts'),...[[reports.length,'My reports'],[reports.filter(r=>r.status==='needs_review').length,'Need review'],[reports.filter(r=>r.status==='verified').length,'Confirmed']].map(([v,l])=>add(E('div'),E('strong',String(v)),E('small',l))));
  root.append(add(E('header',null,'report-heading'),add(E('div'),E('p','YOUR MEDICAL RECORDS','dash-eyebrow'),E('h2','Report scanner'),E('p','Upload, check and understand your medical reports.','dash-muted'))),counts);
- const file=input('file'),title=input('text','','Optional: e.g. CBC – December'),category=select(reportCategories,'other'),allow=input('checkbox');file.accept=REPORT_TYPES.join(',');title.maxLength=120;
+ const file=input('file'),title=input('text','','Optional: e.g. CBC – December'),category=select(reportCategories,'other');file.accept=REPORT_TYPES.join(',');title.maxLength=120;
  const preview=E('div',null,'report-upload-preview'),info=E('p','PDF or photo · up to 9 MB','dash-muted'),progress=E('p','','report-scan-progress');progress.setAttribute('role','status');let selected=null,busy=false;
  const picker=add(E('label',null,'report-file-picker'),dashIcon('report'),E('strong','Choose report or take a photo'),E('span','PDF, JPG, PNG or WebP','dash-muted'),file);file.setAttribute('aria-label','Document');
  function selectFile(f){if(busy)return;try{selected=validateReportFile(f);info.textContent=selected.name+' · '+(selected.size/1024/1024).toFixed(2)+' MB';documentPreview(preview,selected)}catch(e){selected=null;releaseReportPreview();preview.replaceChildren();info.textContent=e.message}}
  file.onchange=()=>selectFile(file.files[0]);picker.ondragover=e=>{e.preventDefault();picker.classList.add('is-drag')};picker.ondragleave=()=>picker.classList.remove('is-drag');picker.ondrop=e=>{e.preventDefault();picker.classList.remove('is-drag');selectFile(e.dataTransfer.files[0])};
  let scanButton,manualButton;
  const upload=async scan=>{
-  if(busy)return;const source=validateReportFile(selected);if(scan&&!allow.checked)throw Error('Explicit consent is required for AI scanning.');if(user?.id!==uid)throw Error('Please sign in again.');
-  busy=true;for(const el of [scanButton,manualButton,file,title,category,allow])el.disabled=true;let report=null,vid=null,storagePath=null,result=null;
+  if(busy)return;const source=validateReportFile(selected);if(user?.id!==uid)throw Error('Please sign in again.');
+  busy=true;for(const el of [scanButton,manualButton,file,title,category])el.disabled=true;let report=null,vid=null,storagePath=null,result=null;
   try{
    progress.textContent='Preparing your document…';const prep=scan?await prepareReportScan(source,t=>progress.textContent=t):{};
    if(user?.id!==uid)throw Error('Please sign in again.');
@@ -699,12 +705,12 @@ pages.reports=async()=>{
    if(scan){try{result=await scanReportFile(vid,source,t=>progress.textContent=t,prep)}catch(e){notice('Document saved. Automatic reading failed: '+e.message,true)}}else checked(await db.rpc('mark_report_needs_review',{p_version_id:vid}));
    if(user?.id!==uid||section!=='reports'||!root.isConnected)return;
    const fresh=checked(await db.from('reports').select('*').eq('id',report.id).eq('user_id',uid).single());
-   if(result)notice('Scan complete. Review every value.');else if(!scan)notice('Report saved for manual transcription.');await reviewReport(fresh,result);
+   if(result)notice('Scan complete. Preparing analysis.');else if(!scan)notice('Report saved for manual transcription.');await reviewReport(fresh,result);
   }catch(e){progress.textContent='Could not complete upload: '+e.message;notice(progress.textContent,true);if(report&&vid&&user?.id===uid&&section==='reports'&&root.isConnected){const fresh=checked(await db.from('reports').select('*').eq('id',report.id).eq('user_id',uid).single());await reviewReport(fresh)}}
-  finally{busy=false;for(const el of [scanButton,manualButton,file,title,category,allow])el.disabled=false}
+  finally{busy=false;for(const el of [scanButton,manualButton,file,title,category])el.disabled=false}
  };
- scanButton=button('Upload and scan',()=>upload(true));manualButton=button('Upload for manual entry',()=>upload(false));manualButton.className='secondary';
- const uploadCard=card('Scan a new report',picker,info,preview,field('Report title',title),field('Report category',category),field('I agree to AI provider processing for this document',allow),add(E('div',null,'report-upload-actions'),scanButton,manualButton),progress,E('p','Use synthetic or de-identified documents in this development build. Written ultrasound reports are supported; raw sonograms are not interpreted.','dash-muted'));
+ scanButton=button('Upload & Analyze',()=>upload(true));manualButton=button('Upload for manual entry',()=>upload(false));manualButton.className='secondary';
+ const uploadCard=card('Scan a new report',picker,info,preview,field('Report title',title),field('Report category',category),E('p','By choosing Upload & Analyze, you allow Gemini or Groq to read and analyze this document. Choose manual entry to save without AI processing.','dash-muted'),add(E('div',null,'report-upload-actions'),scanButton,manualButton),progress,E('p','Use synthetic or de-identified documents in this development build. Written ultrasound reports are supported; raw sonograms are not interpreted.','dash-muted'));
  uploadCard.classList.add('report-upload-card');
  const search=input('search','','Search report title'),filter=select([['all','All statuses'],['needs_review','Needs review'],['verified','Confirmed'],['uploaded','Uploaded'],['failed','Scan unsuccessful'],['extracting','Reading']],'all'),records=E('div',null,'report-list');
  const library=card('My report library',search,field('Filter reports',filter),records);
@@ -712,6 +718,6 @@ pages.reports=async()=>{
  search.oninput=renderLibrary;filter.onchange=renderLibrary;renderLibrary();root.append(add(E('div',null,'report-review-grid'),uploadCard,library));return root
 };
 pages.timeline=async()=>{const [rows,reports]=await Promise.all([own('observations','collection_date'),own('reports')]);const verified=new Map(reports.filter(r=>r.status==='verified').map(r=>[r.id,r.current_version_id]));const current=rows.filter(r=>verified.get(r.report_id)===r.report_version_id);return add(E('div',null,'live-grid'),trendChart(current),card('Verified report history',E('p','Only confirmed results from current verified reports are shown.','sub'),list(current,r=>add(E('div',null,'live-record'),E('strong',r.test_name),E('p',[r.collection_date,r.value_text,r.unit,r.ref_text,r.range_status].filter(Boolean).join(' · '))))))};
-db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recoveryMode=true;user=session?.user||null;epoch++;setTimeout(recoveryScreen,0);return}const next=session?.user||null;if(next?.id===user?.id&&next)return;user=next;epoch++;conversation=null;moodGuideDraft=null;cycleSelection=null;planDateSelection=null;host.replaceChildren();setTimeout(()=>user?open(route()):login(),0)});
+db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recoveryMode=true;user=session?.user||null;epoch++;setTimeout(recoveryScreen,0);return}const next=session?.user||null;if(next?.id===user?.id&&next)return;user=next;epoch++;reportAnalysisCache.clear();conversation=null;moodGuideDraft=null;cycleSelection=null;planDateSelection=null;host.replaceChildren();setTimeout(()=>user?open(route()):login(),0)});
 window.addEventListener('hashchange',()=>{if(user)open(route())});
 const initial=await db.auth.getSession();if(initial.error){login();notice(initial.error.message,true)}else if(!initial.data.session)login();else if(!user){user=initial.data.session.user;await open(route())}
