@@ -17,9 +17,9 @@ await page.route('**/functions/v1/api/guide',r=>r.fulfill({status:200,contentTyp
 const click=async name=>{await page.getByRole('button',{name,exact:true}).click()};
 try{
   await page.goto('http://127.0.0.1:8080/live.html');
-  await click('Create account');await page.getByRole('heading',{name:'Create your OvaCare account'}).waitFor();await page.getByLabel('Confirm password',{exact:true}).waitFor();await page.getByLabel('Full name',{exact:true}).waitFor();assert.equal(await page.getByLabel('Email',{exact:true}).inputValue(),'');await click('Back to sign in');await page.getByRole('heading',{name:'Sign in to OvaCare'}).waitFor();
+  await click('Create account');await page.getByRole('heading',{name:'Create your OvaCare account'}).waitFor();await page.getByLabel('Confirm password',{exact:true}).waitFor();await page.getByLabel('Full name',{exact:true}).waitFor();await page.getByLabel('Date of birth',{exact:true}).waitFor();await page.getByLabel('Gender',{exact:true}).waitFor();await page.getByLabel('Phone number',{exact:true}).waitFor();await page.getByLabel('Height (cm)',{exact:true}).waitFor();await page.getByLabel('Weight (kg)',{exact:true}).waitFor();assert.equal(await page.getByLabel('Email',{exact:true}).inputValue(),'');await click('Back to sign in');await page.getByRole('heading',{name:'Sign in to OvaCare'}).waitFor();await click('Forgot password?');await page.getByRole('heading',{name:'Recover your OvaCare account'}).waitFor();await page.getByRole('button',{name:'Send password reset email'}).waitFor();await click('Back to sign in');
   await page.getByLabel('Email',{exact:true}).fill('synthetic@example.test');await page.getByLabel('Password',{exact:true}).fill('synthetic-only-password');await click('Sign in');
-  await page.getByRole('heading',{name:'Step 2 of 2 · Your health profile'}).waitFor();
+  await page.getByRole('heading',{name:'Complete your health profile'}).waitFor();
   await page.getByLabel('Full name',{exact:true}).fill('QA Tester');
   await page.getByLabel('Date of birth',{exact:true}).fill('2000-01-01');
   await page.getByLabel('Phone number',{exact:true}).fill('+8801000000000');
