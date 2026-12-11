@@ -1,0 +1,26 @@
+// OvaCare AI — single Edge Function with routes:
+//   POST /api/extract         structured report extraction (Gemini → Groq vision → Groq text)
+//   POST /api/explain         educational explanation of VERIFIED values
+//   POST /api/guide           AI Health Guide with consent-controlled context
+//   GET|POST /api/status      provider/model discovery and live probe results
+//   POST /api/account-delete  permanent account deletion
+// verify_jwt is disabled at the gateway; every route authenticates the caller itself (lib/http.ts).
+import { corsHeaders, fail } from './lib/http.ts';
+import { handle as extract } from './routes/extract.ts';
+import { handle as explain } from './routes/explain.ts';
+import { handle as guide } from './routes/guide.ts';
+import { handle as status } from './routes/status.ts';
+import { handle as accountDelete } from './routes/account-delete.ts';
+
+const routes: Record<string, (req: Request) => Promise<Response>> = {
+  extract, explain, guide, status, 'account-delete': accountDelete,
+};
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
+  const path = new URL(req.url).pathname.replace(/\/+$/, '');
+  const name = path.split('/').pop() || '';
+  const route = routes[name];
+  if (!route) return fail(req, 404, 'not_found');
+  return route(req);
+});
