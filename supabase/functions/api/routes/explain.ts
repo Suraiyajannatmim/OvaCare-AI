@@ -1,4 +1,4 @@
-import { admin, audit, corsHeaders, fail, HttpError, json, quota, readJson, requireUser, userPlan, UUID_RE } from '../lib/http.ts';
+import { admin, audit, corsHeaders, fail, hasConsent, HttpError, json, quota, readJson, requireUser, userPlan, UUID_RE } from '../lib/http.ts';
 import { geminiGenerate, groqChat, parseModelJson, selectModels } from '../lib/ai.ts';
 import { describe, needsPromptReview, testInfo } from '../lib/labcatalog.js';
 import { sanitizeForPrompt, stripDosing } from '../lib/safety.ts';
@@ -65,9 +65,10 @@ export async function handle(req: Request): Promise<Response> {
 
     const { data: version } = await db.from('report_versions').select('id, report_id, user_id').eq('id', versionId).eq('user_id', userId).maybeSingle();
     if (!version) return fail(req, 404, 'version_not_found');
-    const { data: report } = await db.from('reports').select('id, title, category, current_version_id, collection_date').eq('id', version.report_id).maybeSingle();
+    const { data: report } = await db.from('reports').select('id, title, category, current_version_id, collection_date, status').eq('id', version.report_id).maybeSingle();
     if (!report || report.current_version_id !== versionId) return fail(req, 409, 'not_current_version');
 
+    if (report.status !== 'verified') return fail(req, 409, 'verification_required', 'Please verify the extracted values against your report first.');
     const { data: ver } = await db.from('verifications').select('id, verified_at').eq('report_version_id', versionId).is('invalidated_at', null).maybeSingle();
     if (!ver) return fail(req, 409, 'verification_required', 'Please verify the extracted values against your report first.');
 
@@ -85,7 +86,7 @@ export async function handle(req: Request): Promise<Response> {
     let content: any = libraryExplanation(obs, lang);
     let generator = 'ovacare-library';
 
-    if (await quota(userId, 'explain', await userPlan(userId))) {
+    if (body.consent === true && await hasConsent(userId, 'ai_report_processing') && await quota(userId, 'explain', await userPlan(userId))) {
       const sel = await selectModels();
       const facts = obs.map((o: any) => ({
         id: o.id,
