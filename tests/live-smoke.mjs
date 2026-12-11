@@ -22,6 +22,12 @@ await page.route('**/functions/v1/api/meal-plan',async route=>{
  const result=await page.evaluate(date=>globalThis.__qaMealSave(date),body.date);
  return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify(result)});
 });
+await page.route('**/functions/v1/api/preview-analysis',async route=>{
+ const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};
+ if(route.request().method()==='OPTIONS')return route.fulfill({status:200,headers,body:''});
+ assert.equal(route.request().postDataJSON().consent,true);
+ return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({preliminary:true,interpretation:{generator:'synthetic',content:{summary:'Synthetic preliminary analysis',practical_steps:['Synthetic practical suggestion'],items:[{observation_id:'e1',plain_explanation:'Synthetic result explanation'}],limitations:['Synthetic test only']}}})});
+});
 const click=async name=>{const target=page.getByRole('button',{name,exact:true});if(['Verified timeline','Follow-up','Health assessment','Account'].includes(name)&&!(await target.isVisible())&&await page.getByRole('button',{name:'More',exact:true}).isVisible())await page.getByRole('button',{name:'More',exact:true}).click();await target.click()};
 try{
   await page.goto('http://127.0.0.1:8080/live.html');
@@ -153,14 +159,24 @@ try{
   await click('Overview');await page.getByRole('heading',{name:'Your cycle',exact:true}).waitFor();
   await page.locator('.dash-cycle-ring strong').filter({hasText:/^1$/}).waitFor();
   await click('Medical reports');await page.getByText('Synthetic CBC',{exact:true}).waitFor();
-  const record=page.locator('.live-record').filter({hasText:'Unverified example'});await record.getByRole('button',{name:'Open report'}).click();
-  await page.getByRole('heading',{name:'Review original and extracted values'}).waitFor();
-  assert.equal(await page.getByRole('button',{name:'Explain verified report'}).count(),0);
-  await click('Confirm reviewed values');await page.getByText('Review every value and confirm the date before proceeding.',{exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Report scanner',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Upload & Analyze',exact:true}).waitFor();
+  assert.equal(await page.getByLabel('I agree to AI provider processing for this document',{exact:true}).count(),0);
+  const record=page.locator('.report-library-row').filter({hasText:'Unverified example'});await record.getByRole('button',{name:'Open report'}).click();
+  await page.getByRole('heading',{name:'Extracted results',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Confirm reviewed values',exact:true}).count(),0);
+  await click('Analyze report');
+  await page.getByText('Synthetic preliminary analysis',{exact:true}).waitFor();
+  await page.getByText('Synthetic practical suggestion',{exact:true}).waitFor();
+  await page.getByText('Edit incorrect result',{exact:true}).click();
+  await page.getByLabel('Result',{exact:true}).fill('11.5');
+  await click('Save correction & re-analyze');
+  await page.getByText('11.5 g/dL',{exact:true}).waitFor();
+  await page.getByText('Synthetic preliminary analysis',{exact:true}).waitFor();
   await click('Verified timeline');await page.getByRole('img',{name:'Hemoglobin trend in g/dL'}).waitFor();
   assert.equal(await page.getByText('Unverified sentinel',{exact:true}).count(),0);
   await click('AI Guide');await page.getByLabel('Your question').fill('What is hemoglobin?');await click('Send');await page.getByText('Synthetic education reply',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'mobile viewport overflow');
   assert.deepEqual(errors,[],'unexpected browser errors');
-  console.log('PASS: registration navigation, initial profile, editable BMI, mobile sign-in, daily log, report verification gate, verified chart, AI Guide request, no horizontal overflow (mocked service)');
+  console.log('PASS: registration navigation, initial profile, editable BMI, mobile sign-in, daily log, report preview and correction, verified chart, AI Guide request, no horizontal overflow (mocked service)');
 }finally{await browser.close()}
