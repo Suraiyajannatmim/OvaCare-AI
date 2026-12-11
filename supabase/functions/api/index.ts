@@ -12,8 +12,10 @@ import { handle as guide } from './routes/guide.ts';
 import { handle as status } from './routes/status.ts';
 import { handle as accountDelete } from './routes/account-delete.ts';
 
+import { handle as mealPlan } from './routes/meal-plan.ts';
+
 const routes: Record<string, (req: Request) => Promise<Response>> = {
-  extract, explain, guide, status, 'account-delete': accountDelete,
+  extract, explain, guide, status, 'account-delete': accountDelete, 'meal-plan': mealPlan,
 };
 
 Deno.serve(async (req) => {
