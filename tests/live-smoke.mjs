@@ -43,6 +43,7 @@ await page.route('**/functions/v1/api/preview-analysis',async route=>{
  return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({preliminary:true,interpretation:{generator:'synthetic',content:{summary:'Synthetic preliminary analysis',practical_steps:['Synthetic practical suggestion'],items:[{observation_id:'e1',plain_explanation:'Synthetic result explanation'}],limitations:['Synthetic test only']}}})});
 });
 const click=async name=>{const target=page.getByRole('button',{name,exact:true});if(['Verified timeline','Follow-up','Health assessment','Account','Health Analytics','Subscription','Supplement Safety'].includes(name)&&!(await target.isVisible())&&await page.getByRole('button',{name:'More',exact:true}).isVisible())await page.getByRole('button',{name:'More',exact:true}).click();await target.click()};
+const expandHome=async()=>{const el=page.locator('.home-details');await el.waitFor({state:'attached'});if(!(await el.getAttribute('open')!==null))await el.locator('summary').click()};
 try{
   await page.goto('http://127.0.0.1:8080/live.html');
   await click('Create account');await page.getByRole('heading',{name:'Create your OvaCare account'}).waitFor();await page.getByLabel('Confirm password',{exact:true}).waitFor();await page.getByLabel('Full name',{exact:true}).waitFor();await page.getByLabel('Date of birth',{exact:true}).waitFor();await page.getByLabel('Gender',{exact:true}).waitFor();await page.getByLabel('Phone number',{exact:true}).waitFor();await page.getByLabel('Height (cm)',{exact:true}).waitFor();await page.getByLabel('Weight (kg)',{exact:true}).waitFor();assert.equal(await page.getByLabel('Email',{exact:true}).inputValue(),'');await click('Back to sign in');await page.getByRole('heading',{name:'Sign in to OvaCare'}).waitFor();await click('Forgot password?');await page.getByRole('heading',{name:'Recover your OvaCare account'}).waitFor();await page.getByRole('button',{name:'Send password reset email'}).waitFor();await click('Back to sign in');
@@ -57,7 +58,7 @@ try{
   await page.getByText('Estimated BMI: 25.0 kg/m²',{exact:false}).waitFor();
   await click('Complete profile & open dashboard');
   await page.getByRole('heading',{name:'Welcome, QA Tester'}).waitFor();
-  await page.getByRole('heading',{name:'25.0 kg/m²',exact:true}).waitFor();
+  await expandHome();await page.getByRole('heading',{name:'25.0 kg/m²',exact:true}).waitFor();
   await page.locator('.billing-overview').getByText('OvaCare Free',{exact:true}).waitFor();
   await click('See plans');
   await page.getByRole('heading',{name:'Care that grows with you'}).waitFor();
@@ -76,12 +77,12 @@ try{
   await page.screenshot({path:'subscription-mobile.png',fullPage:true});
   await click('Overview');
   await page.locator('.billing-overview').getByText('OvaCare Plus',{exact:true}).waitFor();
-  await click('Update height & weight');
+  await expandHome();await click('Update height & weight');
   await page.getByLabel('Weight (kg)',{exact:true}).fill('60');
   await click('Save health profile');
   await page.getByText('Health profile saved.',{exact:true}).waitFor();
   await click('Overview');
-  await page.getByRole('heading',{name:'23.4 kg/m²',exact:true}).waitFor();
+  await expandHome();await page.getByRole('heading',{name:'23.4 kg/m²',exact:true}).waitFor();
   await click('Set up my care plan');
   await page.getByRole('heading',{name:'My care plan',exact:true}).waitFor();
   await page.getByLabel('PCOS / PMOS',{exact:true}).selectOption('diagnosed');
@@ -128,7 +129,7 @@ try{
   assert.equal(await page.getByText('Choose movement you enjoy, as tolerated and within any clinical restrictions.',{exact:true}).count(),0);
   await page.getByText('Sudden severe pelvic pain, or abdominal pain with nausea or vomiting, requires urgent medical assessment.',{exact:true}).waitFor();
   await click('Overview');
-  await page.getByRole('button',{name:'View my care plan',exact:true}).waitFor();
+  await expandHome();await page.getByRole('button',{name:'View my care plan',exact:true}).waitFor();
   await page.getByRole('heading',{name:'Your cycle',exact:true}).waitFor();
   await page.getByText('Log the first day of your period to begin tracking.',{exact:true}).waitFor();
   await page.getByRole('heading',{name:'Today’s wellness',exact:true}).waitFor();
@@ -140,12 +141,12 @@ try{
   await page.getByText('Today’s mood saved.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Good',exact:true,pressed:true}).waitFor();
   await page.getByText('It is nice to hear you are feeling good.',{exact:true}).waitFor();
-  await page.getByRole('heading',{name:'Weekly mood insights'}).waitFor();
+  await expandHome();await page.getByRole('heading',{name:'Weekly mood insights'}).waitFor();
   await page.getByRole('button',{name:'Rest',exact:true}).click();
   await page.getByRole('button',{name:'Rest',exact:true,pressed:true}).waitFor();
   await page.getByRole('button',{name:'Choose Enjoy a little movement',exact:true}).click();
   await page.getByRole('button',{name:'Complete Enjoy a little movement',exact:true}).click();
-  await page.getByText('1 of 7 days checked in · 1 wellness activities completed',{exact:true}).waitFor();
+  await expandHome();await page.getByText('1 of 7 days checked in · 1 wellness activities completed',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Talk to OvaCare',exact:true}).click();
   assert.match(await page.getByLabel('Your question').inputValue(),/feeling good today/);
   await click('Overview');
@@ -153,7 +154,7 @@ try{
   await page.getByRole('button',{name:'Reopen Enjoy a little movement',exact:true}).waitFor();
   await click('Low');
   await page.getByText('A difficult day deserves care, too.',{exact:true}).waitFor();
-  await page.getByText('1 of 7 days checked in · 0 wellness activities completed',{exact:true}).waitFor();
+  await expandHome();await page.getByText('1 of 7 days checked in · 0 wellness activities completed',{exact:true}).waitFor();
   await click('Good');
   await page.getByRole('button',{name:'Good',exact:true,pressed:true}).waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'dashboard mobile viewport overflow');
@@ -207,7 +208,7 @@ try{
   await page.getByText('Synthetic preliminary analysis',{exact:true}).waitFor();
   await click('Verified timeline');await page.getByRole('img',{name:'Hemoglobin trend in g/dL'}).waitFor();
   assert.equal(await page.getByText('Unverified sentinel',{exact:true}).count(),0);
-  await click('AI Guide');await page.getByRole('heading',{name:'Personalize your answers'}).waitFor();
+  await click('AI Guide');await page.locator('.guide-sharing>summary').click();await page.getByRole('heading',{name:'Personalize your answers'}).waitFor();
   assert.equal(await page.getByRole('checkbox',{name:'Health profile',exact:true}).isChecked(),false);
   await page.getByRole('checkbox',{name:'Health profile',exact:true}).check();
   await page.getByRole('checkbox',{name:'Cycle history',exact:true}).check();
@@ -263,6 +264,14 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'subscription desktop overflow');
   await page.screenshot({path:'subscription-desktop.png',fullPage:true});
 
+  await click('AI Guide');
+  await page.getByLabel('Your question').fill('I have severe pelvic pain');
+  await click('Send');
+  await page.getByRole('dialog',{name:'Seek urgent medical care'}).waitFor();
+  assert.equal(await page.getByRole('link',{name:'Call 999',exact:true}).getAttribute('href'),'tel:999');
+  await click('Show someone nearby');
+  await page.getByText('I may need urgent medical care.',{exact:false}).waitFor();
+  await click('Return to chat');
   assert.deepEqual(errors,[],'unexpected browser errors');
   console.log('PASS: registration navigation, initial profile, editable BMI, mobile sign-in, daily log, report preview and correction, verified chart, AI Guide request, no horizontal overflow (mocked service)');
 }finally{await browser.close()}
