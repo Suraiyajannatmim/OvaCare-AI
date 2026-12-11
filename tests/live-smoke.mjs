@@ -17,9 +17,25 @@ await page.route('**/functions/v1/api/guide',r=>r.fulfill({status:200,contentTyp
 const click=async name=>{await page.getByRole('button',{name,exact:true}).click()};
 try{
   await page.goto('http://127.0.0.1:8080/live.html');
-  await click('Create account');await page.getByRole('heading',{name:'Create your OvaCare account'}).waitFor();await page.getByLabel('Confirm password',{exact:true}).waitFor();assert.equal(await page.getByLabel('Email',{exact:true}).inputValue(),'');await click('Back to sign in');await page.getByRole('heading',{name:'Sign in to OvaCare'}).waitFor();
+  await click('Create account');await page.getByRole('heading',{name:'Create your OvaCare account'}).waitFor();await page.getByLabel('Confirm password',{exact:true}).waitFor();await page.getByLabel('Full name',{exact:true}).waitFor();assert.equal(await page.getByLabel('Email',{exact:true}).inputValue(),'');await click('Back to sign in');await page.getByRole('heading',{name:'Sign in to OvaCare'}).waitFor();
   await page.getByLabel('Email',{exact:true}).fill('synthetic@example.test');await page.getByLabel('Password',{exact:true}).fill('synthetic-only-password');await click('Sign in');
-  await page.getByRole('heading',{name:'Your health overview'}).waitFor();
+  await page.getByRole('heading',{name:'Step 2 of 2 · Your health profile'}).waitFor();
+  await page.getByLabel('Full name',{exact:true}).fill('QA Tester');
+  await page.getByLabel('Date of birth',{exact:true}).fill('2000-01-01');
+  await page.getByLabel('Phone number',{exact:true}).fill('+8801000000000');
+  await page.getByLabel('Gender',{exact:true}).selectOption('female');
+  await page.getByLabel('Height (cm)',{exact:true}).fill('160');
+  await page.getByLabel('Weight (kg)',{exact:true}).fill('64');
+  await page.getByText('Estimated BMI: 25.0 kg/m²',{exact:false}).waitFor();
+  await click('Complete profile & open dashboard');
+  await page.getByRole('heading',{name:'Welcome, QA Tester'}).waitFor();
+  await page.getByRole('heading',{name:'25.0 kg/m²',exact:true}).waitFor();
+  await click('Update height & weight');
+  await page.getByLabel('Weight (kg)',{exact:true}).fill('60');
+  await click('Save health profile');
+  await page.getByText('Health profile saved.',{exact:true}).waitFor();
+  await click('Overview');
+  await page.getByRole('heading',{name:'23.4 kg/m²',exact:true}).waitFor();
   await click('Cycle & wellness');await page.getByLabel('Flow',{exact:true}).selectOption('light');await click('Save daily log');await page.getByText('Daily log saved.',{exact:true}).waitFor();
   await click('Medical reports');await page.getByText('Synthetic CBC',{exact:true}).waitFor();
   const record=page.locator('.live-record').filter({hasText:'Unverified example'});await record.getByRole('button',{name:'Open report'}).click();
@@ -31,5 +47,5 @@ try{
   await click('AI Guide');await page.getByLabel('Your question').fill('What is hemoglobin?');await click('Send');await page.getByText('Synthetic education reply',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'mobile viewport overflow');
   assert.deepEqual(errors,[],'unexpected browser errors');
-  console.log('PASS: mobile sign-in, daily log, report verification gate, verified chart, AI Guide request, no horizontal overflow (mocked service)');
+  console.log('PASS: registration navigation, initial profile, editable BMI, mobile sign-in, daily log, report verification gate, verified chart, AI Guide request, no horizontal overflow (mocked service)');
 }finally{await browser.close()}
