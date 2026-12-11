@@ -3,7 +3,8 @@ const URL='https://sghdlolcsnujxwchacoh.supabase.co', KEY="sb_publishable_q8NuJF
 
 /* Guest demo is a separate in-memory workspace. It never initializes Supabase
    auth, reads actual accounts, or sends sample actions to the backend. */
-const demoMode=new URLSearchParams(location.search).get('demo')==='1';
+const sharedVisitMode=location.hash.startsWith('#visit-share=');
+const demoMode=!sharedVisitMode&&new URLSearchParams(location.search).get('demo')==='1';
 function createDemoWorkspace(){
  const uid='ovacare-local-demo',now=new Date().toISOString(),today=new Date(Date.now()+21600000).toISOString().slice(0,10);
  const day=offset=>new Date(Date.parse(today)+offset*86400000).toISOString().slice(0,10);
@@ -59,6 +60,20 @@ function createDemoWorkspace(){
    return err('Not available in guest demo.');
  }};
  async function demoApi(route,b){
+   if(route==='visit-summary'){
+    if(b.action==='status')return {expires_at:null};
+    if(b.action!=='preview')throw Error('Guest demo supports local summary only.');
+    if(membership.plan!=='plus')throw Error('Plus is required.');
+    const selected=['cycles','symptoms','labs','medications'].filter(k=>b.include?.[k]===true);if(!selected.length||b.consent!==true)throw Error('Select records and confirm consent.');
+    const days=b.days===90?90:30,from=day(1-days),logs=data.daily_logs.filter(r=>r.log_date>=from&&r.log_date<=today),periods=data.cycle_periods.slice().sort((a,b)=>a.start_date.localeCompare(b.start_date)).slice(-4),counts=new Map();
+    for(const l of logs)for(const v of new Set(l.symptoms||[]))counts.set(v,(counts.get(v)||0)+1);
+    const valid=new Set(data.verifications.filter(v=>!v.invalidated_at&&data.reports.some(r=>r.status==='verified'&&r.current_version_id===v.report_version_id)).map(v=>v.id));
+    const latest=[...new Map(data.observations.filter(v=>valid.has(v.verification_id)).sort((a,b)=>String(a.collection_date).localeCompare(String(b.collection_date))).map(r=>[(r.test_code||r.test_name)+'|'+r.unit,r])).values()];
+    const meds=[...new Set(data.medication_reminders.filter(m=>!m.archived_at&&m.starts_on<=today&&(!m.ends_on||m.ends_on>=today)).map(m=>m.medication_name))];
+    const out={to:today,from,days,language:['en','bn','both'].includes(b.language)?b.language:'en',selected,periods:selected.includes('cycles')?periods.map(r=>({start:r.start_date,end:r.end_date})):[],intervals:selected.includes('cycles')?periods.slice(1).map((r,i)=>(Date.parse(r.start_date)-Date.parse(periods[i].start_date))/86400000):[],symptoms:selected.includes('symptoms')?[...counts].slice(0,8).map(([name,count])=>({name,count})):[],loggedDays:selected.includes('symptoms')?logs.length:undefined,labs:selected.includes('labs')?latest.slice(0,7).map(r=>({name:r.test_name,value:r.value_text,unit:r.unit,range:r.ref_text,date:r.collection_date,status:r.range_status})):[],medications:selected.includes('medications')?meds.slice(0,8):[],omitted:{symptoms:selected.includes('symptoms')?Math.max(0,counts.size-8):0,labs:selected.includes('labs')?Math.max(0,latest.length-7):0,medications:selected.includes('medications')?Math.max(0,meds.length-8):0},questions:visitQuestions};
+    return {summary:copy(out),hash:'local-sample'}
+   }
+
    if(route==='billing'){
     if(b.action==='state')return copy(membership);
     if(b.action==='checkout'){if(membership.plan==='plus')throw Error('Plus already active in this demo.');if(!['monthly','yearly'].includes(b.cycle))throw Error('Choose a billing cycle.');order={id:newId(),billing_cycle:b.cycle,amount_bdt:membership.pricing[b.cycle]};return {result:copy(order)}}
@@ -92,7 +107,7 @@ function createDemoWorkspace(){
 }
 const demoWorkspace=demoMode?createDemoWorkspace():null;
 
-const db=demoWorkspace?demoWorkspace.db:createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const db=sharedVisitMode?null:demoWorkspace?demoWorkspace.db:createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=s=>document.querySelector(s);
 const host=$('#live-content'), status=$('#live-status'), nav=$('#live-tabs');
 let user=null,section='home',epoch=0,conversation=null,recoveryMode=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';
@@ -187,8 +202,8 @@ function login(mode='signin',initialEmail=''){releaseReportPreview();
   if(!signup&&!reset){const demoButton=button('Try Demo — no account needed',()=>{const u=new globalThis.URL(location.href);u.searchParams.set('demo','1');u.hash='home';location.assign(u.href)});demoButton.className='secondary guest-demo-button';panel.append(add(E('div',null,'guest-demo-entry'),E('p','Explore a fictional health profile, sample reports and simulated Free → Plus checkout. No registration required.','dash-muted'),demoButton))}
   host.append(panel);
 }
-const sections=[['home','Overview'],['cycle','Cycle & wellness'],['reports','Medical reports'],['timeline','Verified timeline'],['analytics','Health Analytics'],['supplements','Supplement Safety'],['subscription','Subscription'],['guide','AI Guide'],['doctors','Doctor Finder'],['care','Follow-up'],['plan','Care plan'],['assessment','Health assessment'],['account','Account']];
-function navigation(){nav.hidden=false;const title=$('#live-page-title');if(title)title.textContent=sections.find(([id])=>id===section)?.[1]||'OvaCare AI';nav.replaceChildren();const main=E('div',null,'live-nav-primary'),extra=E('div',null,'live-nav-extra'),mobile=E('div',null,'live-nav-mobile-more');const map={home:'heart',cycle:'cycle',reports:'report',timeline:'chart',analytics:'chart',supplements:'heart',subscription:'check',guide:'chat',doctors:'profile',care:'calendar',plan:'heart',assessment:'check',account:'profile'};
+const sections=[['home','Overview'],['cycle','Cycle & wellness'],['reports','Medical reports'],['timeline','Verified timeline'],['analytics','Health Analytics'],['supplements','Supplement Safety'],['subscription','Subscription'],['guide','AI Guide'],['doctors','Doctor Finder'],['visit','Visit Summary'],['care','Follow-up'],['plan','Care plan'],['assessment','Health assessment'],['account','Account']];
+function navigation(){nav.hidden=false;const title=$('#live-page-title');if(title)title.textContent=sections.find(([id])=>id===section)?.[1]||'OvaCare AI';nav.replaceChildren();const main=E('div',null,'live-nav-primary'),extra=E('div',null,'live-nav-extra'),mobile=E('div',null,'live-nav-mobile-more');const map={home:'heart',cycle:'cycle',reports:'report',timeline:'chart',analytics:'chart',supplements:'heart',subscription:'check',guide:'chat',doctors:'profile',visit:'report',care:'calendar',plan:'heart',assessment:'check',account:'profile'};
 for(const [id,label] of sections){const b=button(label,()=>{mobile.classList.remove('is-open');open(id)});b.className='live-nav-item';b.setAttribute('aria-label',label);b.setAttribute('aria-current',id===section?'page':'false');b.replaceChildren(dashIcon(map[id]),E('span',id==='home'?'Home':id==='cycle'?'Cycle':id==='reports'?'Reports':id==='guide'?'AI Guide':label));(['home','cycle','reports','guide'].includes(id)?main:extra).append(b)}
 const more=button('More',()=>{const on=mobile.classList.toggle('is-open');more.setAttribute('aria-expanded',String(on))});more.className='live-nav-item live-more-btn';more.setAttribute('aria-expanded','false');more.replaceChildren(dashIcon('profile'),E('span','More'));mobile.append(more,extra);nav.append(main,mobile);
 document.body.classList.add('live-signed-in');document.body.dataset.section=section;
@@ -538,7 +553,7 @@ pages.home=async()=>{
   const first=p.display_name.trim().split(/\s+/)[0];
   const root=E('div',null,'dash-root');
   const header=add(E('section',null,'dash-hero'),add(E('div',null,'dash-hero-copy'),E('p',dashDate(date),'dash-eyebrow'),E('h2','Welcome, '+p.display_name),E('p','A little care, every day.')),add(E('div',null,'dash-avatar'),dashIcon('heart')));
-  root.append(header);
+  root.append(header,visitSummaryButton());
   if([logResult,periodResult,reportResult,taskResult].some(r=>!r.ok))root.append(add(E('div',null,'dash-note'),E('p','Some records could not be loaded. Unavailable data is not shown as zero.'),button('Refresh dashboard',()=>open('home'))));
   const profile= dashCard('Your body metrics','profile',add(E('div',null,'dash-metrics'),dashMetric('Height',String(p.height_cm)+' cm','', 'profile'),dashMetric('Weight',String(p.weight_kg)+' kg','','heart'),dashMetric('BMI',bmi===null?'—':bmi.toFixed(1)+' kg/m²','','chart')),E('p',bmi===null?'Measurements unavailable':bmiCategory(bmi,age),'dash-bmi-status'),bmiScale(bmi,age),E('p','Age '+(age??'not recorded')+' · BMI is a screening measure, not a diagnosis. Pregnancy and individual factors affect interpretation.','dash-muted'),button('Update height & weight',()=>open('account')));
   const cycleCard=dashCard('Your cycle','cycle',add(E('div',null,'dash-cycle-main'),add(E('div',null,'dash-cycle-ring'+(periodResult.ok&&cycle.day!==null?' has-day':'')),E('span',periodResult.ok&&cycle.day!==null?'Cycle day':'Cycle'),E('strong',periodResult.ok&&cycle.day!==null?String(cycle.day):'—')),add(E('div',null,'dash-cycle-details'),E('p','Last period','dash-muted'),E('strong',periodResult.ok?dashDate(cycle.last):'Unavailable'),E('p','Next period (estimate)','dash-muted'),E('strong',periodResult.ok&&cycle.next?dashDate(cycle.next):'Not available'),E('p',periodResult.ok&&cycle.average!==null?'Recorded average: '+cycle.average+' days':'','dash-muted'))),E('p',periodResult.ok?cycle.note:'Cycle records could not be loaded.','dash-muted'),button('Open cycle tracker',()=>open('cycle')));
@@ -753,7 +768,7 @@ pages.guide=async()=>{
  msg.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run.click()}};
  const starter=E('div',null,'guide-starters');for(const question of ['How can I manage irregular periods?','What should I know about my lab results?','Suggest gentle wellness habits','Help me prepare for a doctor visit']){const chip=button(question,()=>{if(!state.historyOnly&&!running){msg.value=question;state.draft=question;msg.focus()}});chip.className='secondary';starter.append(chip)}
  const chat=card('AI Health Guide',E('p','Ask questions in English, বাংলা or Banglish. Educational support, not a diagnosis or prescription.','dash-muted'),usage,add(E('div',null,'guide-toolbar'),field('Language',lang),field('Chat history',historyPick),newChat),log,starter,field('Your question',msg),run,hint,E('p','For severe pain, very heavy bleeding, fainting or other emergencies, seek immediate medical care instead of waiting for a chat reply.','dash-muted'));
- root.append(add(E('header',null,'report-heading'),add(E('div'),E('p','YOUR HEALTH COMPANION','dash-eyebrow'),E('h2','Ask OvaCare'))),add(E('div',null,'guide-grid'),chat,context));draw();syncControls();return root
+ root.append(add(E('header',null,'report-heading'),add(E('div'),E('p','YOUR HEALTH COMPANION','dash-eyebrow'),E('h2','Ask OvaCare')),visitSummaryButton()),add(E('div',null,'guide-grid'),chat,context));draw();syncControls();return root
 };
 
 
@@ -1062,7 +1077,7 @@ async function reviewReport(report,scanResult=null,autoAnalyze=false){
 pages.reports=async()=>{
  releaseReportPreview();const uid=user.id,reports=(await own('reports')).filter(r=>!r.is_demo),root=E('div',null,'report-workspace');
  const counts=add(E('div',null,'report-counts report-overview-counts'),...[[reports.length,'My reports'],[reports.filter(r=>r.status==='needs_review').length,'Need review'],[reports.filter(r=>r.status==='verified').length,'Confirmed']].map(([v,l])=>add(E('div'),E('strong',String(v)),E('small',l))));
- root.append(add(E('header',null,'report-heading'),add(E('div'),E('p','YOUR MEDICAL RECORDS','dash-eyebrow'),E('h2','Report scanner'),E('p','Upload, check and understand your medical reports.','dash-muted'))),counts);
+ root.append(add(E('header',null,'report-heading'),add(E('div'),E('p','YOUR MEDICAL RECORDS','dash-eyebrow'),E('h2','Report scanner'),E('p','Upload, check and understand your medical reports.','dash-muted')),visitSummaryButton()),counts);
  const file=input('file'),title=input('text','','Optional: e.g. CBC – December'),category=select(reportCategories,'other');file.accept=REPORT_TYPES.join(',');title.maxLength=120;
  const preview=E('div',null,'report-upload-preview'),info=E('p','PDF or photo · up to 9 MB','dash-muted'),progress=E('p','','report-scan-progress');progress.setAttribute('role','status');let selected=null,busy=false;
  const picker=add(E('label',null,'report-file-picker'),dashIcon('report'),E('strong','Choose report or take a photo'),E('span','PDF, JPG, PNG or WebP','dash-muted'),file);file.setAttribute('aria-label','Document');
@@ -1232,7 +1247,7 @@ function subscriptionOverview(state){
  const b=button(plus?'Manage subscription':'See plans',()=>open('subscription'));b.className='secondary';box.append(b);return box
 }
 const subscriptionFeatures=[
- ['PCOS screening, cycle and mood tracking',true,true],['Safety alerts and personal records',true,true],['Area-based doctor discovery and visit preparation',true,true],['Basic wellness and meal guidance',true,true],['AI Guide messages per day','free','plus'],['Report reading and basic reference explanation',true,true],['Detailed AI report explanation',false,true],['Personalized AI meal plans',false,true],['7- and 30-day health charts',true,true],['90-day insights and lab comparisons',false,true],['Downloadable health progress summaries',false,true]
+ ['PCOS screening, cycle and mood tracking',true,true],['Safety alerts and personal records',true,true],['Area-based doctor discovery and visit preparation',true,true],['Basic wellness and meal guidance',true,true],['AI Guide messages per day','free','plus'],['Report reading and basic reference explanation',true,true],['Detailed AI report explanation',false,true],['Personalized AI meal plans',false,true],['7- and 30-day health charts',true,true],['90-day insights and lab comparisons',false,true],['Downloadable health progress summaries',false,true],['Doctor Visit Summary (PDF and expiring share link)',false,true]
 ];
 pages.subscription=async()=>{
  const uid=user.id,state=await getBilling(),root=E('div',null,'billing-root'),plus=state.plan==='plus',sub=state.subscription;
@@ -1246,7 +1261,7 @@ pages.subscription=async()=>{
   const paid=kind==='plus',active=state.plan===kind,box=E('section',null,'card billing-price-card'+(paid?' billing-plus':''));
   box.append(add(E('div',null,'billing-inline'),E('h3',paid?'OvaCare Plus':'OvaCare Free'),E('span',active?'Current plan':paid?'Personalized care':'Essential care',active?'billing-plan-label':'dash-muted')),E('p',paid?'Deeper insights and more AI support.':'Your everyday health tools, always available.','dash-muted'),add(E('div',null,'billing-price'),E('strong',moneyBDT(paid?price[cycle]:0)),E('span',paid&&cycle==='yearly'?'/year':'/month')));
   if(paid&&cycle==='yearly'){const saving=price.monthly*12-price.yearly;box.append(E('p',saving>0?'Save '+moneyBDT(saving)+' compared with 12 monthly plans.':'Yearly billing.','dash-muted'))}
-  const list=E('ul',null,'billing-feature-list');for(const text of paid?['Everything in Free',state.usage.plus_chat_limit+' AI Guide messages/day','Detailed AI report interpretation','Personalized AI meals','90-day analytics and lab comparison','Downloadable progress summaries']:['Basic PCOS risk screening','Cycle, mood and symptom tracking','Area-based doctor finder',state.usage.free_chat_limit+' AI Guide messages/day','Basic report and wellness guidance','Safety alerts and access to personal records'])list.append(E('li',text));box.append(list);
+  const list=E('ul',null,'billing-feature-list');for(const text of paid?['Everything in Free',state.usage.plus_chat_limit+' AI Guide messages/day','Detailed AI report interpretation','Personalized AI meals','90-day analytics and lab comparison','Downloadable progress and doctor visit summaries']:['Basic PCOS risk screening','Cycle, mood and symptom tracking','Area-based doctor finder',state.usage.free_chat_limit+' AI Guide messages/day','Basic report and wellness guidance','Safety alerts and access to personal records'])list.append(E('li',text));box.append(list);
   if(active){const b=button(paid?'Manage current plan':'Current plan',()=>management.scrollIntoView({behavior:'smooth'}));b.className='secondary';if(!paid){b.onclick=null;b.disabled=true}box.append(b)}
   else if(paid){const b=button('Upgrade to Plus',async()=>{if(user?.id!==uid)return;status.textContent='Preparing your order…';try{const order=(await api('billing',{action:'checkout',cycle})).result;renderCheckout(order);status.textContent='Review your order below.'}catch(e){status.textContent=e.message;notice(e.message,true)}});b.disabled=!state.demo_enabled;box.append(b);if(!state.demo_enabled)box.append(E('p','Sandbox checkout is disabled here.','dash-muted'))}
   else box.append(E('p','Free resumes at expiry; your records remain available.','dash-muted'));return box
@@ -1280,8 +1295,84 @@ function premiumProgressCard(){
  box.append(field('Summary period',range),button('Generate progress report',async()=>{out.replaceChildren(E('p','Generating your summary…','dash-muted'));download.hidden=true;saved=null;try{saved=await api('health-summary',{days:Number(range.value)});out.replaceChildren(E('p',saved.logged_days+' recorded days · '+saved.completed_tasks+' completed tasks','analytics-lead'),E('p',saved.period_starts+' period starts · '+saved.medication.taken+' taken check-ins · '+saved.medication.skipped+' skipped check-ins','dash-muted'));for(const [k,v] of Object.entries(saved.wellness))out.append(E('p',k+': '+(v.average??'Not recorded')+' ('+v.days+' recorded days)','dash-muted'));out.append(E('h3','Historical lab comparison'));if(!saved.comparisons.length)out.append(E('p','No repeated dated measurements with matching units.','dash-muted'));for(const r of saved.comparisons)out.append(add(E('div',null,'analytics-history-row'),E('strong',r.test),E('span',r.first+' '+r.unit+' → '+r.last+' '+r.unit),E('small',r.first_date+' – '+r.last_date)));out.append(E('p',saved.limitations,'dash-muted'));download.hidden=false}catch(e){out.replaceChildren(E('p',e.message,'dash-muted'))}}),out,download);return box
 }
 
+
+/* Visit summary: opt-in, compact and printable; raw labels/values remain as recorded. */
+const visitQuestions=[
+ ['What might explain my recorded symptoms and cycle pattern?','আমার উপসর্গ ও মাসিকের ধরন কী কারণে হতে পারে?'],
+ ['Which findings or test results need further evaluation?','কোন উপসর্গ বা পরীক্ষার ফল আরও মূল্যায়ন করা দরকার?'],
+ ['Should any existing medicines or supplements be reviewed?','বর্তমান ওষুধ বা সাপ্লিমেন্ট নিয়ে কি পর্যালোচনা দরকার?'],
+ ['What changes or warning signs should I watch for?','কোন পরিবর্তন বা সতর্কতার লক্ষণ খেয়াল করব?'],
+ ['When should I return for follow-up?','কখন আবার ফলো-আপে আসব?']
+];
+function visitSummaryButton(){const b=button('Doctor Visit Summary',()=>open('visit'));b.className='secondary visit-shortcut';return b}
+function visitSheet(d){
+ const t=(en,bn)=>d.language==='bn'?bn:d.language==='both'?en+' / '+bn:en;
+ const unknown=t('Not recorded','নথিভুক্ত নেই');
+ const sheet=E('article',null,'visit-sheet');sheet.id='visit-print-sheet';
+ const heading=add(E('header'),E('p','OVACARE AI'),E('h2',t('Doctor Visit Summary','চিকিৎসকের জন্য স্বাস্থ্যসারাংশ')),E('small',t('Prepared','তৈরি')+': '+d.to+' · '+t('Patient-prepared, not a diagnosis','রোগীর প্রস্তুতকৃত তথ্য, রোগনির্ণয় নয়')));
+ sheet.append(heading);
+ const part=(en,bn,...children)=>add(E('section',null,'visit-sheet-section'),E('h3',t(en,bn)),...children);
+ if(d.selected.includes('cycles')){
+  const periods=d.periods.map(p=>p.start+' – '+(p.end||unknown)).join('  |  ')||unknown;
+  const intervals=d.intervals.length?d.intervals.join(', ')+' '+t('days','দিন'):unknown;
+  sheet.append(part('Cycle history','মাসিকের ইতিহাস',E('p',t('Recent recorded periods','সাম্প্রতিক নথিভুক্ত মাসিক')+': '+periods),E('p',t('Last three recorded start-to-start intervals','শেষ তিনটি নথিভুক্ত চক্রের ব্যবধান')+': '+intervals)));
+ }
+ if(d.selected.includes('symptoms'))sheet.append(part('Symptoms','উপসর্গ',E('small',d.from+' – '+d.to+' · '+t('Days logged','লগ করা দিন')+': '+(d.loggedDays??0)),E('p',d.symptoms.length?d.symptoms.map(r=>r.name+' ('+r.count+' '+t('days','দিন')+')').join(' · '):unknown),d.omitted.symptoms?E('small',t('Additional symptoms not shown','আরও উপসর্গ এখানে দেখানো হয়নি')+': '+d.omitted.symptoms):null));
+ if(d.selected.includes('labs')){
+  const table=E('table',null,'visit-lab-table'),row=E('tr');
+  for(const h of [t('Test','পরীক্ষা'),t('Result','ফল'),t('Printed range','ল্যাবের সীমা'),t('Date','তারিখ')])row.append(E('th',h));table.append(add(E('thead'),row));const body=E('tbody');
+  for(const r of d.labs){const tr=E('tr');for(const v of [r.name,[r.value,r.unit].filter(Boolean).join(' '),r.range||unknown,r.date||unknown])tr.append(E('td',v));body.append(tr)}table.append(body);
+  sheet.append(part('Latest confirmed lab transcriptions','সর্বশেষ নিশ্চিত করা ল্যাবের তথ্য',d.labs.length?table:E('p',unknown),E('small',t('User-confirmed transcription, not clinician verification. Bring original reports.','ব্যবহারকারীর নিশ্চিত করা অনুলিপি, চিকিৎসকের যাচাই নয়। মূল রিপোর্ট সঙ্গে আনুন।')),d.omitted.labs?E('small',t('Additional results not shown','আরও ফল এখানে দেখানো হয়নি')+': '+d.omitted.labs):null));
+ }
+ if(d.selected.includes('medications'))sheet.append(part('Current medication reminder names','বর্তমান ওষুধের রিমাইন্ডারে থাকা নাম',E('p',d.medications.join(' · ')||unknown),E('small',t('Self-entered list; confirm actual medicines with clinician.','নিজের লেখা তালিকা; চিকিৎসকের কাছে প্রকৃত ওষুধের তালিকা নিশ্চিত করুন।')),d.omitted.medications?E('small',t('Additional names not shown','আরও নাম এখানে দেখানো হয়নি')+': '+d.omitted.medications):null));
+ const questions=E('ol',null,'visit-questions');for(const q of d.questions){const item=E('li');if(d.language==='both')item.append(add(E('div',null,'visit-bilingual'),E('span',q[0]),E('span',q[1])));else item.textContent=q[d.language==='bn'?1:0];questions.append(item)}sheet.append(part('Five questions for your clinician','চিকিৎসকের কাছে পাঁচটি প্রশ্ন',questions));
+ sheet.append(E('footer',t('Missing data is unknown, not normal. Recorded labels and units are preserved. Review before sharing.','অনুপস্থিত তথ্য অজানা, স্বাভাবিক ধরে নেওয়া হয়নি। মূল নাম ও একক রাখা হয়েছে। শেয়ার করার আগে পর্যালোচনা করুন।')+(demoMode?' · FICTIONAL DEMO DATA':'')));
+ return sheet
+}
+function printVisit(sheet){if(!sheet?.isConnected)throw Error('Prepare your summary first.');document.body.classList.add('visit-printing');try{window.print()}finally{document.body.classList.remove('visit-printing')}}
+pages.visit=async()=>{
+ const uid=user.id,root=E('div',null,'visit-root'),billing=await getBilling().catch(()=>null),output=E('div',null,'visit-output'),feedback=E('p','','dash-muted'),shareState=E('p','','dash-muted');
+ feedback.setAttribute('role','status');root.append(add(E('header',null,'report-heading'),add(E('div'),E('p','VISIT PREPARATION','dash-eyebrow'),E('h2','Doctor Visit Summary'),E('p','Bring the important details to your next consultation.','dash-muted'))));
+ const revoke=button('Revoke existing share link',async()=>{await api('visit-summary',{action:'revoke'});shareState.textContent='Previous link revoked.';notice('Share link revoked.')});revoke.className='secondary';
+ if(!demoMode){try{const st=await api('visit-summary',{action:'status'});shareState.textContent=st.expires_at?'A link is active until '+new Date(st.expires_at).toLocaleString()+'.':'No active visit-summary link.'}catch{shareState.textContent='Link status unavailable.'}root.append(add(E('div',null,'card visit-share-control'),shareState,revoke))}
+ if(billing?.plan!=='plus'){root.append(upgradePrompt('A consultation-ready summary with Plus','Combine selected records into a printable doctor visit summary. Your own records, essential care and the basic visit note remain free.'),button('Open free visit preparation',()=>open('doctors')));return root}
+ const checks=new Map(),options=[['cycles','Last four recorded period dates and up to three cycle lengths'],['symptoms','Logged symptoms'],['labs','Latest user-confirmed lab values, dates and printed ranges'],['medications','Active medication reminder names']];
+ const prefs=card('Choose what to include',E('p','Nothing is selected by default. Selected information is used only to prepare this summary. No AI provider is contacted.','dash-muted'));
+ for(const [k,label] of options){const c=input('checkbox');c.setAttribute('aria-label',label);checks.set(k,c);prefs.append(add(E('label',null,'doctor-check'),c,E('span',label)))}
+ const days=select([['30','Last 30 days'],['90','Last 90 days']],'30'),lang=select([['en','English'],['bn','বাংলা'],['both','English + বাংলা']],'en'),consent=input('checkbox');
+ const print=button('Print / Save as PDF',()=>printVisit(output.querySelector('.visit-sheet'))),share=button('Create 24-hour share link',async()=>{
+  if(!prepared||user?.id!==uid)return;
+  if(!confirm('Anyone with this link can view the selected health information until it expires or you revoke it. Create the link? This replaces any previous link.'))return;
+  try{const r=await api('visit-summary',{...prepared.request,action:'share',hash:prepared.hash,confirm_share:true});const u=new globalThis.URL(location.origin+location.pathname);u.hash='visit-share='+r.token;const link=output.querySelector('.visit-share-url');link.value=u.href;link.hidden=false;copy.hidden=false;shareState.textContent='Link active until '+new Date(r.expires_at).toLocaleString()+'.';feedback.textContent='Share only with your clinician. The preview deployment may require access permission.'}catch(e){feedback.textContent=e.message;notice(e.message,true)}
+ });
+ print.className='secondary';share.className='secondary';
+ const copy=button('Copy share link',async()=>{const link=output.querySelector('.visit-share-url');if(!link?.value)throw Error('Create a link first.');if(navigator.clipboard)await navigator.clipboard.writeText(link.value);else{link.focus();link.select();throw Error('Copy the selected link manually.')}notice('Link copied. Share it privately.')});copy.hidden=true;
+ let prepared=null;
+ function reset(){prepared=null;output.replaceChildren();feedback.textContent='Select records and generate your summary.'}for(const c of checks.values())c.onchange=reset;days.onchange=lang.onchange=consent.onchange=reset;
+ const generate=button('Generate visit summary',async()=>{
+  if(user?.id!==uid)return;
+  const include=Object.fromEntries([...checks].map(([k,v])=>[k,v.checked]));if(!consent.checked||!Object.values(include).some(Boolean))throw Error('Select at least one category and confirm consent.');
+  feedback.textContent='Preparing your selected records…';output.replaceChildren();prepared=null;
+  const request={action:'preview',include,days:Number(days.value),language:lang.value,consent:true};
+  try{const r=await api('visit-summary',request);if(user?.id!==uid)return;prepared={request,hash:r.hash};const link=input('text');link.className='visit-share-url';link.readOnly=true;link.hidden=true;copy.hidden=true;output.append(visitSheet(r.summary),add(E('div',null,'visit-export-actions'),print,demoMode?null:share),link,demoMode?E('p','Guest demo supports local PDF preview. Private expiring links require a signed-in Plus account.','dash-muted'):copy);feedback.textContent='Review before exporting. In the print dialog, choose Save as PDF.'}catch(e){feedback.textContent=e.message;notice(e.message,true)}
+ });
+ prefs.append(field('Symptom history period',days),field('Language',lang),add(E('label',null,'doctor-check'),consent,E('span','I consent to include only the categories selected above in this summary.')),generate,feedback);
+ root.append(prefs,output);return root
+};
+async function renderSharedVisit(){
+ document.body.classList.add('visit-shared-view');nav.hidden=true;$('.live-topbar')?.remove();$('.app-sidebar')?.remove();host.replaceChildren(card('Shared visit summary',E('p','Opening the shared summary…','dash-muted')));
+ const token=new URLSearchParams(location.hash.slice(1)).get('visit-share');
+ try{
+  if(!token||!/^[a-f0-9]{64}$/.test(token))throw Error('This link is invalid, expired or revoked.');
+  const res=await fetch(URL+'/functions/v1/api/visit-summary',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({action:'read',token}),cache:'no-store',referrerPolicy:'no-referrer'});
+  const r=await res.json();if(!res.ok||!r.summary)throw Error('This link is invalid, expired or revoked.');
+  const sheet=visitSheet(r.summary);host.replaceChildren(E('p','Private shared summary · expires '+new Date(r.expires_at).toLocaleString(),'dash-muted'),sheet,button('Print / Save as PDF',()=>printVisit(sheet)));
+  setTimeout(()=>{host.replaceChildren(card('Link expired',E('p','Ask the patient to create a new share link.')))},Math.max(0,Date.parse(r.expires_at)-Date.now()));
+ }catch(e){host.replaceChildren(card('Summary unavailable',E('p',e.message||'The link could not be opened.')))}
+}
+
 pages.timeline=async()=>{const [rows,reports]=await Promise.all([own('observations','collection_date'),own('reports')]);const verified=new Map(reports.filter(r=>r.status==='verified').map(r=>[r.id,r.current_version_id]));const current=rows.filter(r=>verified.get(r.report_id)===r.report_version_id);return add(E('div',null,'live-grid'),trendChart(current),card('Verified report history',E('p','Only confirmed results from current verified reports are shown.','sub'),list(current,r=>add(E('div',null,'live-record'),E('strong',r.test_name),E('p',[r.collection_date,r.value_text,r.unit,r.ref_text,r.range_status].filter(Boolean).join(' · '))))))};
-if(demoMode){
+if(sharedVisitMode){await renderSharedVisit()}else if(demoMode){
  user=demoWorkspace.user;document.body.classList.add('guest-demo');
  const top=$('.live-topbar');if(top){const label=top.querySelector('.live-qa-label');if(label)label.textContent='GUEST DEMO · FICTIONAL DATA';const exit=button('Exit demo',demoWorkspace.leave);exit.className='secondary guest-demo-exit';top.append(exit);const banner=E('p','Guest demo · fictional records, simulated AI and payments. Changes reset when you refresh. Do not enter real patient information.','guest-demo-banner');top.after(banner)}
  const brand=$('.brand');if(brand){const u=new globalThis.URL(location.href);u.hash='home';brand.href=u.href}
