@@ -20,7 +20,27 @@ const own=async(table,sort='created_at')=>checked(await db.from(table).select('*
 const save=async(table,data,conflict)=>checked(await db.from(table).upsert({...data,user_id:user.id},conflict?{onConflict:conflict}:{}));
 const insert=async(table,data)=>checked(await db.from(table).insert({...data,user_id:user.id}));
 async function api(route,body){const session=checked(await db.auth.getSession()).session;if(!session||session.user.id!==user?.id)throw Error('Please sign in again.');const res=await fetch(URL+'/functions/v1/api/'+route,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error?.message||'Service returned '+res.status);return data}
-function login(){host.replaceChildren();nav.hidden=true;const email=input('email','','Email address'),pw=input('password','','Password');email.autocomplete='email';pw.autocomplete='current-password';const run=async(signup)=>{if(!email.value||pw.value.length<8)throw Error('Enter an email and a password of at least 8 characters.');const r=signup?await db.auth.signUp({email:email.value.trim(),password:pw.value}):await db.auth.signInWithPassword({email:email.value.trim(),password:pw.value});checked(r);notice(signup&&!r.data.session?'Check your email for confirmation.':'Signed in.');};host.append(card('Your private OvaCare account',E('p','Private QA only. Use synthetic records, not real patient information. This educational service does not diagnose or prescribe.','sub'),field('Email',email),field('Password',pw),button('Sign in',()=>run(false)),button('Create account',()=>run(true))));}
+function login(){
+  host.replaceChildren();nav.hidden=true;
+  const email=input('email','','Email address'),pw=input('password','','Password');email.autocomplete='email';pw.autocomplete='current-password';email.required=true;pw.required=true;pw.minLength=8;
+  const feedback=E('p','','sub');feedback.setAttribute('role','status');
+  const emailValue=()=>{if(!email.value.trim()||!email.checkValidity())throw Error('Enter a valid email address.');return email.value.trim()};
+  const redirect=()=>location.protocol==='https:'&&location.hostname.endsWith('.vercel.app')?location.origin+location.pathname:undefined;
+  const send=async(signup)=>{
+    const addr=emailValue();if(pw.value.length<8)throw Error('Enter your password (at least 8 characters).');
+    feedback.textContent=signup?'Creating your account…':'Signing in…';
+    try{
+      const options=redirect()?{emailRedirectTo:redirect()}:undefined;
+      const r=signup?await db.auth.signUp({email:addr,password:pw.value,options}):await db.auth.signInWithPassword({email:addr,password:pw.value});checked(r);
+      if(r.data.session){feedback.textContent='Signed in.';notice('Signed in.');return}
+      if(signup){feedback.textContent='Check your email and confirm the account. Even if the confirmation opens another page or localhost, return to this app and use Sign in with your original password. If you already have an account, sign in instead.';notice('Check your email to confirm your account.');pw.autocomplete='current-password'}
+    }catch(e){const msg=e.message||'Authentication failed.';feedback.textContent=/not confirmed/i.test(msg)?'Your email is not confirmed. Open the confirmation email or resend it below.':/invalid login credentials/i.test(msg)?'Email or password is incorrect. If you just registered, confirm your email first.':/rate limit/i.test(msg)?'The email service is rate limited. Wait before requesting another email, or sign in if already confirmed.':msg;throw Error(feedback.textContent)}
+  };
+  const signin=button('Sign in',()=>send(false)),signup=button('Create account',()=>send(true));
+  const resend=button('Resend confirmation email',async()=>{const addr=emailValue(),url=redirect();checked(await db.auth.resend({type:'signup',email:addr,options:url?{emailRedirectTo:url}:undefined}));feedback.textContent='If your account needs confirmation, check your inbox and spam folder. Return here to sign in.';notice('Confirmation requested.');});
+  const form=E('form',null,'live-card');form.onsubmit=e=>{e.preventDefault();signin.click()};form.append(field('Email',email),field('Password',pw),signin,signup,resend,feedback);
+  host.append(card('Your private OvaCare account',E('p','Private QA only. Use synthetic records, not real patient information. This educational service does not diagnose or prescribe.','sub'),E('p','Already confirmed your email? Select Sign in. You do not need to register again.','sub'),form));
+}
 const sections=[['home','Overview'],['cycle','Cycle & wellness'],['reports','Medical reports'],['timeline','Verified timeline'],['guide','AI Guide'],['care','Follow-up'],['assessment','Health assessment'],['account','Account']];
 function navigation(){nav.hidden=false;nav.replaceChildren(...sections.map(([id,label])=>{const b=button(label,()=>open(id));b.setAttribute('aria-pressed',String(id===section));return b}));}
 async function open(id){if(!user)return login();section=id;if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);const n=++epoch;navigation();host.replaceChildren(E('p','Loading…','sub'));try{const out=await pages[id]();if(n===epoch&&user)host.replaceChildren(out)}catch(e){if(n===epoch){host.replaceChildren(card('Unable to load',E('p',e.message),button('Try again',()=>open(id))));notice(e.message,true)}}}
