@@ -50,7 +50,8 @@ export async function handle(req:Request):Promise<Response>{
  const signature=sig(p);
  const {data:existing}=await db.from('personal_meal_plans').select('meals,profile_signature,provider').eq('user_id',uid).eq('log_date',date).maybeSingle();
  if(existing&&existing.profile_signature===signature&&body.regenerate!==true)return json(req,{...existing,cached:true});
- if(!(await quota(uid,'meal_plan',await userPlan(uid))))return fail(req,429,'quota_exceeded','Daily meal generation limit reached. Existing plans are still available.');
+ if((await userPlan(uid))!=='premium')return fail(req,403,'plus_required','Personalized AI meal generation is included in OvaCare Plus. Basic meal ideas and saved plans remain available.');
+ if(!(await quota(uid,'meal_plan','premium')))return fail(req,429,'quota_exceeded','Daily meal generation limit reached. Existing plans are still available.');
  const prompt='Select one allowed ID for each meal slot for an adult in Bangladesh. Return ONLY a JSON object with keys breakfast,lunch,snack,dinner, each a string ID from the matching slot. Choose varied meals, balance food preferences and budget, avoid repetitive protein when possible. No medical advice, no additional ingredients, amounts, medicine, or calorie targets. Data: '+JSON.stringify({age_band:age<30?'18-29':age<50?'30-49':'50+',conditions:p.care_confirmed_codes||[],style:p.care_food_style,budget:p.meal_budget,day:date,allowed:allowed.map(x=>({id:x.id,slot:x.slot,meal:x.meal,cost:x.cost}))});
  const validate=(raw:string)=>{try{const parsed=parseModelJson(raw);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return null;const result:Record<string,Item>={};for(const slot of slots){const item=allowed.find(x=>x.slot===slot&&x.id===parsed[slot]);if(!item)return null;result[slot]=item}return result}catch{return null}};
  let picked:Record<string,Item>|null=null,provider='catalog';
