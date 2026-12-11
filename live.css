@@ -127,3 +127,24 @@ body:not(.live-signed-in) .live-topbar h1{font-size:16px}
 
 .guide-workspace{display:grid;gap:16px;min-width:0}.guide-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}.guide-grid>.live-card{min-width:0}.guide-toolbar{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px}.guide-toolbar>.live-field{min-width:0;flex:1 1 130px}.guide-toolbar select{max-width:100%;text-overflow:ellipsis}.guide-chat-log{min-height:210px;max-height:540px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}.guide-empty{font-size:14px;color:#756681;text-align:center;padding:48px 12px}.guide-chat-log .live-message{max-width:100%;white-space:pre-wrap;line-height:1.6}.guide-chat-log .live-message.user{align-self:flex-end;background:#eee5f5;border-color:#e2d6ed}.guide-chat-log .guide-assistant{align-self:stretch;background:#faf7fc;border:1px solid #e9e0ee}.guide-chat-log .guide-urgent{background:#fff1e9;border-color:#e9c8b3}.guide-used-context{font-size:11px;color:#705283;margin-top:8px;padding-top:7px;border-top:1px solid #e5d9ec}.guide-context-list{display:grid;gap:8px}.guide-context-item{display:flex;gap:9px;align-items:flex-start;padding:10px;border:1px solid #e8deee;border-radius:10px;background:#fcf9fd;cursor:pointer}.guide-context-item input{flex:none;width:18px;height:18px;accent-color:#74518a;margin:2px 0}.guide-context-item>span{display:grid;gap:3px;min-width:0}.guide-context-item strong{font-size:13px;color:#59436c}.guide-context-item small{font-size:12px;color:#74667d;line-height:1.45}.guide-context-item:has(input:checked){background:#eee5f5;border-color:#c4a9d5}.guide-starters{display:flex;flex-wrap:wrap;gap:6px}.guide-starters .secondary{font-size:12px;white-space:normal;text-align:left;padding:7px 10px}.guide-send{min-height:44px}.guide-grid .live-field textarea{min-height:90px;resize:vertical}
 @media(max-width:1000px){.guide-grid{grid-template-columns:minmax(0,1fr)}.guide-grid>section:nth-child(2){grid-row:1}.guide-context-list{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-chat-log{max-height:460px}}@media(max-width:440px){.guide-context-list{grid-template-columns:1fr}.guide-toolbar{align-items:stretch}.guide-toolbar .secondary{width:100%}}
+
+/* AI answers: readable Markdown, including Bengali, in a bounded chat bubble. */
+.guide-chat-log .guide-assistant{width:100%;min-width:0;box-sizing:border-box;white-space:normal;color:#3e304a}
+.guide-markdown{min-width:0;max-width:100%;white-space:normal;font-size:14px;line-height:1.75;overflow-wrap:anywhere;word-break:normal}
+.guide-markdown>*+*{margin-top:12px}
+.guide-markdown p{margin-bottom:0;color:inherit;line-height:1.75}
+.guide-markdown h3,.guide-markdown h4{font-size:16px;line-height:1.45;color:#573869;font-weight:700;margin-bottom:5px}
+.guide-markdown h3{font-size:18px}.guide-markdown strong{display:inline;font-weight:700;color:#493052}
+.guide-markdown ul,.guide-markdown ol{padding-inline-start:22px;margin-bottom:0;list-style-position:outside}
+.guide-markdown li{margin:6px 0;padding-inline-start:2px;line-height:1.7}
+.guide-markdown blockquote{border-left:3px solid #bda1d2;padding:7px 12px;background:#f4edf8;margin-inline:0}
+.guide-markdown hr{border:0;border-top:1px solid #dfd2e8}
+.guide-markdown code{font-size:.92em;background:#f0e7f5;border-radius:4px;padding:1px 4px}
+.guide-table-scroll{max-width:100%;min-width:0;overflow-x:auto;border:1px solid #daccE6;border-radius:10px;background:#fff;overscroll-behavior-x:contain}
+.guide-md-table{width:100%;min-width:400px;table-layout:auto;border-collapse:collapse;font-size:13px;line-height:1.6;text-align:left}
+.guide-md-table th,.guide-md-table td{vertical-align:top;text-align:left;padding:10px 12px;border-bottom:1px solid #e8e1ee;border-right:1px solid #e8e1ee;white-space:normal;overflow-wrap:break-word}
+.guide-md-table th{background:#eee5f5;color:#52366b;font-weight:700}
+.guide-md-table th:last-child,.guide-md-table td:last-child{border-right:0}
+.guide-md-table tr:last-child td{border-bottom:0}.guide-md-table tbody tr:nth-child(even){background:#fbf8fd}
+.guide-chat-log .guide-assistant>.guide-used-context{white-space:normal;color:#705283}
+@media(max-width:500px){.guide-markdown{font-size:14px;line-height:1.75}.guide-md-table{min-width:360px;font-size:12px}.guide-md-table th,.guide-md-table td{padding:9px}.guide-chat-log .guide-assistant{padding:12px}}
