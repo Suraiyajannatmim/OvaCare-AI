@@ -1,0 +1,10 @@
+import {mkdir,readFile,writeFile,copyFile,rm} from 'node:fs/promises';
+import {build} from 'esbuild';
+const root=new URL('../',import.meta.url), dest=new URL('./www/',import.meta.url);
+await rm(dest,{recursive:true,force:true});await mkdir(dest,{recursive:true});
+for(const f of ['styles.css','live.css','favicon.svg','live.webmanifest','live-install.js','live-sw.js'])await copyFile(new URL(f,root),new URL(f,dest));
+const html=(await readFile(new URL('live.html',root),'utf8')).replace('<a class="secondary" href="index.html">Original design preview</a>','');
+await writeFile(new URL('index.html',dest),html);await writeFile(new URL('live.html',dest),html);
+const src=(await readFile(new URL('live.js',root),'utf8')).replace('https://esm.sh/@supabase/supabase-js@2.49.4','@supabase/supabase-js');
+await build({stdin:{contents:src,resolveDir:process.cwd(),sourcefile:'live.js',loader:'js'},bundle:true,format:'esm',target:'es2022',outfile:'www/live.js',minify:true});
+console.log('Packaged live QA web assets with local SDK bundle.');
