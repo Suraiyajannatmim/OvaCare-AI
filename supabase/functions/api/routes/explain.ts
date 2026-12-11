@@ -70,6 +70,7 @@ async function analyze(req: Request, preview: boolean): Promise<Response> {
     const { data: report } = await db.from('reports').select('id, title, category, current_version_id, collection_date, status').eq('id', version.report_id).maybeSingle();
     if (!report || report.current_version_id !== versionId) return fail(req, 409, 'not_current_version');
 
+    const plus=(await userPlan(userId))==='premium';
     let ver: any = null;
     let obs: any[] = [];
     if (preview) {
@@ -96,7 +97,7 @@ async function analyze(req: Request, preview: boolean): Promise<Response> {
       if (!ver) return fail(req, 409, 'verification_required', 'Please verify the extracted values against your report first.');
       if (!regenerate) {
         const { data: cached } = await db.from('interpretations').select('*').eq('verification_id', ver.id).eq('language', lang).maybeSingle();
-        if (cached) return json(req, { interpretation: cached, cached: true });
+        if (cached && plus && cached.generator!=='ovacare-library') return json(req, { interpretation: cached, cached: true });
       }
       const { data } = await db.from('observations').select('*').eq('verification_id', ver.id).order('created_at');
       obs=data||[];
@@ -109,7 +110,7 @@ async function analyze(req: Request, preview: boolean): Promise<Response> {
     let generator = 'ovacare-library';
     if(preview) content.summary=lang==='bn'?'রিপোর্ট থেকে পড়া মানগুলোর প্রাথমিক শিক্ষামূলক ব্যাখ্যা। ভুল পড়া হয়ে থাকতে পারে।':lang==='banglish'?'Report theke pora value gulor prothomik bekkhya. Pora bhul hote pare.':'Preliminary educational reading of the extracted results. Transcription errors are possible.';
 
-    if (body.consent === true && await hasConsent(userId, 'ai_report_processing') && await quota(userId, 'explain', await userPlan(userId))) {
+    if (plus && body.consent === true && await hasConsent(userId, 'ai_report_processing') && await quota(userId, 'explain', 'premium')) {
       const sel = await selectModels();
       const facts = obs.map((o: any) => ({
         id: o.id,
