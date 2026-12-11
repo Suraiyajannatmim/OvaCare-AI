@@ -334,7 +334,7 @@ pages.plan=async()=>{
 };
 
 pages.home=async()=>{
-  const uid=user.id,date=today(),[p,logResult,periodResult,reportResult,taskResult]=await Promise.all([getProfile(),...['daily_logs','cycle_periods','reports','care_tasks'].map((t,i)=>own(t,['log_date','start_date','created_at','due_at'][i]).then(data=>({data:data.filter(x=>!x.is_demo),ok:true})).catch(()=>({data:[],ok:false})))]);
+  const uid=user.id,date=today(),[p,logResult,periodResult,reportResult,taskResult]=await Promise.all([getProfile(),...['daily_logs','cycle_periods','reports','care_tasks'].map((t,i)=>(i<2?cycleRows(t,['log_date','start_date'][i]):own(t,['log_date','start_date','created_at','due_at'][i])).then(data=>({data:data.filter(x=>!x.is_demo),ok:true})).catch(()=>({data:[],ok:false})))]);
   const logs=logResult.data,periods=periodResult.data,reports=reportResult.data,tasks=taskResult.data;
   const age=ageYears(p.date_of_birth),bmi=bmiOf(p.height_cm,p.weight_kg),daily=logs.find(x=>x.log_date===date)||null,cycle=realCycleSummary(logs,periods,date);
   const planned=tasks.filter(t=>t.status==='planned'&&Number.isFinite(Date.parse(t.due_at))).sort((a,b)=>Date.parse(a.due_at)-Date.parse(b.due_at));
@@ -411,8 +411,8 @@ pages.cycle=async()=>{
  root.append(overview);
  const cal=E('section',null,'card cal-card'),title=E('h2'),grid=E('div',null,'cal-month'),editor=E('section',null,'card log-card live-cycle-editor');
  grid.setAttribute('role','group');title.setAttribute('aria-live','polite');
- const monthMove=delta=>{if(busy)return;month=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth()+delta,1));renderCalendar()};
- const prev=button('‹',()=>monthMove(-1)),next=button('›',()=>monthMove(1));prev.className=next.className='icon-btn';prev.setAttribute('aria-label','Previous month');next.setAttribute('aria-label','Next month');
+ const monthMove=delta=>{if(busy)return;const target=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth()+delta,1));if(target.toISOString().slice(0,7)<'1901-01'||target.toISOString().slice(0,7)>now.slice(0,7))return;month=target;renderCalendar()};
+ const prev=button('‹',()=>monthMove(-1)),next=button('›',()=>monthMove(1));prev.onclick=()=>monthMove(-1);next.onclick=()=>monthMove(1);prev.className=next.className='icon-btn';prev.setAttribute('aria-label','Previous month');next.setAttribute('aria-label','Next month');
  const weekdays=add(E('div',null,'cal-weekdays'),...['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>E('span',d)));
  const legend=E('ul',null,'cal-legend');for(const [kind,label] of [['period','Period'],['spotting','Spotting'],['estimate','Estimated start'],['today','Today']])legend.append(add(E('li'),E('span',null,'lg lg-'+kind),E('span',label)));
  const jump=input('month',month.toISOString().slice(0,7));jump.min='1901-01';jump.max=now.slice(0,7);jump.onchange=()=>{if(jump.value&&jump.checkValidity()){month=new Date(jump.value+'-01T00:00:00Z');renderCalendar()}};
