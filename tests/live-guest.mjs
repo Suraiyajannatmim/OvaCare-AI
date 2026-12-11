@@ -30,6 +30,15 @@ try{
  const map=await page.getByRole('link',{name:/Search Agrabad.*on Maps/}).getAttribute('href');
  assert.match(decodeURIComponent(map),/Agrabad, Chattogram district Chattogram division Bangladesh/);
  assert.doesNotMatch(decodeURIComponent(map),/Dhaka/);
+ await click('Show district-wide doctors');
+ assert.equal(await page.locator('.doctor-result').count(),3,'Chattogram district must show its in-app gynaecologists');
+ await page.getByLabel('Area / upazila',{exact:true}).selectOption('Panchlaish');
+ assert.equal(await page.locator('.doctor-result').count(),3,'Panchlaish exact area must show its listed clinicians');
+ await page.getByLabel('Division',{exact:true}).selectOption('Rangpur');
+ await page.getByLabel('District',{exact:true}).selectOption('Rangpur');
+ await page.getByLabel('Area / upazila',{exact:true}).selectOption('Dhap');
+ assert.equal(await page.locator('.doctor-result').count(),4,'Rangpur Dhap must show actual directory entries');
+
  await page.getByLabel('Division',{exact:true}).selectOption('Dhaka');
  await page.getByLabel('District',{exact:true}).selectOption('Madaripur');
  await page.getByLabel('Area / upazila',{exact:true}).selectOption('Shibchar');
