@@ -7,7 +7,7 @@
 // verify_jwt is disabled at the gateway; every route authenticates the caller itself (lib/http.ts).
 import { corsHeaders, fail } from './lib/http.ts';
 import { handle as extract } from './routes/extract.ts';
-import { handle as explain } from './routes/explain.ts';
+import { handle as explain, handlePreview as previewAnalysis } from './routes/explain.ts';
 import { handle as guide } from './routes/guide.ts';
 import { handle as status } from './routes/status.ts';
 import { handle as accountDelete } from './routes/account-delete.ts';
@@ -15,7 +15,7 @@ import { handle as accountDelete } from './routes/account-delete.ts';
 import { handle as mealPlan } from './routes/meal-plan.ts';
 
 const routes: Record<string, (req: Request) => Promise<Response>> = {
-  extract, explain, guide, status, 'account-delete': accountDelete, 'meal-plan': mealPlan,
+  extract, explain, 'preview-analysis': previewAnalysis, guide, status, 'account-delete': accountDelete, 'meal-plan': mealPlan,
 };
 
 Deno.serve(async (req) => {
