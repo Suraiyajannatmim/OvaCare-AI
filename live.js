@@ -561,6 +561,66 @@ pages.cycle=async()=>{
  const layout=add(E('div',null,'live-cycle-layout'),add(E('div',null,'live-cycle-left'),cal,hist,rangeCard),add(E('div',null,'live-cycle-right'),editor,help));root.append(layout);renderCalendar();renderHistory();renderEditor();return root
 };
 
+
+/* Safe Markdown subset for AI answers. Model text is never inserted as HTML. */
+function guideInline(parent,text){
+  const pattern=/(\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\n]+\*|_[^_\n]+_|`[^`\n]+`|\[[^\]\n]+\]\([^\s)\n]+\))/g;
+  let cursor=0;
+  for(const match of String(text).matchAll(pattern)){
+    parent.append(document.createTextNode(text.slice(cursor,match.index)));
+    const token=match[0];
+    if(token.startsWith('**')||token.startsWith('__'))parent.append(E('strong',token.slice(2,-2)));
+    else if(token.startsWith('*')||token.startsWith('_'))parent.append(E('em',token.slice(1,-1)));
+    else if(token.charCodeAt(0)===96)parent.append(E('code',token.slice(1,-1)));
+    else{const parts=token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);parent.append(document.createTextNode(parts?.[1]||token));}
+    cursor=match.index+token.length;
+  }
+  parent.append(document.createTextNode(text.slice(cursor)));
+  return parent
+}
+function guideMarkdown(raw){
+  const root=E('div',null,'guide-markdown');
+  let text=String(raw||'No response returned.').replace(/\r\n?/g,'\n');
+  // Older saved answers lost some line breaks during safety filtering.
+  text=text.replace(/[ \t]+(?=#{1,6}[ \t]+\S)/g,'\n\n');
+  const lines=text.split('\n').flatMap(line=>line.trimStart().startsWith('|')?[line]:line.replace(/[ \t]+(?=-[ \t]+\*\*)/g,'\n').replace(/([.!?।])[ \t]+(?=[0-9০-৯]+[.)][ \t]+\*\*)/g,'$1\n').split('\n'));
+  const cells=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(x=>x.trim().replace(/\\\|/g,'|'));
+  const separator=line=>{const c=cells(line);return c.length>1&&c.every(x=>/^:?-{3,}:?$/.test(x))};
+  const item=line=>line.match(/^\s*(?:([-+*])|([0-9০-৯]+)[.)])\s+(.+)$/);
+  let i=0;
+  while(i<lines.length){
+    const line=lines[i].trim();
+    if(!line){i++;continue}
+    const heading=line.match(/^(#{1,6})\s+(.+)$/);
+    if(heading){root.append(guideInline(E(heading[1].length===1?'h3':'h4'),heading[2].replace(/\s+#+$/,'')));i++;continue}
+    if(/^(-{3,}|\*{3,}|_{3,})$/.test(line)){root.append(E('hr'));i++;continue}
+    if(line.includes('|')&&i+1<lines.length&&separator(lines[i+1])){
+      const headers=cells(line),aligns=cells(lines[i+1]);
+      if(headers.length===aligns.length&&headers.length<=12){
+        const table=E('table',null,'guide-md-table'),head=E('thead'),tr=E('tr'),body=E('tbody');
+        for(const h of headers){const th=guideInline(E('th'),h);th.scope='col';tr.append(th)}head.append(tr);table.append(head,body);i+=2;
+        while(i<lines.length&&lines[i].includes('|')&&!separator(lines[i])){
+          const values=cells(lines[i]);if(values.length!==headers.length)break;
+          const row=E('tr');values.forEach((v,j)=>{const td=guideInline(E('td'),v);td.dataset.label=headers[j].replace(/[*_]/g,'');row.append(td)});body.append(row);i++;
+        }
+        const wrap=add(E('div',null,'guide-table-scroll'),table);wrap.tabIndex=0;wrap.setAttribute('aria-label','Scrollable answer table');root.append(wrap);continue;
+      }
+    }
+    const bullet=item(line);
+    if(bullet){
+      const ordered=!!bullet[2],list=E(ordered?'ol':'ul');
+      if(ordered&&/^\d+$/.test(bullet[2]))list.start=Number(bullet[2]);
+      while(i<lines.length){const next=item(lines[i]);if(!next||!!next[2]!==ordered)break;list.append(guideInline(E('li'),next[3]));i++}
+      root.append(list);continue;
+    }
+    if(line.startsWith('> ')){root.append(guideInline(E('blockquote'),line.slice(2)));i++;continue}
+    const paragraph=[line];i++;
+    while(i<lines.length&&lines[i].trim()&&!/^\s*(?:#{1,6}\s|>\s|[-*_]{3,}\s*$)/.test(lines[i])&&!item(lines[i])&&!(lines[i].includes('|')&&i+1<lines.length&&separator(lines[i+1]))){paragraph.push(lines[i].trim());i++}
+    const p=E('p');paragraph.forEach((part,j)=>{if(j)p.append(E('br'));guideInline(p,part)});root.append(p);
+  }
+  return root;
+}
+
 const guideContextOptions=[['profile','Health profile','Selected conditions, age range and dietary preferences'],['reports','Confirmed report results','Latest user-confirmed lab values, not raw reports'],['cycle','Cycle history','Logged period dates and recent flow entries'],['symptoms','Symptoms & mood','Last 30 days of symptom and mood summaries'],['wellness','Wellness history','Recent sleep, water and movement averages'],['medications','Medication reminders','Names of active self-entered reminders, not doses']];
 let guideDraftState=null;
 pages.guide=async()=>{
@@ -574,7 +634,7 @@ pages.guide=async()=>{
  const log=E('div',null,'live-chat guide-chat-log');log.setAttribute('aria-live','polite');
  const hint=E('p','','dash-muted');hint.setAttribute('role','status');
  const shareBox=E('div',null,'guide-context-list'),checks=new Map();let running=false;
- function addMessage(item){const message=add(E('div',null,'live-message '+(item.role==='user'?'user':'guide-assistant')),E('strong',item.role==='user'?'You':item.safety_flag==='urgent'?'Urgent-care guidance':'OvaCare'),E('p',item.content||'No response returned.'));if(item.safety_flag==='urgent')message.classList.add('guide-urgent');const used=Array.isArray(item.context_used)?item.context_used:[];if(used.length)message.append(E('p','Context used: '+used.map(k=>guideContextOptions.find(x=>x[0]===k)?.[1]||k).join(' · '),'guide-used-context'));log.append(message)}
+ function addMessage(item){const message=add(E('div',null,'live-message '+(item.role==='user'?'user':'guide-assistant')),E('strong',item.role==='user'?'You':item.safety_flag==='urgent'?'Urgent-care guidance':'OvaCare'),item.role==='user'?E('p',item.content||''):guideMarkdown(item.content));if(item.safety_flag==='urgent')message.classList.add('guide-urgent');const used=Array.isArray(item.context_used)?item.context_used:[];if(used.length)message.append(E('p','Context used: '+used.map(k=>guideContextOptions.find(x=>x[0]===k)?.[1]||k).join(' · '),'guide-used-context'));log.append(message)}
  function draw(){log.replaceChildren();if(!state.messages.length)log.append(E('p','Tell me what you would like to understand today.','guide-empty'));else for(const item of state.messages)addMessage(item)}
  function syncControls(){for(const [k,c] of checks){c.checked=state.share[k]===true;c.disabled=running||state.historyOnly}msg.disabled=running||state.historyOnly;lang.disabled=running||state.historyOnly;run.disabled=running||state.historyOnly;historyPick.disabled=running;newChat.disabled=running;hint.textContent=state.historyOnly?'Saved conversation · read only. Start a new conversation to ask more.':Object.values(state.share).some(Boolean)?'Selected records will be shared with the configured AI providers when you send.':'General guidance only · no saved health records shared.'}
  function reset(clearShare=true){conversation=null;state.messages=[];state.historyOnly=false;state.draft='';if(clearShare)state.share={};msg.value='';historyPick.value='';draw();syncControls()}
