@@ -1,0 +1,8 @@
+{
+  "appId": "com.ovacare.ai.qa",
+  "appName": "OvaCare AI QA",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
