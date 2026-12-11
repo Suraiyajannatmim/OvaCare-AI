@@ -31,7 +31,8 @@ export async function handle(req: Request): Promise<Response> {
     if (!version) return fail(req, 404, 'version_not_found');
     const { data: report } = await db.from('reports').select('*').eq('id', version.report_id).maybeSingle();
     if (!report || report.current_version_id !== versionId) return fail(req, 409, 'not_current_version');
-    reportId = report.id;
+    if (report.status === 'verified') return fail(req, 409, 'report_verified', 'This report has already been verified. Upload a new copy to read it again.');
+    if (report.status === 'extracting') return fail(req, 409, 'scan_in_progress', 'A scan is already running. Refresh the report after it finishes.');
 
     if (!(await hasConsent(userId, 'ai_report_processing'))) {
       return fail(req, 403, 'consent_required', 'AI report processing is turned off. You can enable it or process the report on this device.');
@@ -40,12 +41,15 @@ export async function handle(req: Request): Promise<Response> {
       return fail(req, 429, 'quota_exceeded', 'Daily AI scan limit reached. You can still enter values manually or use on-device reading.');
     }
 
+    const { data: claimed, error: claimError } = await db.from('reports').update({ status: 'extracting' }).eq('id', report.id).eq('user_id', userId).eq('current_version_id', versionId).in('status', ['uploaded','failed','needs_review','rejected']).select('id').maybeSingle();
+    if (claimError || !claimed) return fail(req, 409, 'scan_in_progress', 'The report changed or another scan is running. Refresh the report.');
+    reportId = report.id;
     const t0 = Date.now();
-    const { data: run } = await db.from('extraction_runs').insert({
+    const { data: run, error: runError } = await db.from('extraction_runs').insert({
       report_version_id: versionId, user_id: userId, method: 'gemini', status: 'running',
     }).select('id').single();
-    runId = run!.id;
-    await db.from('reports').update({ status: 'extracting' }).eq('id', report.id);
+    if (runError || !run?.id) throw new HttpError(500, 'scan_start_failed', 'Could not start the scanner. Try again.');
+    runId = run.id;
 
     let fileB64: string | null = null;
     if (version.file_size <= MAX_INLINE_FILE) {
@@ -144,7 +148,9 @@ export async function handle(req: Request): Promise<Response> {
 
     if (chosen?.rows && chosen.ex) {
       const { ex, rows, plan } = chosen;
-      await db.from('extracted_values').delete().eq('report_version_id', versionId).neq('user_status', 'added');
+      const { error: removeError } = await db.from('extracted_values').delete().eq('report_version_id', versionId).not('extraction_run_id', 'is', null).neq('user_status', 'added');
+      if (removeError) throw new HttpError(500, 'save_failed', 'Could not replace the previous AI draft.');
+      await db.from('extracted_values').update({ user_status: 'pending' }).eq('report_version_id', versionId).is('extraction_run_id', null);
       const { error: insErr } = await db.from('extracted_values').insert(rows.map((r) => ({
         ...r, report_version_id: versionId, user_id: userId, extraction_run_id: runId, user_status: 'pending',
       })));
