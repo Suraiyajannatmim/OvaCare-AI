@@ -33,7 +33,14 @@ export function urgentNotice(kind: 'urgent' | 'self_harm', lang: string): string
 
 const DOSE = /\b\d+(\.\d+)?\s?(mg|mcg|µg|iu|i\.u\.|tablets?|capsules?|sachets?|drops)\b(?!\s*\/)|\b(take|start|stop|increase|decrease|double)\s+(your\s+)?(dose|medicine|medication|tablet|pill)/i;
 export function stripDosing(text: string): string {
-  return text.split(/(?<=[.!?।])\s+/).filter((s) => !DOSE.test(s)).join(' ').trim();
+  const pieces = text.split(/((?<=[.!?।])\s+)/);
+  let result = '', separator = '';
+  for (let i = 0; i < pieces.length; i++) {
+    if (i % 2) { separator += pieces[i]; continue; }
+    if (DOSE.test(pieces[i])) continue;
+    if (pieces[i]) { result += (result ? separator : '') + pieces[i]; separator = ''; }
+  }
+  return result.trim();
 }
 
 export function sanitizeForPrompt(s: string, max = 400): string {
