@@ -17,7 +17,8 @@ await page.route('**/functions/v1/api/guide',r=>r.fulfill({status:200,contentTyp
 const click=async name=>{await page.getByRole('button',{name,exact:true}).click()};
 try{
   await page.goto('http://127.0.0.1:8080/live.html');
-  await page.getByLabel('Email').fill('synthetic@example.test');await page.getByLabel('Password').fill('synthetic-only-password');await click('Sign in');
+  await click('Create account');await page.getByRole('heading',{name:'Create your OvaCare account'}).waitFor();await page.getByLabel('Confirm password',{exact:true}).waitFor();assert.equal(await page.getByLabel('Email',{exact:true}).inputValue(),'');await click('Back to sign in');await page.getByRole('heading',{name:'Sign in to OvaCare'}).waitFor();
+  await page.getByLabel('Email',{exact:true}).fill('synthetic@example.test');await page.getByLabel('Password',{exact:true}).fill('synthetic-only-password');await click('Sign in');
   await page.getByRole('heading',{name:'Your health overview'}).waitFor();
   await click('Cycle & wellness');await page.getByLabel('Flow',{exact:true}).selectOption('light');await click('Save daily log');await page.getByText('Daily log saved.',{exact:true}).waitFor();
   await click('Medical reports');await page.getByText('Synthetic CBC',{exact:true}).waitFor();
