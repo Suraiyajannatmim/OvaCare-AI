@@ -16,8 +16,9 @@ import { handle as mealPlan } from './routes/meal-plan.ts';
 
 import { handle as push, dispatch as pushDispatch } from './routes/push.ts';
 import { handle as billing, summary as healthSummary } from './routes/billing.ts';
+import { handle as visitSummary } from './routes/visit-summary.ts';
 const routes: Record<string, (req: Request) => Promise<Response>> = {
-  extract, explain, 'preview-analysis': previewAnalysis, guide, status, 'account-delete': accountDelete, 'meal-plan': mealPlan, push, 'push-dispatch': pushDispatch, billing, 'health-summary': healthSummary,
+  extract, explain, 'preview-analysis': previewAnalysis, guide, status, 'account-delete': accountDelete, 'meal-plan': mealPlan, push, 'push-dispatch': pushDispatch, billing, 'health-summary': healthSummary, 'visit-summary': visitSummary,
 };
 
 Deno.serve(async (req) => {
