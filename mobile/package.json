@@ -1,0 +1,20 @@
+{
+  "name": "ovacare-mobile-qa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:web": "node build-web.mjs",
+    "android:init": "npm run build:web && cap add android",
+    "android:sync": "npm run build:web && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "7.4.3",
+    "@capacitor/android": "7.4.3",
+    "@supabase/supabase-js": "2.49.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.4.3",
+    "esbuild": "0.25.12"
+  }
+}
