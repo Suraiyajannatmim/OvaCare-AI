@@ -20,26 +20,32 @@ const own=async(table,sort='created_at')=>checked(await db.from(table).select('*
 const save=async(table,data,conflict)=>checked(await db.from(table).upsert({...data,user_id:user.id},conflict?{onConflict:conflict}:{}));
 const insert=async(table,data)=>checked(await db.from(table).insert({...data,user_id:user.id}));
 async function api(route,body){const session=checked(await db.auth.getSession()).session;if(!session||session.user.id!==user?.id)throw Error('Please sign in again.');const res=await fetch(URL+'/functions/v1/api/'+route,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error?.message||'Service returned '+res.status);return data}
-function login(){
-  host.replaceChildren();nav.hidden=true;
-  const email=input('email','','Email address'),pw=input('password','','Password');email.autocomplete='email';pw.autocomplete='current-password';email.required=true;pw.required=true;pw.minLength=8;
+function login(mode='signin',initialEmail=''){
+  host.replaceChildren();nav.hidden=true;notice('');
+  const signup=mode==='signup',email=input('email',initialEmail,'Email address'),pw=input('password','','Password'),confirmPw=input('password','','Re-enter password');
+  email.autocomplete='email';email.required=true;pw.autocomplete=signup?'new-password':'current-password';pw.required=true;if(signup)pw.minLength=8;confirmPw.autocomplete='new-password';confirmPw.required=signup;confirmPw.minLength=8;
   const feedback=E('p','','sub');feedback.setAttribute('role','status');
   const emailValue=()=>{if(!email.value.trim()||!email.checkValidity())throw Error('Enter a valid email address.');return email.value.trim()};
   const redirect=()=>location.protocol==='https:'&&location.hostname.endsWith('.vercel.app')?location.origin+location.pathname:undefined;
-  const send=async(signup)=>{
-    const addr=emailValue();if(pw.value.length<8)throw Error('Enter your password (at least 8 characters).');
-    feedback.textContent=signup?'Creating your account…':'Signing in…';
+  const send=async()=>{
     try{
-      const options=redirect()?{emailRedirectTo:redirect()}:undefined;
+      const addr=emailValue();if(!pw.value)throw Error('Enter your password.');if(signup&&pw.value.length<8)throw Error('Choose a password of at least 8 characters.');if(signup&&pw.value!==confirmPw.value)throw Error('Passwords do not match.');
+      feedback.textContent=signup?'Creating your account…':'Signing in…';
+      const url=redirect(),options=url?{emailRedirectTo:url}:undefined;
       const r=signup?await db.auth.signUp({email:addr,password:pw.value,options}):await db.auth.signInWithPassword({email:addr,password:pw.value});checked(r);
-      if(r.data.session){feedback.textContent='Signed in.';notice('Signed in.');return}
-      if(signup){feedback.textContent='Check your email and confirm the account. Even if the confirmation opens another page or localhost, return to this app and use Sign in with your original password. If you already have an account, sign in instead.';notice('Check your email to confirm your account.');pw.autocomplete='current-password'}
-    }catch(e){const msg=e.message||'Authentication failed.';feedback.textContent=/not confirmed/i.test(msg)?'Your email is not confirmed. Open the confirmation email or resend it below.':/invalid login credentials/i.test(msg)?'Email or password is incorrect. If you just registered, confirm your email first.':/rate limit/i.test(msg)?'The email service is rate limited. Wait before requesting another email, or sign in if already confirmed.':msg;throw Error(feedback.textContent)}
+      if(r.data.session){notice('Signed in.');return}
+      if(signup){pw.value='';confirmPw.value='';login('signin',addr);notice('Check your email to confirm your account, then return here to sign in. If the confirmation opens another page, return here manually.')}
+    }catch(e){const msg=e.message||'Authentication failed.';feedback.textContent=/not confirmed/i.test(msg)?'Your email is not confirmed. Open the confirmation email or resend it below.':/invalid login credentials/i.test(msg)?'Email or password is incorrect. If you just registered, confirm your email first.':/rate limit/i.test(msg)?'The email service is rate limited. Try again later, or sign in if already confirmed.':msg;throw Error(feedback.textContent)}
   };
-  const signin=button('Sign in',()=>send(false)),signup=button('Create account',()=>send(true));
-  const resend=button('Resend confirmation email',async()=>{const addr=emailValue(),url=redirect();checked(await db.auth.resend({type:'signup',email:addr,options:url?{emailRedirectTo:url}:undefined}));feedback.textContent='If your account needs confirmation, check your inbox and spam folder. Return here to sign in.';notice('Confirmation requested.');});
-  const form=E('form',null,'live-card');form.onsubmit=e=>{e.preventDefault();signin.click()};form.append(field('Email',email),field('Password',pw),signin,signup,resend,feedback);
-  host.append(card('Your private OvaCare account',E('p','Private QA only. Use synthetic records, not real patient information. This educational service does not diagnose or prescribe.','sub'),E('p','Already confirmed your email? Select Sign in. You do not need to register again.','sub'),form));
+  const submit=button(signup?'Register account':'Sign in',send);submit.type='submit';
+  // Submit is handled solely by the form to prevent duplicate authentication requests.
+  submit.onclick=null;
+  const form=E('form',null,'live-card');form.noValidate=true;form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;try{await send()}catch(e){notice(e.message||'Authentication failed.',true)}finally{submit.disabled=false}};
+  form.append(field('Email',email),field('Password',pw));if(signup)form.append(field('Confirm password',confirmPw));form.append(submit,feedback);
+  const switchMode=button(signup?'Back to sign in':'Create account',()=>login(signup?'signin':'signup',email.value.trim()));
+  const panel=card(signup?'Create your OvaCare account':'Sign in to OvaCare',E('p','Private QA only. Use synthetic records, not real patient information.','sub'),form,switchMode);
+  if(!signup)panel.append(button('Resend confirmation email',async()=>{const addr=emailValue(),url=redirect();checked(await db.auth.resend({type:'signup',email:addr,options:url?{emailRedirectTo:url}:undefined}));feedback.textContent='If your account needs confirmation, check your inbox and spam folder. Return here to sign in.';notice('Confirmation requested.')}));
+  host.append(panel);
 }
 const sections=[['home','Overview'],['cycle','Cycle & wellness'],['reports','Medical reports'],['timeline','Verified timeline'],['guide','AI Guide'],['care','Follow-up'],['assessment','Health assessment'],['account','Account']];
 function navigation(){nav.hidden=false;nav.replaceChildren(...sections.map(([id,label])=>{const b=button(label,()=>open(id));b.setAttribute('aria-pressed',String(id===section));return b}));}
