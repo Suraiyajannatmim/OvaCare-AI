@@ -9,7 +9,7 @@ const uid='00000000-0000-4000-8000-000000000001';
 const user={id:uid,email:'synthetic@example.test'};
 let session=null,listener=()=>{};
 const rows={profiles:[{id:uid,display_name:'QA'}],user_preferences:[{user_id:uid,language:'en'}],daily_logs:[],cycle_periods:[],care_tasks:[],assessments:[],consents:[],reports:[{id:'r1',user_id:uid,title:'Synthetic CBC',status:'verified',current_version_id:'v1'},{id:'r2',user_id:uid,title:'Unverified example',status:'needs_review',current_version_id:'v2'}],report_versions:[{id:'v2',user_id:uid,mime_type:'application/pdf',storage_path:'qa/test.pdf'}],extracted_values:[{id:'e1',user_id:uid,report_version_id:'v2',test_name:'Hemoglobin',value_text:'11.2',unit:'g/dL',user_status:'pending'}],observations:[{id:'o1',user_id:uid,report_id:'r1',report_version_id:'v1',test_name:'Hemoglobin',test_code:'hb',value_numeric:12,value_text:'12',unit:'g/dL',collection_date:'2026-11-01'},{id:'o2',user_id:uid,report_id:'r1',report_version_id:'v1',test_name:'Hemoglobin',test_code:'hb',value_numeric:13,value_text:'13',unit:'g/dL',collection_date:'2026-12-01'},{id:'o3',user_id:uid,report_id:'r2',report_version_id:'v2',test_name:'Unverified sentinel',value_numeric:999,value_text:'999',unit:'g/dL',collection_date:'2026-12-02'}]};
-class Q{constructor(t){this.t=t;this.filters=[];this.mode='select';this.one=false}select(){return this}eq(k,v){this.filters.push(r=>r[k]===v);return this}order(){return this}limit(){return this}single(){this.one=true;return this}maybeSingle(){return this.single()}insert(v){this.mode='insert';this.value=v;return this}upsert(v){this.mode='upsert';this.value=v;return this}update(v){this.mode='update';this.value=v;return this}then(resolve,reject){try{let arr=rows[this.t]??(rows[this.t]=[]);let selected=arr.filter(r=>this.filters.every(f=>f(r)));if(this.mode==='insert'||this.mode==='upsert'){let r={id:crypto.randomUUID(),created_at:new Date().toISOString(),...this.value};arr.push(r);selected=[r]}if(this.mode==='update')selected.forEach(r=>Object.assign(r,this.value));return Promise.resolve({data:this.one?(selected[0]||null):selected,error:null}).then(resolve,reject)}catch(e){return Promise.reject(e).then(resolve,reject)}}}
+class Q{constructor(t){this.t=t;this.filters=[];this.mode='select';this.one=false}select(){return this}eq(k,v){this.filters.push(r=>r[k]===v);return this}order(){return this}limit(){return this}single(){this.one=true;return this}maybeSingle(){return this.single()}insert(v){this.mode='insert';this.value=v;return this}upsert(v,options){this.mode='upsert';this.value=v;this.conflict=options?.onConflict?.split(',')||[];return this}update(v){this.mode='update';this.value=v;return this}then(resolve,reject){try{let arr=rows[this.t]??(rows[this.t]=[]);let selected=arr.filter(r=>this.filters.every(f=>f(r)));if(this.mode==='insert'||this.mode==='upsert'){let r=this.mode==='upsert'&&this.conflict?.length?arr.find(x=>this.conflict.every(k=>x[k]===this.value[k])):null;if(r)Object.assign(r,this.value);else{r={id:crypto.randomUUID(),created_at:new Date().toISOString(),...this.value};arr.push(r)}selected=[r]}if(this.mode==='update')selected.forEach(r=>Object.assign(r,this.value));return Promise.resolve({data:this.one?(selected[0]||null):selected,error:null}).then(resolve,reject)}catch(e){return Promise.reject(e).then(resolve,reject)}}}
 export function createClient(){return {from:t=>new Q(t),rpc:async()=>({data:'ok',error:null}),storage:{from:()=>({download:async()=>({data:new Blob(['synthetic']),error:null})})},auth:{getSession:async()=>({data:{session},error:null}),onAuthStateChange:fn=>{listener=fn;queueMicrotask(()=>fn('INITIAL_SESSION',session))},signInWithPassword:async()=>{session={user,access_token:'synthetic-token'};listener('SIGNED_IN',session);return {data:{session},error:null}},signUp:async()=>({data:{session:null},error:null}),signOut:async()=>{session=null;listener('SIGNED_OUT',null);return {data:null,error:null}}}}}
 `;
 await page.route('https://esm.sh/@supabase/supabase-js@2.49.4',r=>r.fulfill({status:200,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:mock}));
@@ -45,9 +45,30 @@ try{
   await page.getByText('Your personalized care plan is updated.',{exact:true}).waitFor();
   await page.getByText('Choose movement you enjoy, as tolerated and within any clinical restrictions.',{exact:true}).waitFor();
   await page.getByText(/If you take levothyroxine, calcium and iron/).waitFor();
+  await page.getByRole('heading',{name:'Daily meal plan',exact:true}).waitFor();
+  await page.getByLabel('Food preference',{exact:true}).selectOption('mixed');
+  await page.getByText('Bangladeshi-style meal ideas, not a prescribed diet. Choose portions appropriate for you; replace foods you cannot safely eat.',{exact:true}).waitFor();
+  await page.getByRole('checkbox',{name:'Breakfast',exact:true}).check();
+  await page.getByText(/^1 of [0-9]+ daily tasks completed$/).waitFor();
+  await page.getByRole('checkbox',{name:'Breakfast',exact:true}).uncheck();
+  await page.getByText(/^0 of [0-9]+ daily tasks completed$/).waitFor();
+  await page.getByText('+ Add daily medication reminder',{exact:true}).click();
+  await page.getByLabel('Medication name',{exact:true}).fill('Synthetic QA medicine');
+  await page.getByLabel('Prescribed instructions',{exact:true}).fill('Synthetic prescription record');
+  await page.getByLabel('Reminder time (Bangladesh)',{exact:true}).fill('00:01');
+  await click('Add reminder');
+  await page.getByText('00:01 · Synthetic QA medicine',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Taken Synthetic QA medicine 00:01',exact:true}).click();
+  await page.getByRole('button',{name:'Taken Synthetic QA medicine 00:01',exact:true,pressed:true}).waitFor();
+  await page.getByRole('button',{name:'Undo entry Synthetic QA medicine 00:01',exact:true}).click();
+  await page.getByRole('button',{name:'Undo entry Synthetic QA medicine 00:01',exact:true,pressed:true}).waitFor();
+  await page.getByRole('heading',{name:'Daily health tasks',exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'daily care plan mobile overflow');
   await page.getByLabel('Ovarian mass / tumour',{exact:true}).selectOption('suspected');
   await click('Save & generate my plan');
   await page.getByText('Check with your clinician before starting a new exercise or weight-management plan; follow existing restrictions.',{exact:true}).waitFor();
+  await page.getByRole('checkbox',{name:'Confirm safe activity with your clinician',exact:true}).waitFor();
+  await page.getByText('Individual meal examples are paused until your food preferences and clinical needs are clear. You can still record your own meals.',{exact:true}).waitFor();
   assert.equal(await page.getByText('Choose movement you enjoy, as tolerated and within any clinical restrictions.',{exact:true}).count(),0);
   await page.getByText('Sudden severe pelvic pain, or abdominal pain with nausea or vomiting, requires urgent medical assessment.',{exact:true}).waitFor();
   await click('Overview');
