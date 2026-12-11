@@ -104,8 +104,9 @@ export async function quota(userId: string, kind: string, plan: string): Promise
     chat: [Number(Deno.env.get('QUOTA_CHAT_FREE') || 40), Number(Deno.env.get('QUOTA_CHAT_PREMIUM') || 200)],
     probe: [10, 10],
   };
-  const [free, premium] = limits[kind] || [10, 50];
-  const { data, error } = await admin().rpc('consume_ai_quota', { p_user: userId, p_kind: kind, p_limit: plan === 'premium' ? premium : free });
+  const state=kind==='chat'?await billingState(userId):null;
+  const [free, premium] = state?[state.usage.free_chat_limit,state.usage.plus_chat_limit]:limits[kind] || [10, 50];
+  const { data, error } = await admin().rpc('consume_ai_quota', { p_user: userId, p_kind: kind, p_limit: (state?state.plan==='plus':plan === 'premium') ? premium : free });
   if (error) {
     console.error('quota_error', error.code);
     return false;
@@ -113,9 +114,11 @@ export async function quota(userId: string, kind: string, plan: string): Promise
   return data === true;
 }
 
+export async function billingState(userId:string):Promise<any>{
+ const {data,error}=await admin().rpc('billing_state',{p_user:userId});if(error||!data)throw new Error('Subscription status unavailable');return data;
+}
 export async function userPlan(userId: string): Promise<string> {
-  const { data } = await admin().from('profiles').select('plan').eq('id', userId).maybeSingle();
-  return data?.plan || 'free';
+ return (await billingState(userId)).plan==='plus'?'premium':'free';
 }
 
 export async function hasConsent(userId: string, type: string): Promise<boolean> {
