@@ -1,0 +1,18 @@
+{
+  "name": "OvaCare AI – private QA",
+  "short_name": "OvaCare QA",
+  "id": "./live.html",
+  "start_url": "./live.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7fb",
+  "theme_color": "#74518a",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
