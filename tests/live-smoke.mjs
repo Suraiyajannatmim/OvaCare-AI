@@ -14,7 +14,7 @@ export function createClient(){return {from:t=>new Q(t),rpc:async()=>({data:'ok'
 `;
 await page.route('https://esm.sh/@supabase/supabase-js@2.49.4',r=>r.fulfill({status:200,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:mock}));
 await page.route('**/functions/v1/api/guide',r=>r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'},body:JSON.stringify({conversation_id:'synthetic',message:{content:'Synthetic education reply'}})}));
-const click=async name=>{await page.getByRole('button',{name,exact:true}).click()};
+const click=async name=>{const target=page.getByRole('button',{name,exact:true});if(['Verified timeline','Follow-up','Health assessment','Account'].includes(name)&&!(await target.isVisible())&&await page.getByRole('button',{name:'More',exact:true}).isVisible())await page.getByRole('button',{name:'More',exact:true}).click();await target.click()};
 try{
   await page.goto('http://127.0.0.1:8080/live.html');
   await click('Create account');await page.getByRole('heading',{name:'Create your OvaCare account'}).waitFor();await page.getByLabel('Confirm password',{exact:true}).waitFor();await page.getByLabel('Full name',{exact:true}).waitFor();await page.getByLabel('Date of birth',{exact:true}).waitFor();await page.getByLabel('Gender',{exact:true}).waitFor();await page.getByLabel('Phone number',{exact:true}).waitFor();await page.getByLabel('Height (cm)',{exact:true}).waitFor();await page.getByLabel('Weight (kg)',{exact:true}).waitFor();assert.equal(await page.getByLabel('Email',{exact:true}).inputValue(),'');await click('Back to sign in');await page.getByRole('heading',{name:'Sign in to OvaCare'}).waitFor();await click('Forgot password?');await page.getByRole('heading',{name:'Recover your OvaCare account'}).waitFor();await page.getByRole('button',{name:'Send password reset email'}).waitFor();await click('Back to sign in');
@@ -47,6 +47,12 @@ try{
   await page.getByText('Today’s mood saved.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Good',exact:true,pressed:true}).waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'dashboard mobile viewport overflow');
+  assert.equal(await page.locator('#live-tabs').count(),1,'one navigation only');
+  await page.screenshot({path:'dashboard-mobile.png',fullPage:true});
+  await page.setViewportSize({width:1440,height:900});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'dashboard desktop viewport overflow');
+  await page.screenshot({path:'dashboard-desktop.png',fullPage:true});
+  await page.setViewportSize({width:390,height:844});
 
   await click('Cycle & wellness');await page.getByLabel('Mood',{exact:true}).evaluate(el=>{if(el.value!=='good')throw Error('Saved mood not reflected in daily log')});await page.getByLabel('Flow',{exact:true}).selectOption('light');await click('Save daily log');await page.getByText('Daily log saved.',{exact:true}).waitFor();
   await click('Medical reports');await page.getByText('Synthetic CBC',{exact:true}).waitFor();
