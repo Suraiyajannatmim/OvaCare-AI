@@ -788,7 +788,65 @@ function pushSettings(pref){
  return box
 }
 
-pages.account=async()=>{const profile=await getProfile();const pref=checked(await db.from('user_preferences').select('*').eq('user_id',user.id).maybeSingle())||{};const lang=select([['en','English'],['bn','বাংলা'],['banglish','Banglish']],pref.language||'en');return add(E('div',null,'live-grid'),healthProfile(profile),carePlanOverview(profile),subscriptionOverview(await getBilling().catch(()=>null)),pushSettings(pref),card('Account and privacy',E('p',user.email),field('Preferred language',lang),button('Save preferences',async()=>{await save('user_preferences',{language:lang.value},'user_id');notice('Preferences saved.')}),button('Export my records',async()=>{const data={profile,preferences:pref};for(const t of ['daily_logs','cycle_periods','reports','report_versions','extracted_values','observations','care_tasks','assessments','consents','ai_conversations','ai_messages','notifications','care_daily_checks','medication_reminders','medication_checkins','personal_meal_plans'])data[t]=await own(t,['daily_logs','care_daily_checks','medication_checkins','personal_meal_plans'].includes(t)?'log_date':'created_at');const url=globalThis.URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=E('a');a.href=url;a.download='ovacare-records.json';a.click();setTimeout(()=>globalThis.URL.revokeObjectURL(url),1000);notice('Export contains up to 100 records per category, not original files.')}),button(demoMode?'Exit demo':'Sign out',async()=>{try{await disableDevicePush()}catch{notice('Could not remove this device notification subscription.',true)}checked(await db.auth.signOut());notice('Signed out.')})))};
+
+async function privacyCenter(){
+ const box=card('Privacy & data controls',E('p',demoMode?'Guest mode uses fictional records in this tab. No personal data or account changes are sent to the server.':'Your saved records are private to your account. These controls are available on both Free and Plus.','dash-muted'));
+ box.classList.add('privacy-center');
+ if(demoMode){box.append(button('Reset guest demo',()=>location.reload()));return box}
+ const uid=user.id;
+ const consentTypes=[['ai_report_processing','Medical report processing','Report documents or extracted results when you explicitly choose an AI analysis action.'],...guideContextOptions.map(([id,title,description])=>['ai_guide_'+id,title,description])];
+ const list=E('div',null,'privacy-consent-list'),status=E('p','','dash-muted');status.setAttribute('role','status');
+ async function refresh(){
+  try{
+   const rows=checked(await db.from('current_consents').select('consent_type,granted,created_at').eq('user_id',uid));
+   if(user?.id!==uid)return;
+   list.replaceChildren();
+   for(const [key,title,description] of consentTypes){
+    const record=rows.find(r=>r.consent_type===key),granted=record?.granted===true;
+    const info=add(E('div'),E('strong',title),E('small',description),E('small',granted?'Last recorded choice: allowed':record?'Last recorded choice: revoked':'No permission recorded'));
+    const line=add(E('div',null,'privacy-consent-row'),info);
+    if(granted){const revoke=button('Revoke',async()=>{if(user?.id!==uid)return;await insert('consents',{consent_type:key,granted:false});guideDraftState=null;conversation=null;reportAnalysisCache.clear();status.textContent='Permission revoked. You may explicitly grant it again later.';await refresh()});revoke.className='secondary';revoke.setAttribute('aria-label','Revoke '+title);line.append(revoke)}
+    list.append(line);
+   }
+  }catch(e){list.replaceChildren(E('p','Could not load consent history. You can still revoke all AI data-sharing permissions below.','dash-muted'))}
+ }
+ const revokeAll=button('Revoke all AI data-sharing permissions',async()=>{
+  if(user?.id!==uid)return;
+  if(!confirm('Revoke recorded report and personal context sharing permissions? Your health records will remain saved.'))return;
+  checked(await db.from('consents').insert(consentTypes.map(([consent_type])=>({user_id:uid,consent_type,granted:false}))));
+  guideDraftState=null;conversation=null;reportAnalysisCache.clear();
+  status.textContent='All listed permissions revoked. New AI actions require an explicit choice again.';await refresh()
+ });revokeAll.className='secondary';
+ box.append(E('h3','AI data-sharing history'),E('p','These are the most recent recorded choices, not automatic background sharing. Chat sends the message you type; selected context is shared only when requested. A new report analysis or chat sharing choice may grant permission again. Revoking does not delete previously saved conversations or data already sent to an external provider.','dash-muted'),list,revokeAll,status,E('h3','What is shared with AI?'),E('p','Gemini or Groq may process a report you choose to analyze, your typed chat message, and selected context or meal preferences when you authorize that action. Use manual records and tracking if you do not want AI processing. A provider’s own retention policies may apply.','dash-muted'));
+ await refresh();return box
+}
+function deletionPanel(){
+ if(demoMode)return null;
+ const uid=user.id,box=E('details',null,'privacy-delete'),word=input('text','','Type DELETE'),password=input('password','','Current password'),feedback=E('p','','dash-muted');
+ password.autocomplete='current-password';word.autocomplete='off';feedback.setAttribute('role','status');
+ const remove=button('Permanently delete my account',async()=>{
+  if(user?.id!==uid)throw Error('Please sign in again.');
+  if(word.value!=='DELETE'||!password.value)throw Error('Type DELETE and enter your current password.');
+  if(!confirm('Permanently delete your OvaCare account, saved health records, chat history, report files and demo billing history? This cannot be undone.'))return;
+  feedback.textContent='Verifying your identity…';
+  try{
+   const email=user.email,pass=password.value;password.value='';
+   const result=await db.auth.signInWithPassword({email,password:pass});
+   if(result.error||result.data?.session?.user?.id!==uid)throw Error('Password verification failed. Please try again.');
+   feedback.textContent='Deleting your account and stored documents…';
+   const response=await api('account-delete',{confirm:'DELETE'});
+   if(response.deleted!==true)throw Error('Deletion could not be confirmed.');
+   releaseReportPreview();reportAnalysisCache.clear();guideDraftState=null;conversation=null;clearDraft();
+   // The account no longer exists. Remove this device's local session.
+   try{await db.auth.signOut({scope:'local'})}catch{}
+   user=null;epoch++;login();notice('Your account was deleted. Previously exported copies and external provider retention are not controlled by OvaCare.');
+  }catch(e){feedback.textContent=e.message||'Deletion could not be confirmed.';notice(feedback.textContent,true)}finally{password.value=''}
+ });remove.className='privacy-danger';remove.disabled=true;
+ function sync(){remove.disabled=word.value!=='DELETE'||!password.value}word.oninput=sync;password.oninput=sync;
+ box.append(E('summary','Delete my account'),E('p','This permanently removes your account, current stored health records, uploaded report files and billing history. Export your records first if needed. Backups and data already processed by external providers may have separate retention periods.','dash-muted'),field('Type DELETE to confirm',word),field('Confirm current password',password),remove,feedback);return box
+}
+
+pages.account=async()=>{const profile=await getProfile();const pref=checked(await db.from('user_preferences').select('*').eq('user_id',user.id).maybeSingle())||{};const lang=select([['en','English'],['bn','বাংলা'],['banglish','Banglish']],pref.language||'en');return add(E('div',null,'live-grid'),healthProfile(profile),carePlanOverview(profile),subscriptionOverview(await getBilling().catch(()=>null)),pushSettings(pref),await privacyCenter(),card('Account and privacy',E('p',user.email),field('Preferred language',lang),button('Save preferences',async()=>{await save('user_preferences',{language:lang.value},'user_id');notice('Preferences saved.')}),button('Export my records',async()=>{const data={profile,preferences:pref,export_scope:'Up to 100 entries per category; original files and provider-side data excluded.'};if(!demoMode){const billing=await getBilling();data.subscription=billing.subscription;data.billing_history=billing.history}for(const t of ['daily_logs','cycle_periods','reports','report_versions','extracted_values','observations','care_tasks','assessments','consents','ai_conversations','ai_messages','notifications','care_daily_checks','medication_reminders','medication_checkins','personal_meal_plans'])data[t]=await own(t,['daily_logs','care_daily_checks','medication_checkins','personal_meal_plans'].includes(t)?'log_date':'created_at');const url=globalThis.URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=E('a');a.href=url;a.download='ovacare-records.json';a.click();setTimeout(()=>globalThis.URL.revokeObjectURL(url),1000);notice('Export contains up to 100 records per category, not original files.')}),deletionPanel(),button(demoMode?'Exit demo':'Sign out',async()=>{try{await disableDevicePush()}catch{notice('Could not remove this device notification subscription.',true)}checked(await db.auth.signOut());notice('Signed out.')})))};
 
 const REPORT_TYPES=['application/pdf','image/jpeg','image/png','image/webp'];
 const reportCategories=[['other','Auto-detect / other'],['cbc','CBC / blood count'],['thyroid','Thyroid profile'],['hormonal','Hormone tests'],['vitamin_d','Vitamin D'],['vitamin_b12','Vitamin B12'],['hba1c','HbA1c'],['glucose','Blood glucose'],['lipid','Lipid profile'],['iron','Iron studies'],['urine','Urine test'],['ultrasound','Written ultrasound report']];
