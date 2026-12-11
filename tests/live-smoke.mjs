@@ -36,7 +36,19 @@ try{
   await page.getByText('Health profile saved.',{exact:true}).waitFor();
   await click('Overview');
   await page.getByRole('heading',{name:'23.4 kg/m²',exact:true}).waitFor();
-  await click('Cycle & wellness');await page.getByLabel('Flow',{exact:true}).selectOption('light');await click('Save daily log');await page.getByText('Daily log saved.',{exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Your cycle',exact:true}).waitFor();
+  await page.getByText('Log the first day of your period to begin tracking.',{exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Today’s wellness',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Upcoming care',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'My health concerns',exact:true}).waitFor();
+  await page.getByText('1 verified',{exact:true}).waitFor();
+  await page.getByText('1 need review',{exact:true}).waitFor();
+  await click('Good');
+  await page.getByText('Today’s mood saved.',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Good',exact:true,pressed:true}).waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'dashboard mobile viewport overflow');
+
+  await click('Cycle & wellness');await page.getByLabel('Mood',{exact:true}).evaluate(el=>{if(el.value!=='good')throw Error('Saved mood not reflected in daily log')});await page.getByLabel('Flow',{exact:true}).selectOption('light');await click('Save daily log');await page.getByText('Daily log saved.',{exact:true}).waitFor();
   await click('Medical reports');await page.getByText('Synthetic CBC',{exact:true}).waitFor();
   const record=page.locator('.live-record').filter({hasText:'Unverified example'});await record.getByRole('button',{name:'Open report'}).click();
   await page.getByRole('heading',{name:'Review original and extracted values'}).waitFor();
