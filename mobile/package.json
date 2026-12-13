@@ -1,17 +1,25 @@
 {
-  "name": "ovacare-mobile-qa",
+  "name": "ovacare-mobile",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build:web": "node build-web.mjs",
     "android:init": "npm run build:web && cap add android",
-    "android:sync": "npm run build:web && cap sync android"
+    "android:sync": "npm run build:web && cap sync android",
+    "ios:init": "npm run build:web && cap add ios",
+    "ios:sync": "npm run build:web && cap sync ios",
+    "ios:open": "cap open ios",
+    "android:open": "cap open android"
   },
   "dependencies": {
     "@capacitor/core": "7.4.3",
     "@capacitor/android": "7.4.3",
-    "@supabase/supabase-js": "2.49.4"
+    "@supabase/supabase-js": "2.49.4",
+    "@capacitor/ios": "7.4.3",
+    "@capacitor/app": "7.1.0",
+    "@capacitor/share": "7.0.2",
+    "@capacitor/browser": "7.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "7.4.3",
