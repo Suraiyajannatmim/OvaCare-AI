@@ -1,6 +1,6 @@
 import { admin, audit, corsHeaders, fail, hasConsent, HttpError, json, quota, readJson, requireUser, userPlan, UUID_RE } from '../lib/http.ts';
 import { geminiGenerate, groqChat, parseModelJson, selectModels } from '../lib/ai.ts';
-import { describe, needsPromptReview, testInfo, matchTestCode, parseStrictNumber, parseRefRange, rangeStatus } from '../lib/labcatalog.js';
+import { describe, needsPromptReview, testInfo } from '../lib/labcatalog.js';
 import { sanitizeForPrompt, stripDosing } from '../lib/safety.ts';
 
 const LANGS = ['en', 'bn', 'banglish'];
@@ -49,9 +49,15 @@ function libraryExplanation(obs: any[], lang: string) {
   };
 }
 
-export async function handle(req: Request): Promise<Response> { return analyze(req, false); }
-export async function handlePreview(req: Request): Promise<Response> { return analyze(req, true); }
-async function analyze(req: Request, preview: boolean): Promise<Response> {
+export async function handlePreview(req: Request): Promise<Response> {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
+  if (req.method !== 'POST') return fail(req, 405, 'method_not_allowed');
+  const auth = await requireUser(req);
+  if (auth instanceof Response) return auth;
+  return fail(req, 409, 'verification_required', 'Confirm the readings against the original before opening an explanation.');
+}
+
+export async function handle(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
   if (req.method !== 'POST') return fail(req, 405, 'method_not_allowed');
   const auth = await requireUser(req);
@@ -67,48 +73,29 @@ async function analyze(req: Request, preview: boolean): Promise<Response> {
 
     const { data: version } = await db.from('report_versions').select('id, report_id, user_id').eq('id', versionId).eq('user_id', userId).maybeSingle();
     if (!version) return fail(req, 404, 'version_not_found');
-    const { data: report } = await db.from('reports').select('id, title, category, current_version_id, collection_date, status').eq('id', version.report_id).maybeSingle();
+    const { data: report } = await db.from('reports').select('id, title, category, current_version_id, collection_date, status').eq('id', version.report_id).eq('user_id', userId).maybeSingle();
     if (!report || report.current_version_id !== versionId) return fail(req, 409, 'not_current_version');
 
     const plus=(await userPlan(userId))==='premium';
-    let ver: any = null;
-    let obs: any[] = [];
-    if (preview) {
-      if (report.status === 'extracting') return fail(req, 409, 'scan_in_progress', 'Wait until the report reading finishes.');
-      if (body.consent !== true || !(await hasConsent(userId, 'ai_report_processing'))) return fail(req,403,'consent_required','Choose Upload & Analyze or Analyze report to allow AI processing.');
-      if (report.status === 'verified') return fail(req,409,'already_verified','Open the confirmed report analysis instead.');
-      const { data: rows, error } = await db.from('extracted_values').select('*').eq('report_version_id',versionId).eq('user_id',userId).neq('user_status','rejected').order('sort_order').limit(150);
-      if(error) return fail(req,500,'read_failed');
-      obs = (rows || []).map((o:any) => {
-        const uncertain = o.user_status !== 'corrected' && o.user_status !== 'added' && (o.uncertain || o.evidence_found === false);
-        const num = parseStrictNumber(o.value_text);
-        const code = matchTestCode(o.test_name, report.category);
-        // Do not apply a numeric range to demographic/cycle-specific or ambiguous text.
-        const ref = String(o.ref_text || '').trim();
-        const simple = /^[-+]?\d+(?:\.\d+)?\s*(?:-|–|—|to)\s*[-+]?\d+(?:\.\d+)?$/i.test(ref);
-        const bounds = simple ? parseRefRange(ref) : {low:null,high:null};
-        return {...o, test_code:code, value_numeric:num, ref_low:bounds.low, ref_high:bounds.high, range_status:o.kind==='finding'?'not_applicable':uncertain?'unknown':rangeStatus(num,bounds.low,bounds.high), uncertain};
-      });
-      if(!obs.length) return fail(req,409,'nothing_to_analyze','No readable values yet. Add a result or scan the document again.');
-    } else {
-      if (report.status !== 'verified') return fail(req, 409, 'verification_required', 'Please verify the extracted values against your report first.');
-      const { data: v } = await db.from('verifications').select('id, verified_at').eq('report_version_id', versionId).is('invalidated_at', null).maybeSingle();
-      ver=v;
-      if (!ver) return fail(req, 409, 'verification_required', 'Please verify the extracted values against your report first.');
-      if (!regenerate) {
-        const { data: cached } = await db.from('interpretations').select('*').eq('verification_id', ver.id).eq('language', lang).maybeSingle();
-        if (cached && plus && cached.generator!=='ovacare-library') return json(req, { interpretation: cached, cached: true });
-      }
-      const { data } = await db.from('observations').select('*').eq('verification_id', ver.id).order('created_at');
-      obs=data||[];
-      if (!obs.length) return fail(req,409,'nothing_verified');
+    if (report.status !== 'verified') return fail(req, 409, 'verification_required', 'Please verify the extracted values against your report first.');
+    const { data: ver, error: verificationError } = await db.from('verifications').select('id, verified_at')
+      .eq('report_version_id', versionId).eq('user_id', userId).is('invalidated_at', null).maybeSingle();
+    if (verificationError) throw verificationError;
+    if (!ver) return fail(req, 409, 'verification_required', 'Please verify the extracted values against your report first.');
+    if (!regenerate) {
+      const { data: cached } = await db.from('interpretations').select('*').eq('user_id', userId)
+        .eq('verification_id', ver.id).eq('language', lang).maybeSingle();
+      if (cached && plus && cached.generator !== 'ovacare-library') return json(req, { interpretation: cached, cached: true });
     }
+    const { data: obs, error: observationError } = await db.from('observations').select('*')
+      .eq('verification_id', ver.id).eq('user_id', userId).order('created_at');
+    if (observationError) throw observationError;
+    if (!obs?.length) return fail(req, 409, 'nothing_verified');
     const promptReview = obs.filter((o: any) => o.kind === 'lab' && !o.uncertain && needsPromptReview(o.test_code, o.value_numeric, o.unit)).map((o: any) => o.id);
     const statusText = STATUS_TEXT[lang];
 
     let content: any = libraryExplanation(obs, lang);
     let generator = 'ovacare-library';
-    if(preview) content.summary=lang==='bn'?'রিপোর্ট থেকে পড়া মানগুলোর প্রাথমিক শিক্ষামূলক ব্যাখ্যা। ভুল পড়া হয়ে থাকতে পারে।':lang==='banglish'?'Report theke pora value gulor prothomik bekkhya. Pora bhul hote pare.':'Preliminary educational reading of the extracted results. Transcription errors are possible.';
 
     if (plus && body.consent === true && await hasConsent(userId, 'ai_report_processing') && await quota(userId, 'explain', 'premium')) {
       const sel = await selectModels();
@@ -180,21 +167,23 @@ Return JSON: {"summary": string (2-3 sentences), "items": [{"observation_id": st
         category: o.test_code ? testInfo(o.test_code)?.category : null,
       };
     });
-    content.limitations = limitations(lang); if(preview){content.limitations[1]=lang==='bn'?'এই মানগুলো AI থেকে পড়া; মূল রিপোর্টের সঙ্গে এখনও নিশ্চিত করা হয়নি।':lang==='banglish'?'Ei value gulo AI poreche; original report er sathe ekhono confirm kora hoyni.':'These are AI-read values, not confirmed against the original. Correct any reading errors.';content.items=content.items.map((it:any)=>({...it,uncertain:!!obs.find(o=>o.id===it.observation_id)?.uncertain}));}
+    content.limitations = limitations(lang);
     content.escalation = promptReview.length
       ? (lang === 'bn' ? 'আপনার কিছু মান এমন পর্যায়ে আছে যা সাধারণত চিকিৎসক দ্রুত পর্যালোচনা করেন। অনুগ্রহ করে শীঘ্রই একজন চিকিৎসকের সাথে যোগাযোগ করুন। অসুস্থ বোধ করলে নিকটস্থ জরুরি বিভাগে যান বা ৯৯৯-এ কল করুন।'
         : lang === 'banglish' ? 'Apnar kichu value emon level e ache ja doctor ra shadharonoto druto review koren. Please taratari ekjon doctor er sathe kotha bolun. Oshustho laagle emergency te jan ba 999 e call korun.'
         : 'Some of your values are at levels that doctors usually review promptly. Please contact a doctor soon. If you feel unwell, go to the nearest emergency department or call 999.')
       : null;
-    if(preview){return json(req,{interpretation:{content,generator,language:lang},preliminary:true});}
     content.verified_at = ver.verified_at;
 
-    const { data: saved, error } = await db.from('interpretations').upsert({
-      user_id: userId, report_version_id: versionId, verification_id: ver.id, language: lang, content, generator,
-    }, { onConflict: 'verification_id,language' }).select('*').single();
+    const interpretation = { user_id: userId, report_version_id: versionId, verification_id: ver.id, language: lang, content, generator };
+    // A deterministic fallback can be returned to any member without replacing a saved AI explanation.
+    const basic = generator === 'ovacare-library';
+    const { data: saved, error } = await db.from('interpretations')
+      .upsert(interpretation, { onConflict: 'verification_id,language', ignoreDuplicates: basic })
+      .select('*').maybeSingle();
     if (error) throw new HttpError(500, 'save_failed', 'Could not save the explanation.');
     await audit(userId, 'report_explained', { report_id: report.id, language: lang, generator: generator.split(':')[0] });
-    return json(req, { interpretation: saved, cached: false });
+    return json(req, { interpretation: saved ?? interpretation, cached: false });
   } catch (e) {
     if (e instanceof HttpError) return fail(req, e.status, e.code, e.message);
     console.error('report-explain', String(e).slice(0, 200));

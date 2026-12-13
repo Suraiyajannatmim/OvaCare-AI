@@ -28,8 +28,11 @@ async function httpJson(url: string, init: RequestInit, timeoutMs: number, retri
       try { body = text ? JSON.parse(text) : null; } catch { body = { raw: text.slice(0, 500) }; }
       last = { status: res.status, body };
       if (![429, 500, 502, 503].includes(res.status) || i === retries) return last;
-      const ra = Number(res.headers.get('retry-after') || '0');
-      await new Promise((r) => setTimeout(r, Math.min(ra > 0 ? ra * 1000 : 900 * (i + 1), 3000)));
+      const retryAfter = res.headers.get('retry-after');
+      const delay = retryAfter ? (/^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) * 1000 :
+        Date.parse(retryAfter) - Date.now()) : 0;
+      if (delay > 3000) return last;
+      await new Promise((r) => setTimeout(r, delay > 0 ? delay : 900 * (i + 1)));
     } catch (e) {
       const aborted = (e as Error).name === 'AbortError';
       last = { status: aborted ? 504 : 599, body: { error: { message: aborted ? 'timeout' : scrub(String(e)) } } };
@@ -93,7 +96,7 @@ function geminiThinking(model: string): Record<string, unknown> | null {
 }
 
 export async function geminiGenerate(model: string, opts: {
-  system?: string; parts: any[]; json?: boolean; temperature?: number; maxTokens?: number; timeoutMs?: number;
+  system?: string; parts: any[]; json?: boolean; temperature?: number; maxTokens?: number; timeoutMs?: number; retries?: number;
 }): Promise<string> {
   const make = (withThinking: boolean) => {
     const think = withThinking ? geminiThinking(model) : null;
@@ -115,7 +118,7 @@ export async function geminiGenerate(model: string, opts: {
   };
   const call = (b: any) => httpJson(`${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST', headers: { 'x-goog-api-key': gemKey(), 'Content-Type': 'application/json' }, body: JSON.stringify(b),
-  }, opts.timeoutMs ?? 60000);
+  }, opts.timeoutMs ?? 60000, opts.retries ?? 1);
   let { status, body: res } = await call(make(true));
   if (status === 400 && /thinking/i.test(errMessage(res))) ({ status, body: res } = await call(make(false)));
   if (status !== 200) throw new ProviderError('gemini', status, 'generate_failed', errMessage(res));
@@ -157,7 +160,7 @@ export function rankGroqVision(ids: string[]): string[] {
   return r;
 }
 
-export async function groqChat(model: string, messages: any[], opts: { json?: boolean; temperature?: number; maxTokens?: number; timeoutMs?: number } = {}): Promise<string> {
+export async function groqChat(model: string, messages: any[], opts: { json?: boolean; temperature?: number; maxTokens?: number; timeoutMs?: number; retries?: number } = {}): Promise<string> {
   const payload: any = {
     model,
     messages,
@@ -171,7 +174,7 @@ export async function groqChat(model: string, messages: any[], opts: { json?: bo
     method: 'POST',
     headers: { Authorization: `Bearer ${groqKey()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-  }, opts.timeoutMs ?? 45000);
+  }, opts.timeoutMs ?? 45000, opts.retries ?? 1);
   if (status !== 200) throw new ProviderError('groq', status, 'generate_failed', errMessage(body));
   const text = body?.choices?.[0]?.message?.content || '';
   if (!text) throw new ProviderError('groq', 200, 'empty_response', body?.choices?.[0]?.finish_reason || '');

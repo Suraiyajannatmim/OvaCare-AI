@@ -1,5 +1,5 @@
 import { admin, corsHeaders, fail, hasConsent, HttpError, json, quota, readJson, requireUser, userPlan, UUID_RE } from '../lib/http.ts';
-import { geminiGenerate, groqChat, selectModels } from '../lib/ai.ts';
+import { geminiGenerate, groqChat, ProviderError, selectModels } from '../lib/ai.ts';
 import { detectUrgent, sanitizeForPrompt, stripDosing, urgentNotice } from '../lib/safety.ts';
 
 const LANGS = ['en', 'bn', 'banglish'];
@@ -124,12 +124,12 @@ export async function handle(req: Request): Promise<Response> {
     const body = await readJson(req, 20_000);
     const message = String(body.message || '').trim();
     const lang = LANGS.includes(body.language) ? body.language : 'en';
-    const share:Record<string,boolean> = Object.fromEntries(CONTEXT_KEYS.map(k=>[k,body.share?.[k]===true]));
-    // The request choice and stored consent must both allow access.
-    for(const k of CONTEXT_KEYS)if(share[k]&&!(await hasConsent(userId,'ai_guide_'+k)))share[k]=false;
     if (!message || message.length > 2000) return fail(req, 400, 'invalid_message', 'Please write a message up to 2000 characters.');
     const urgent = detectUrgent(message);
     if(urgent)return json(req,{conversation_id:null,degraded:true,context_used:[],message:{role:'assistant',content:urgentNotice(urgent,lang),safety_flag:'urgent'}});
+    const share:Record<string,boolean> = Object.fromEntries(CONTEXT_KEYS.map(k=>[k,body.share?.[k]===true]));
+    // The request choice and stored consent must both allow access.
+    for(const k of CONTEXT_KEYS)if(share[k]&&!(await hasConsent(userId,'ai_guide_'+k)))share[k]=false;
     if (!(await quota(userId, 'chat', await userPlan(userId)))) return fail(req, 429, 'quota_exceeded', 'You have reached today\'s AI Guide limit. It resets tomorrow.');
 
     let conversationId = body.conversation_id ? String(body.conversation_id) : null;
@@ -161,15 +161,15 @@ export async function handle(req: Request): Promise<Response> {
     let reply = '';
     let generator = '';
     if (sel.groq.chat) {
-      try { reply = await groqChat(sel.groq.chat, messages, { temperature: 0.4, maxTokens: 1200, timeoutMs: 40000 }); generator = `groq:${sel.groq.chat}`; } catch (e) { console.error('guide_groq', String(e).slice(0, 160)); }
+      try { reply = await groqChat(sel.groq.chat, messages, { temperature: 0.4, maxTokens: 1200, timeoutMs: 40000, retries: 0 }); generator = `groq:${sel.groq.chat}`; } catch (e) { console.error('guide_groq', e instanceof ProviderError ? e.status : 'request_failed'); }
     }
     if (!reply && sel.gemini.model) {
       try {
         const sys = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
         const convo = messages.filter((m) => m.role !== 'system').map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n\n');
-        reply = await geminiGenerate(sel.gemini.model, { system: sys, parts: [{ text: `${convo}\n\nAssistant:` }], temperature: 0.4, maxTokens: 2048, timeoutMs: 45000 });
+        reply = await geminiGenerate(sel.gemini.model, { system: sys, parts: [{ text: `${convo}\n\nAssistant:` }], temperature: 0.4, maxTokens: 2048, timeoutMs: 45000, retries: 0 });
         generator = `gemini:${sel.gemini.model}`;
-      } catch (e) { console.error('guide_gemini', String(e).slice(0, 160)); }
+      } catch (e) { console.error('guide_gemini', e instanceof ProviderError ? e.status : 'request_failed'); }
     }
     if (!reply) {
       if (userMsgId) await db.from('ai_messages').delete().eq('id', userMsgId);
@@ -178,7 +178,10 @@ export async function handle(req: Request): Promise<Response> {
     }
 
     reply = stripDosing(reply).slice(0, 7000);
-    if (urgent) reply = `⚠️ ${urgentNotice(urgent, lang)}\n\n${reply}`;
+    if (!reply) reply = lang === 'bn'
+      ? 'ওষুধের পরিমাণ বা সেবনবিধি জানতে আপনার চিকিৎসক বা ফার্মাসিস্টের সঙ্গে কথা বলুন।'
+      : lang === 'banglish' ? 'Oshudher dose ba kivabe niben, doctor ba pharmacist-er shathe kotha bolun.'
+      : 'Ask your clinician or pharmacist about medication doses or how to take your medicine.';
     const { data: am } = await db.from('ai_messages').insert({
       conversation_id: conversationId, user_id: userId, role: 'assistant', content: reply,
       context_used: contextUsed, safety_flag: urgent ? 'urgent' : 'none', generator,
