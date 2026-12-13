@@ -272,6 +272,18 @@ try{
   await click('Show someone nearby');
   await page.getByText('I may need urgent medical care.',{exact:false}).waitFor();
   await click('Return to chat');
+  await click('Doctor Finder');
+  await page.getByLabel('Division',{exact:true}).selectOption('Dhaka');
+  await page.getByLabel('District',{exact:true}).selectOption('Madaripur');
+  await page.getByText('Fictional test clinician',{exact:true}).waitFor();
+  assert.equal(await page.getByText('Unpublished test clinician',{exact:true}).count(),0);
+  await page.getByLabel('Area / upazila',{exact:true}).selectOption('Test area');
+  await page.getByLabel('Doctor preference',{exact:true}).selectOption('female');
+  assert.equal(await page.locator('.doctor-result').count(),1);
+  await page.getByText('Published consultation fee: ৳500 · confirm before visiting',{exact:true}).waitFor();
+  await page.getByLabel('District',{exact:true}).selectOption('Faridpur');
+  await page.getByText('Live directory · 0 listed entries in Faridpur',{exact:true}).waitFor();
+  assert.equal(await page.locator('.doctor-result').count(),0);
   assert.deepEqual(errors,[],'unexpected browser errors');
   console.log('PASS: registration navigation, initial profile, editable BMI, mobile sign-in, daily log, report preview and correction, verified chart, AI Guide request, no horizontal overflow (mocked service)');
 }finally{await browser.close()}
