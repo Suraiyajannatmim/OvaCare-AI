@@ -2,6 +2,11 @@ const URL='https://sghdlolcsnujxwchacoh.supabase.co', KEY="sb_publishable_q8NuJF
 
 /* Guest demo is a separate in-memory workspace. It never initializes Supabase
    auth, reads actual accounts, or sends sample actions to the backend. */
+const nativeBridge=null; // replaced by mobile/build-web.mjs
+const nativeMode=!!nativeBridge?.isNative();
+const mobileWebURL='https://ovacare-ai-bd-git-live-integration-suraiyajannatmim.vercel.app/live.html';
+const nativeHistory=[];
+let nativeReturning=false;
 const sharedVisitMode=location.hash.startsWith('#visit-share=');
 const demoMode=!sharedVisitMode&&new URLSearchParams(location.search).get('demo')==='1';
 function createDemoWorkspace(){
@@ -171,12 +176,12 @@ function healthProfile(p={},onboarding=false,registration=false){
   const panel=card(registration?'Personal health details':onboarding?'Complete your health profile':'Personal health profile',E('p','OvaCare is designed around women’s health. Your profile helps personalize the dashboard.','sub'),field('Full name',name),field('Date of birth',dob),ageLine,field('Phone number',phone),E('p','Contact number only; no SMS or OTP verification is enabled.','sub'),field('Gender',gender),field('Height unit',units),cmField,imperial,field('Weight (kg)',weight),bmiLine,E('p','BMI is a screening measure, not a diagnosis or an assessment of PCOS. It is not appropriate for interpreting pregnancy weight.','sub'),field('Health concerns (optional)',concerns),E('p','Profile information is stored in your private account. You can update measurements later. Use synthetic data in this QA build.','sub'),registration?null:submit,onboarding?button('Sign out',async()=>{clearDraft();checked(await db.auth.signOut())}):null);return registration?{panel,collect}:panel
 }
 
-function redirectURL(){return location.protocol==='https:'&&location.hostname.endsWith('.vercel.app')?location.origin+location.pathname:undefined}
+function redirectURL(){if(nativeMode)return mobileWebURL;return location.protocol==='https:'&&location.hostname.endsWith('.vercel.app')?location.origin+location.pathname:undefined}
 function recoveryScreen(){
   document.body.classList.remove('live-signed-in');document.body.dataset.section='auth';host.replaceChildren();nav.hidden=true;notice('');const pw=input('password','','New password'),again=input('password','','Confirm new password');pw.autocomplete=again.autocomplete='new-password';
   host.append(card('Set a new password',E('p','Choose a new password for your verified email account.','sub'),field('New password',pw),field('Confirm new password',again),button('Save new password',async()=>{if(pw.value.length<8||pw.value!==again.value)throw Error('Use at least 8 characters and enter matching passwords.');checked(await db.auth.updateUser({password:pw.value}));recoveryMode=false;await db.auth.signOut().then(checked);notice('Password updated. Sign in using your new password.')}),button('Cancel',async()=>{recoveryMode=false;checked(await db.auth.signOut())})));
 }
-function login(mode='signin',initialEmail=''){releaseReportPreview();
+function login(mode='signin',initialEmail=''){releaseReportPreview();nativeHistory.length=0;
   document.body.classList.remove('live-signed-in');document.body.dataset.section='auth';host.replaceChildren();nav.hidden=true;notice('');
   const signup=mode==='signup',reset=mode==='reset',email=input('email',initialEmail,'Email address'),pw=input('password','','Password'),confirmPw=input('password','','Re-enter password');
   email.autocomplete='email';email.required=true;pw.autocomplete=signup?'new-password':'current-password';pw.required=true;if(signup)pw.minLength=8;confirmPw.autocomplete='new-password';confirmPw.required=signup;confirmPw.minLength=8;
@@ -213,7 +218,7 @@ const groups=[['Track',['analytics','assessment']],['Reports',['timeline','visit
 const more=button('More',()=>{const on=mobile.classList.toggle('is-open');more.setAttribute('aria-expanded',String(on))});more.className='live-nav-item live-more-btn';more.setAttribute('aria-expanded','false');more.replaceChildren(dashIcon('profile'),E('span','More'));mobile.append(more,extra);nav.append(main,mobile);
 document.body.classList.add('live-signed-in');document.body.dataset.section=section;
 }
-async function open(id){releaseReportPreview();if(!user)return login();if(recoveryMode)return recoveryScreen();const n=++epoch;section=id;if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);const skeleton=add(E('div',null,'live-skeleton'),...Array.from({length:3},()=>add(E('div',null,'card'),E('div',null,'skeleton-line'),E('div',null,'skeleton-line short'),E('div',null,'skeleton-line'))));skeleton.setAttribute('role','status');skeleton.setAttribute('aria-label','Loading your workspace');host.replaceChildren(skeleton);try{const p=await getProfile();if(n!==epoch||!user)return;if(!profileComplete(p)){nav.hidden=true;document.body.classList.remove('live-signed-in');document.body.dataset.section='auth';host.replaceChildren(healthProfile({...p,...(readDraft(user.email)||{})},true));return}navigation();const out=await pages[id]();if(n===epoch&&user)host.replaceChildren(out)}catch(e){if(n===epoch){host.replaceChildren(card('Unable to load',E('p','Your records are unchanged. Check your connection and try again.'),E('p',e.message,'dash-muted'),button('Try again',()=>open(id)),button('Sign out',async()=>{checked(await db.auth.signOut())})));notice(e.message,true)}}}
+async function open(id){releaseReportPreview();if(!user)return login();if(recoveryMode)return recoveryScreen();if(nativeMode&&!nativeReturning&&id!==section&&sections.some(([key])=>key===section)){nativeHistory.push(section);if(nativeHistory.length>30)nativeHistory.shift()}const n=++epoch;section=id;if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);const skeleton=add(E('div',null,'live-skeleton'),...Array.from({length:3},()=>add(E('div',null,'card'),E('div',null,'skeleton-line'),E('div',null,'skeleton-line short'),E('div',null,'skeleton-line'))));skeleton.setAttribute('role','status');skeleton.setAttribute('aria-label','Loading your workspace');host.replaceChildren(skeleton);try{const p=await getProfile();if(n!==epoch||!user)return;if(!profileComplete(p)){nav.hidden=true;document.body.classList.remove('live-signed-in');document.body.dataset.section='auth';host.replaceChildren(healthProfile({...p,...(readDraft(user.email)||{})},true));return}navigation();const out=await pages[id]();if(n===epoch&&user)host.replaceChildren(out)}catch(e){if(n===epoch){host.replaceChildren(card('Unable to load',E('p','Your records are unchanged. Check your connection and try again.'),E('p',e.message,'dash-muted'),button('Try again',()=>open(id)),button('Sign out',async()=>{checked(await db.auth.signOut())})));notice(e.message,true)}}}
 
 async function readDocumentLocally(file,onProgress){
   if(!file||file.size>9*1024*1024||!['application/pdf','image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose a supported document up to 9 MB.');
@@ -849,7 +854,7 @@ const doctorAreaLabel=k=>doctorBranches[k]?.area||doctorAreas.find(a=>a[0]===k)?
 const doctorMatches=(area,specialty,name='')=>doctorDirectory.filter(d=>d.branch===area&&(!specialty||d.specialty===specialty)&&(!name||[d.name,d.qualification,d.name+' '+d.address].join(' ').toLowerCase().includes(name.toLowerCase().trim())));
 function doctorLink(label,url,cls='secondary doctor-link'){const a=E('a',label,cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 function doctorMaps(query){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query)}
-function doctorDownload(text){const url=globalThis.URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=E('a');a.href=url;a.download='OvaCare-visit-preparation-'+today()+'.txt';a.click();setTimeout(()=>globalThis.URL.revokeObjectURL(url),1000)}
+async function doctorDownload(text){if(nativeMode){if(!confirm('Share this reviewed visit note outside OvaCare? The selected app may retain a copy.'))return;await nativeBridge.share({title:'OvaCare visit preparation',text});return}const url=globalThis.URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=E('a');a.href=url;a.download='OvaCare-visit-preparation-'+today()+'.txt';a.click();setTimeout(()=>globalThis.URL.revokeObjectURL(url),1000)}
 let doctorSelection=null;
 pages.doctors=async()=>{
  const uid=user.id,root=E('div',null,'doctor-root'),results=E('div',null,'doctor-results'),count=E('p','','dash-muted'),guidance=E('p','','dash-muted'),selected=doctorSelection?.uid===uid?doctorSelection:{division:'',district:'',area:'',custom:'',concern:'cycle',specialty:'',name:''};
@@ -860,7 +865,7 @@ pages.doctors=async()=>{
  const chosen=E('p','No doctor selected. You can prepare a note without selecting one.','dash-muted'),due=input('datetime-local'),symptom=E('textarea'),duration=input('text','','e.g. 3 weeks'),questions=E('textarea'),include=input('checkbox'),summary=E('textarea'),feedback=E('p','','dash-muted');
  let doctor=null;const includeLabel=add(E('label',null,'doctor-check'),include,E('span','Include selected health profile, recent cycle/symptom records and latest confirmed lab results'));
  symptom.placeholder='Describe your main concern in your own words';symptom.maxLength=1200;questions.placeholder='Questions you want to ask the doctor';questions.maxLength=1000;duration.maxLength=100;summary.rows=10;summary.hidden=true;summary.setAttribute('aria-label','Review and edit visit note');feedback.setAttribute('role','status');
- const download=button('Download visit note',()=>{if(!summary.value.trim())throw Error('Generate or write your visit note first.');doctorDownload(summary.value)});download.hidden=true;
+ const download=button(nativeMode?'Share visit note':'Download visit note',async()=>{if(!summary.value.trim())throw Error('Generate or write your visit note first.');await doctorDownload(summary.value)});download.hidden=true;
  const gen=button('Prepare visit note',async()=>{
   if(user?.id!==uid)return;feedback.textContent='Preparing your note…';let lines=['OvaCare — Visit preparation',today(),demoMode?'SYNTHETIC DEMO — not a real patient record':'Patient-prepared note; not a diagnosis or clinical assessment.','',doctor?'Selected clinician: '+doctor.name+' · '+(doctor.area||doctor.district):'Suggested specialty: '+(doctorSpecialties[specialty.value]||doctorConcerns.find(c=>c[0]===concern.value)?.[2].map(k=>doctorSpecialties[k]).join(' / ')),'Main concern: '+(symptom.value.trim()||'To discuss during consultation'),'Duration: '+(duration.value.trim()||'Not recorded'),'Questions: '+(questions.value.trim()||'What further evaluation or follow-up is appropriate?')];
   if(include.checked){
@@ -1010,6 +1015,7 @@ async function disableDevicePush(){
  await api('push',{action:'disable',endpoint:sub.endpoint});await sub.unsubscribe()
 }
 function pushSettings(pref){
+ if(nativeMode&&!demoMode)return card('Phone & browser reminders',E('p','Your care schedule remains available in the app. Native background push delivery is not yet configured. Use the supported web app for browser reminders; keep your usual medication schedule.','dash-muted'),button('View medication reminders',()=>open('plan')),button('View follow-ups',()=>open('care')));
  if(demoMode)return card('Phone & browser reminders',E('p','Device notification permissions are disabled in guest demo. Use a private account to test live notifications.','dash-muted'));
 
  const uid=user.id,status=E('p','Checking notification support…','dash-muted'),daily=input('checkbox');daily.checked=!!pref.notify_daily_tasks;status.setAttribute('role','status');
@@ -1460,7 +1466,7 @@ function visitSheet(d){
  sheet.append(E('footer',t('Missing data is unknown, not normal. Recorded labels and units are preserved. Review before sharing.','অনুপস্থিত তথ্য অজানা, স্বাভাবিক ধরে নেওয়া হয়নি। মূল নাম ও একক রাখা হয়েছে। শেয়ার করার আগে পর্যালোচনা করুন।')+(demoMode?' · FICTIONAL DEMO DATA':'')));
  return sheet
 }
-function printVisit(sheet){if(!sheet?.isConnected)throw Error('Prepare your summary first.');document.body.classList.add('visit-printing');try{window.print()}finally{document.body.classList.remove('visit-printing')}}
+async function printVisit(sheet){if(!sheet?.isConnected)throw Error('Prepare your summary first.');if(nativeMode){if(!confirm('Share this reviewed summary as text? Native PDF export is not available yet. The selected app may retain a copy.'))return;await nativeBridge.share({title:'OvaCare Doctor Visit Summary',text:sheet.innerText});return}document.body.classList.add('visit-printing');try{window.print()}finally{document.body.classList.remove('visit-printing')}}
 pages.visit=async()=>{
  const uid=user.id,root=E('div',null,'visit-root'),billing=await getBilling().catch(()=>null),output=E('div',null,'visit-output'),feedback=E('p','','dash-muted'),shareState=E('p','','dash-muted');
  feedback.setAttribute('role','status');root.append(add(E('header',null,'report-heading'),add(E('div'),E('p','VISIT PREPARATION','dash-eyebrow'),E('h2','Doctor Visit Summary'),E('p','Bring the important details to your next consultation.','dash-muted'))));
@@ -1471,14 +1477,14 @@ pages.visit=async()=>{
  const prefs=card('Choose what to include',E('p','Nothing is selected by default. Selected information is used only to prepare this summary. No AI provider is contacted.','dash-muted'));
  for(const [k,label] of options){const c=input('checkbox');c.setAttribute('aria-label',label);checks.set(k,c);prefs.append(add(E('label',null,'doctor-check'),c,E('span',label)))}
  const days=select([['30','Last 30 days'],['90','Last 90 days']],'30'),lang=select([['en','English'],['bn','বাংলা'],['both','English + বাংলা']],'en'),consent=input('checkbox');
- const print=button('Print / Save as PDF',()=>printVisit(output.querySelector('.visit-sheet'))),share=button('Create 24-hour share link',async()=>{
+ const print=button(nativeMode?'Share summary as text':'Print / Save as PDF',()=>printVisit(output.querySelector('.visit-sheet'))),share=button('Create 24-hour share link',async()=>{
   if(!prepared||user?.id!==uid)return;
   const reviewed=prepared,shareRevision=revision;
   if(!confirm('Anyone with this link can view the selected health information until it expires or you revoke it. Create the link? This replaces any previous link.'))return;
-  try{const r=await api('visit-summary',{...reviewed.request,action:'share',hash:reviewed.hash,confirm_share:true});if(user?.id!==uid||shareRevision!==revision||!output.isConnected){if(user?.id===uid)await api('visit-summary',{action:'revoke'});return}const u=new globalThis.URL(location.origin+location.pathname);u.hash='visit-share='+r.token;const link=output.querySelector('.visit-share-url');if(!link)throw Error('Generate and review the summary again.');link.value=u.href;link.hidden=false;copy.hidden=false;shareState.textContent='Link active until '+new Date(r.expires_at).toLocaleString()+'.';feedback.textContent='Share only with your clinician. The preview deployment may require access permission.'}catch(e){feedback.textContent=e.message;notice(e.message,true)}
+  try{const r=await api('visit-summary',{...reviewed.request,action:'share',hash:reviewed.hash,confirm_share:true});if(user?.id!==uid||shareRevision!==revision||!output.isConnected){if(user?.id===uid)await api('visit-summary',{action:'revoke'});return}const u=new globalThis.URL(nativeMode?mobileWebURL:location.origin+location.pathname);u.hash='visit-share='+r.token;const link=output.querySelector('.visit-share-url');if(!link)throw Error('Generate and review the summary again.');link.value=u.href;link.hidden=false;copy.hidden=false;shareState.textContent='Link active until '+new Date(r.expires_at).toLocaleString()+'.';feedback.textContent='Share only with your clinician. The preview deployment may require access permission.'}catch(e){feedback.textContent=e.message;notice(e.message,true)}
  });
  print.className='secondary';share.className='secondary';
- const copy=button('Copy share link',async()=>{const link=output.querySelector('.visit-share-url');if(!link?.value)throw Error('Create a link first.');if(navigator.clipboard)await navigator.clipboard.writeText(link.value);else{link.focus();link.select();throw Error('Copy the selected link manually.')}notice('Link copied. Share it privately.')});copy.className='secondary visit-copy-button';copy.hidden=true;
+ const copy=button(nativeMode?'Share link':'Copy share link',async()=>{const link=output.querySelector('.visit-share-url');if(!link?.value)throw Error('Create a link first.');if(nativeMode){await nativeBridge.share({title:'OvaCare private visit summary',url:link.value});return}if(navigator.clipboard)await navigator.clipboard.writeText(link.value);else{link.focus();link.select();throw Error('Copy the selected link manually.')}notice('Link copied. Share it privately.')});copy.className='secondary visit-copy-button';copy.hidden=true;
  let prepared=null,revision=0;
  function reset(){revision++;prepared=null;output.replaceChildren();feedback.textContent='Select records and generate your summary.'}for(const c of checks.values())c.onchange=reset;days.onchange=lang.onchange=consent.onchange=reset;
  const generate=button('Generate visit summary',async()=>{
@@ -1486,7 +1492,7 @@ pages.visit=async()=>{
   const include=Object.fromEntries([...checks].map(([k,v])=>[k,v.checked]));if(!consent.checked||!Object.values(include).some(Boolean))throw Error('Select at least one category and confirm consent.');
   feedback.textContent='Preparing your selected records…';output.replaceChildren();prepared=null;
   const generation=++revision,request={action:'preview',include,days:Number(days.value),language:lang.value,consent:true};
-  try{const r=await api('visit-summary',request);if(user?.id!==uid||generation!==revision)return;prepared={request,hash:r.hash};const link=input('text');link.className='visit-share-url';link.readOnly=true;link.hidden=true;copy.hidden=true;output.append(visitSheet(r.summary),add(E('div',null,'visit-export-actions'),print,demoMode?null:share),link,demoMode?E('p','Guest demo supports local PDF preview. Private expiring links require a signed-in Plus account.','dash-muted'):copy);feedback.textContent='Review before exporting. In the print dialog, choose Save as PDF.'}catch(e){feedback.textContent=e.message;notice(e.message,true)}
+  try{const r=await api('visit-summary',request);if(user?.id!==uid||generation!==revision)return;prepared={request,hash:r.hash};const link=input('text');link.className='visit-share-url';link.readOnly=true;link.hidden=true;copy.hidden=true;output.append(visitSheet(r.summary),add(E('div',null,'visit-export-actions'),print,demoMode?null:share),link,demoMode?E('p',nativeMode?'Guest demo supports local summary sharing. Private expiring links require a signed-in Plus account.':'Guest demo supports local PDF preview. Private expiring links require a signed-in Plus account.','dash-muted'):copy);feedback.textContent=nativeMode?'Review before sharing. Native export shares text; PDF export is available in the web app.':'Review before exporting. In the print dialog, choose Save as PDF.'}catch(e){feedback.textContent=e.message;notice(e.message,true)}
  });
  prefs.append(field('Symptom history period',days),field('Language',lang),add(E('label',null,'doctor-check'),consent,E('span','I consent to include only the categories selected above in this summary.')),generate,feedback);
  root.append(prefs,output);return root
@@ -1504,6 +1510,19 @@ async function renderSharedVisit(){
 }
 
 pages.timeline=async()=>{const [rows,reports]=await Promise.all([own('observations','collection_date'),own('reports')]);const verified=new Map(reports.filter(r=>r.status==='verified').map(r=>[r.id,r.current_version_id]));const current=rows.filter(r=>verified.get(r.report_id)===r.report_version_id);return add(E('div',null,'live-grid'),trendChart(current),card('Verified report history',E('p','Only confirmed results from current verified reports are shown.','sub'),list(current,r=>add(E('div',null,'live-record'),E('strong',r.test_name),E('p',[r.collection_date,r.value_text,r.unit,r.ref_text,r.range_status].filter(Boolean).join(' · '))))))};
+if(nativeMode){
+ document.body.classList.add('native-app');
+ // Open public directory and source links using the native browser rather than replacing the app.
+ document.addEventListener('click',event=>{const a=event.target.closest?.('a[href]');if(!a||a.target!=='_blank')return;let u;try{u=new globalThis.URL(a.href)}catch{return}if(u.protocol!=='https:'||u.origin===location.origin)return;event.preventDefault();void nativeBridge.openBrowser(u.href).catch(()=>notice('Could not open the external page.',true))});
+ if(nativeBridge.platform()==='android')void nativeBridge.onBack(async()=>{
+  const dialog=document.querySelector('dialog[open]');if(dialog){dialog.close();return}
+  const menu=document.querySelector('.live-nav-mobile-more.is-open');if(menu){menu.classList.remove('is-open');menu.querySelector('.live-more-btn')?.setAttribute('aria-expanded','false');return}
+  if(!user||recoveryMode){if(confirm('Close OvaCare?'))await nativeBridge.exit();return}
+  if(section==='reports'&&host.querySelector('.report-back')){nativeReturning=true;try{await open('reports')}finally{nativeReturning=false}return}
+  const prev=nativeHistory.pop()||(section==='home'?null:'home');if(!prev){if(confirm('Close OvaCare?'))await nativeBridge.exit();return}
+  nativeReturning=true;try{await open(prev)}finally{nativeReturning=false}
+ }).catch(()=>{});
+}
 if(sdkFailed){
  nav.hidden=true;
  host.replaceChildren(card('Connection unavailable',E('p','The sign-in service could not load. Your saved health records remain unchanged. Try again when connected, or explore the fictional guest demo.','dash-muted'),button('Retry connection',()=>location.reload()),button('Try Demo — no account needed',()=>{const u=new globalThis.URL(location.href);u.searchParams.set('demo','1');u.hash='home';location.assign(u.href)})));
