@@ -6,8 +6,10 @@ for(const f of ['styles.css','live.css','favicon.svg','live-icon-180.png','live-
 const html=(await readFile(new URL('live.html',root),'utf8')).replace('<a class="secondary" href="index.html">Original design preview</a>','');
 await writeFile(new URL('index.html',dest),html);await writeFile(new URL('live.html',dest),html);
 let src=(await readFile(new URL('live.js',root),'utf8')).replace('https://esm.sh/@supabase/supabase-js@2.49.4','@supabase/supabase-js');
+const enableNativeAuth=process.env.OVACARE_NATIVE_AUTH==='1';
 const bridge=`import {Capacitor} from '@capacitor/core';
 import {App} from '@capacitor/app';
+import {authRedirect,authorizationCode} from './auth-callback.mjs';
 import {Share} from '@capacitor/share';
 import {Browser} from '@capacitor/browser';
 import {Filesystem,Directory} from '@capacitor/filesystem';
@@ -65,7 +67,20 @@ async function shareVisitPdf(sheet){
  const {uri}=await Filesystem.writeFile({path:name,data,directory});
  await Share.share({title:'OvaCare Doctor Visit Summary',files:[uri]});
 }
-const nativeBridge={isNative:()=>Capacitor.isNativePlatform(),platform:()=>Capacitor.getPlatform(),authStorage,share:options=>Share.share(options),shareVisitPdf,reconcileCare,cancelCareReminders,testCare,requestReminderPermission:()=>LocalNotifications.requestPermissions(),onResume:handler=>App.addListener('resume',handler),openBrowser:url=>Browser.open({url}),onBack:handler=>App.addListener('backButton',handler),exit:()=>App.exitApp()};`;
+async function listenForAuth(callback){
+ let completed=null;
+ const active=new Set();
+ async function receive(value){
+  const code=authorizationCode(value);
+  if(!code||code===completed||active.has(code))return;
+  active.add(code);
+  try{if(await callback(code))completed=code}finally{active.delete(code)}
+ }
+ await App.addListener('appUrlOpen',event=>void receive(event.url));
+ const launch=await App.getLaunchUrl();
+ if(launch?.url)await receive(launch.url);
+}
+const nativeBridge={authRedirect:${enableNativeAuth}?authRedirect:null,listenForAuth,isNative:()=>Capacitor.isNativePlatform(),platform:()=>Capacitor.getPlatform(),authStorage,share:options=>Share.share(options),shareVisitPdf,reconcileCare,cancelCareReminders,testCare,requestReminderPermission:()=>LocalNotifications.requestPermissions(),onResume:handler=>App.addListener('resume',handler),openBrowser:url=>Browser.open({url}),onBack:handler=>App.addListener('backButton',handler),exit:()=>App.exitApp()};`;
 if(!src.includes('const nativeBridge=null;'))throw new Error('Missing native bridge marker');
 src=src.replace('const nativeBridge=null;',bridge);
 await build({stdin:{contents:src,resolveDir:process.cwd(),sourcefile:'live.js',loader:'js'},bundle:true,format:'esm',target:'es2022',outfile:'www/live.js',minify:true,loader:{'.woff2':'dataurl'}});

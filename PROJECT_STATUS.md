@@ -1,6 +1,6 @@
 # OvaCare AI project status
 
-Last updated December 13, 2026, Bangladesh time. Work is based on `live-integration` at upstream `489db2b`. The original main checkout and the existing hosted Supabase data model were preserved.
+Last updated December 13, 2026, Bangladesh time. This release was prepared from `aed33e4` on `live-integration`. The original main checkout and the hosted Supabase data model were preserved.
 
 ## Stage completed
 
@@ -15,21 +15,20 @@ Last updated December 13, 2026, Bangladesh time. Work is based on `live-integrat
 
 ## Verification and deployment
 
-- Upstream GitHub Actions reported frontend QA failure and Android success at `489db2b`. Stage changes remain local.
-- Local Chromium suites use mocked services for sign-in, onboarding, billing, report review, verified charting, and Guide rendering. The guest suite blocks network services and checks fictional data, billing, consent-scoped bilingual export, Bangla PCOS, and guest reset.
-- Passed the offline PWA guest launch after service-worker install, using Chromium with networking disabled. Reviewed desktop and mobile screenshots.
-- Focused tests passed for timezone calculations, deduplication and redacted notification content, urgent language and dose filtering, and single-page and multipage bilingual A4 generation. Tests on simulator or hardware are separate.
-- Built and signature-verified the Android debug APK, checked packaged assets against the current frontend, and served it from the private Cloud preview. SHA-256: `61b90d5aa79b1ba9ded779b3734a7657f8e2c3dc99eebcd43d136c16c0e324e6`. iOS asset and plugin sync succeeded; Linux lacks Xcode and CocoaPods, so no iOS binary was assembled.
-- The hosted Supabase project has 16 applied migrations and an active `api` Edge Function. Read-only metadata confirmed RLS on every public table, a private reports bucket, and 50 published directory listings across 17 districts. No patient records were read or changed.
-- The hosted Edge Function still uses its previously deployed version. The report gate and other server changes need an approved deployment. Verify them using disposable authenticated accounts and synthetic reports. Live provider behavior and share-link revocation and expiration are pending.
-- The security advisor flags a mutable search path, authenticated access to a security-definer function, and leaked-password protection. Catalog checks confirmed the four authenticated report-management RPCs have fixed search paths and are unavailable to anon. Review the remaining advisor findings before any production change. An enabled RLS table without client policies may be intentional for server-only data.
+- The branch fast-forward from `489db2b` to `aed33e4` generated a protected Vercel preview. Vercel reported the build ready and its authenticated fetch returned HTTP 200 for `live.html`. The main branch and production deployment were excluded from this release.
+- Supabase project `sghdlolcsnujxwchacoh` serves Edge Function `api` version 13. Before deployment, the exact v12 bundle was saved privately and compared with the Git baseline. A verified local Git bundle and rollback ref preserve `489db2b`. This release applied no database migrations. Hosted metadata shows RLS on every public table and a private reports bucket.
+- A disposable synthetic account signed in against hosted Auth. Simulated monthly checkout activated Plus and unlocked the gated Doctor Visit Summary. The server rejected a share without the correct review hash. A reviewed link opened anonymously, stopped opening after revocation, and returned HTTP 404 when the synthetic fixture was moved beyond its expiration. The cancellation request succeeded. Checkout used demo mode.
+- The hosted model probe performed live generation with Gemini and Groq. Some Gemini candidates returned 503 or timed out while other models passed. Both Gemini and Groq Vision independently read a synthetic PNG through the hosted scanner and agreed on one extracted value. Hosted English and Bangla Guide requests used Groq. Bangla emergency handling returned localized urgent guidance without provider or health context. A forced live provider outage was outside this check.
+- Hosted report checks confirmed a private PNG upload, public access denial, HTTP 401 without a session, HTTP 409 before human verification, and HTTP 404 for an unknown report version. The scanner matched the printed synthetic hemoglobin value of 11.3. No observation was available to chart before review. Explicit confirmation created the verified observation and unlocked the hosted explanation.
+- The local Chromium guest regression passed at mobile width, including isolation, simulated checkout and bilingual consent-scoped export. Earlier Chromium and offline PWA checks covered onboarding, report review and the installed guest shell. The share controls and report review received additional Bangla text. The complete catalog and dynamic strings still need a language review.
+- Rebuilt and signature-verified the Android debug APK. Its embedded frontend matched the current bundle. SHA-256 `8250ad7f3c7ee4321f7edd51631b3b93c8d5288e1716100eba2a31556f717b92`.
+- The opt-in PKCE build accepts only the app callback URI and a single authorization code. Android intent filter and iOS URL registration were checked, including removal when the build flag is off. The APK uses web confirmation and recovery by default pending the exact Supabase redirect allowlist and end-to-end device testing. iOS asset and plugin sync succeeded on Linux. Xcode, CocoaPods, signing and an iOS device or simulator are required for a native build.
 
-## Next priorities and release gates
+## Remaining release gates
 
-1. Verify hosted cross-account and private bucket behavior, explanation gating, downgrade without overwrite, actual Gemini/Groq fallback, and expiry/revocation of synthetic summary links after approved staging or release.
-2. Finish Bangla rollout across all screens and dynamic statuses. Keep user-entered text, lab values and original units intact.
-3. Test Android APK installation, Camera, gallery and PDF providers, storage migration, share sheet, keyboard and local notification delivery on a physical device. Add verified app links and email confirmation/password recovery callbacks using an approved redirect domain and configuration.
-4. Build and sign iOS on a Mac with Xcode, CocoaPods and an Apple signing team. Test safe areas, file import/share, notification permissions and lifecycle on device.
-5. Expand OCR quality and evidence review, add optional period reminders, and evaluate Health Connect and Apple HealthKit with explicit permissions and manual fallback. Add only source-verified clinicians when expanding the directory.
+1. Test Android installation, uploads from camera/gallery/PDF providers, encrypted session migration, the share sheet and notification delivery on a physical device. Verify native email confirmation and recovery after enabling the redirect on the hosted Auth project.
+2. Complete iOS signing and on-device checks, including iPhone PWA installation. Health Connect and HealthKit await device testing and a consent, data mapping and revocation review. Manual tracking remains available.
+3. Complete the Bangla interface review, broader synthetic PDF and ultrasound validation, cross-account hosted storage tests, and forced failover coverage. Vercel preview protection also needs to be considered when sharing links with clinicians.
+4. Obtain clinical content review and resolve the outstanding Supabase advisor findings for mutable search paths, security-definer exposure and leaked-password protection. Catalog checks confirmed fixed search paths for the four authenticated report-management RPCs and denial to anonymous callers.
 
-The existing guest demo and simulated BDT 199 monthly / BDT 1,999 yearly Plus checkout remain in place. Hosted sign-in and provider QA, device checks, clinical content approval and production publishing remain release gates.
+Use synthetic records for competition demos. The preview and debug APK are suitable for QA. Production readiness remains pending.

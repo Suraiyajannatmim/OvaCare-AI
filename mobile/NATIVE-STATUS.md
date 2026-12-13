@@ -14,7 +14,8 @@ The mobile package uses the existing live-integration workspace and Supabase bac
 - External HTTPS source/directions links open in the system browser.
 - Reviewed visit notes can be shared as text. Doctor Visit Summaries are rendered on-device as A4 PDFs and attached to the native share sheet after confirmation. The Bengali font is bundled.
 - Share links use the web preview address, not the localhost origin of the packaged app. Preview access protection may still prevent recipients from opening them.
-- Email confirmation and password recovery link back to the web preview. Native deep-link return is not implemented.
+- The default build sends email confirmation and recovery to the web preview. An opt-in device QA build supports native PKCE callbacks. Add the exact `com.ovacare.ai.qa://auth/callback` redirect to the Supabase Auth URL allowlist before building with `OVACARE_NATIVE_AUTH=1 npm run android:sync` or the corresponding iOS command. Run init with that variable for a first build. Open the message on the device that requested it. Verify a fresh sign-in and a password reset from both a cold launch and a running app before enabling this for a release.
+- Health Connect and HealthKit are outside this build. OvaCare continues to use manual entry. Device permissions, revocation, record mapping, and platform review have to be verified before syncing health data.
 - Native local reminders can work while the app is closed, subject to operating-system settings. Reopen the app to reconcile upcoming reminders. Delivery is best effort.
 - Native sessions use Android KeyStore-backed storage or iOS Keychain. Existing WebView sessions are migrated on read. Biometrics are pending.
 - No store publication or physical-device verification is implied by an Android debug build.
