@@ -2,6 +2,38 @@
 
 Competition: Aethermind 2026, 21 December 2026. Branch: `live-integration`. This file is updated after each stage. The earlier release notes are kept in `PROJECT_STATUS.md`.
 
+## Stage 2 — 14 December 2026 (live verification, doctor summary, business model)
+
+### Completed
+- **Backend restored** (`ACTIVE_HEALTHY`). The deployed Edge Function v14 was confirmed byte-identical to `d1b578b`, and a backup was kept before any change.
+- **Live tests on the production backend** (`docs/LIVE_TEST_REPORT.md`), using the team's existing `qa` harness and synthetic accounts only:
+  - Real Supabase sign-in works.
+  - Unauthenticated calls are rejected.
+  - Groq `gpt-oss-120b` and Gemini are configured and answering.
+  - Report analysis works end to end: extraction 8/8 correct → verification refused while values pending → patient confirmation → 8 observations with correct range flags → EN and BN explanations with no dosing.
+  - 16/16 cross-user and anonymous isolation checks pass.
+  - The live v14 safety bugs are confirmed (3 misses, 1 false emergency). The Stage 1 code fixes them, pending deployment.
+- **Doctor Visit Summary evidence section**:
+  - cited observations, lab trends across the printed range, missing tests and personalised clinician questions
+  - computed on the server for share snapshots, and in the browser for the guest demo
+  - bilingual PDF fits 2 pages
+- **Evidence profile on the home dashboard**: a compact card showing the top observations and the number of questions ready for the doctor.
+- **Business model** (`docs/BUSINESS_MODEL.md`):
+  - sourced market context and freemium plus proposed B2B2C channels
+  - unit economics measured from live reply sizes at December 2026 prices (`scripts/unit-economics.mjs`)
+  - break-even, go-to-market, risks and SDG indicators
+- **Fair-use AI limits** changed from 10/100 to **8/30** a day (migration applied live). The old Plus cap allowed about ৳717 a month of AI cost per user against a ৳199 price.
+- **Subscription page**: the evidence profile is listed as free, and a proposed-partners card is added (clearly marked "not yet active").
+
+### Deployment status (Stage 2)
+- Database migration `fair_use_ai_limits`: **applied**.
+- Edge Function: **still v14, waiting for the commits to be pushed to GitHub.** This environment has no outbound route Supabase can fetch code from. Once `live-integration` contains these commits, deploy with `supabase functions deploy api`, or ask Claude to deploy it pinned to the pushed commit.
+- Frontend (Vercel): deploys automatically after the push.
+
+### Security notes
+- **Supabase advisor**: only expected findings remain (service-role-only tables; owner-checked report RPCs). Leaked-password protection is still **off** and needs to be turned on in the dashboard.
+- **`qa` schema**: it is not reachable from the API, but it stores a shared test password in function source. **Drop it after the competition.**
+
 ## Stage 1 — 14 December 2026 (safety, evidence engine, grounded AI)
 
 ### Completed
