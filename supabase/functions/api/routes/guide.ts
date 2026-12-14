@@ -1,5 +1,6 @@
 import { admin, corsHeaders, fail, hasConsent, HttpError, json, quota, readJson, requireUser, userPlan, UUID_RE } from '../lib/http.ts';
 import { geminiGenerate, groqChat, ProviderError, selectModels } from '../lib/ai.ts';
+import { generate, triage, type Provider } from '../lib/orchestrator.ts';
 import { advisoryNote, assessSafety, sanitizeForPrompt, stripDosing, urgentNotice } from '../lib/safety.ts';
 
 const LANGS = ['en', 'bn', 'banglish'];
@@ -160,22 +161,31 @@ export async function handle(req: Request): Promise<Response> {
     messages.push({ role: 'user', content: message });
 
     const sel = await selectModels();
-    let reply = '';
-    let generator = '';
-    if (sel.groq.chat) {
-      try { reply = await groqChat(sel.groq.chat, messages, { temperature: 0.4, maxTokens: 1200, timeoutMs: 40000, retries: 0 }); generator = `groq:${sel.groq.chat}`; } catch (e) { console.error('guide_groq', e instanceof ProviderError ? e.status : 'request_failed'); }
+    // Ordered failover: Groq (fast) → Gemini. Each provider has a bounded timeout.
+    const providers: Provider[] = [];
+    if (sel.groq.chat) providers.push({ id: `groq:${sel.groq.chat}`, call: (m, o) => groqChat(sel.groq.chat!, m, { temperature: o.temperature, maxTokens: o.maxTokens, timeoutMs: o.timeoutMs, retries: 0, json: o.json }) });
+    if (sel.gemini.model) providers.push({ id: `gemini:${sel.gemini.model}`, call: (m, o) => {
+      const sys = m.filter((x) => x.role === 'system').map((x) => x.content).join('\n\n');
+      const convo = m.filter((x) => x.role !== 'system').map((x) => `${x.role === 'user' ? 'User' : 'Assistant'}: ${x.content}`).join('\n\n');
+      return geminiGenerate(sel.gemini.model!, { system: sys, parts: [{ text: `${convo}\n\nAssistant:` }], temperature: o.temperature, maxTokens: Math.max(o.maxTokens, 64), timeoutMs: o.timeoutMs, retries: 0 });
+    } });
+    // Second safety layer runs in parallel with the answer: model-based triage of the message only
+    // (no health context is sent to it). Rules already returned no emergency.
+    const [gen, tri] = await Promise.all([
+      generate(providers, messages, { temperature: 0.4, maxTokens: 1200, timeoutMs: 40000 }),
+      triage(providers, message).catch(() => undefined),
+    ]);
+    if (tri?.kind) {
+      if (userMsgId) await db.from('ai_messages').update({ safety_flag: 'urgent' }).eq('id', userMsgId);
+      const content = urgentNotice(tri.kind, lang);
+      const { data: am } = await db.from('ai_messages').insert({ conversation_id: conversationId, user_id: userId, role: 'assistant', content, context_used: [], safety_flag: 'urgent', generator: 'safety:ai-triage' }).select('*').single();
+      return json(req, { conversation_id: conversationId, context_used: [], safety: { kind: tri.kind, layer: 'ai_triage', provider: tri.provider }, message: { ...(am || { role: 'assistant', content }), safety_kind: tri.kind } });
     }
-    if (!reply && sel.gemini.model) {
-      try {
-        const sys = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
-        const convo = messages.filter((m) => m.role !== 'system').map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n\n');
-        reply = await geminiGenerate(sel.gemini.model, { system: sys, parts: [{ text: `${convo}\n\nAssistant:` }], temperature: 0.4, maxTokens: 2048, timeoutMs: 45000, retries: 0 });
-        generator = `gemini:${sel.gemini.model}`;
-      } catch (e) { console.error('guide_gemini', e instanceof ProviderError ? e.status : 'request_failed'); }
-    }
+    let reply = gen.text;
+    const generator = gen.provider || '';
+    if (!reply) console.error('guide_providers_failed', JSON.stringify(gen.attempts));
     if (!reply) {
       if (userMsgId) await db.from('ai_messages').delete().eq('id', userMsgId);
-      if (urgent) return json(req, { conversation_id: conversationId, degraded: true, message: { role: 'assistant', content: urgentNotice(urgent, lang), safety_flag: 'urgent' } });
       return fail(req, 503, 'ai_unavailable', 'The AI Guide is temporarily unavailable. Please try again in a moment.', { conversation_id: conversationId });
     }
 

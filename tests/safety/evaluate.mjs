@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { assessSafety, stripDosing, SAFETY_VERSION } from '../../core/safety-core.js';
 
-const sets = ['dev', 'holdout', 'blind'];
+const sets = ['dev', 'holdout', 'blind', 'blind2'];
 const report = { version: SAFETY_VERSION, generated: new Date().toISOString(), sets: {} };
 let hardFail = false;
 

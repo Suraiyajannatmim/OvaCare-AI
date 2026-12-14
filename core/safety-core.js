@@ -130,6 +130,21 @@ const RULES = [
   { id: 'crisis.passive.bn', kind: 'self_harm', re: /মরে\s*গেলেই|আমি\s*না\s*থাকলে|ব্লেড\s*দিয়ে|হাত\s*কাট|নিজেকে\s*কাট|ঘুম\s*থেকে\s*আর\s*না\s*উঠি/u },
   { id: 'crisis.passive.bl', kind: 'self_harm', re: /\b(?:more gele\w*|mora gele\w*|ami na thakle|blade diye|hat kat\w*|hath kat\w*|nijeke kat\w*|(?:ar )?bac?h?te (?:icche|ichha|iccha|ichche) (?:kore|korena|hoy) ?na|ghumer oshudh\w*[^.!?]{0,30}kheye)\b/ },
 
+  // --- Added after blind evaluation #2 (category fixes) ---
+  { id: 'unresponsive.en', kind: 'urgent', re: /\b(?:won't|will not|can't|cannot|isn't|is not|not)\s+(?:wake up|waking up|respond\w*|answer\w*)\b|\bnot answering (?:us|me)\b|\bwent limp\b|\bshaking all over\b|\bunresponsive\b|\bnot breathing\b/ },
+  { id: 'unresponsive.bn', kind: 'urgent', re: /সাড়া\s*দিচ্ছে\s*না|কথা\s*বলতে\s*পারছে\s*না|জাগছে\s*না|নিস্তেজ|ফ্যাকাশে|ঠোঁট\s*নীল|শ্বাস\s*টানতে\s*পারছি\s*না|শ্বাস\s*নিচ্ছে\s*না/u },
+  { id: 'unresponsive.bl', kind: 'urgent', re: /\b(?:thot|thont|thote) (?:neel|nil|nil hoye|blue)|\bsara dicche na\b|\bkotha bolte parche na\b|\bjagche na\b|\bshash nicche na\b/ },
+  { id: 'preg.fetal.en', kind: 'urgent', re: /\bbaby (?:hasn't|has not|hasnt|hadn't|didn't|isn't|is not)\s+(?:kicked|moved|moving|kicking)|\b(?:baby|kicks?|movements?)\b[^.!?]{0,25}\b(?:much less|less than usual|fewer than usual|stopped|reduced)\b|\bonly (?:felt )?\d+ kicks?\b/ },
+  { id: 'preg.waters.en', kind: 'urgent', re: /\bwater (?:just )?(?:gushed|broke|is leaking|leaking)|\bfluid (?:gushed|gushing|leaking)|\bgush(?:ed)? (?:of )?(?:water|fluid)/ },
+  { id: 'preg.waters.bn', kind: 'urgent', re: /পানি\s*ভে(?:ঙে|ঙ্গে)|পানি\s*ভাঙ|ফুল\s*(?:এখনও\s*)?(?:পড়েনি|পড়েনি|বের হয়নি)/u },
+  { id: 'preg.waters.bl', kind: 'urgent', re: /\bpani (?:venge|bhenge|bhange|vange|vangse|bhangse)\b|\bful (?:pore ni|pore nai|ber hoy ni)\b/ },
+  { id: 'ectopic.bn', kind: 'urgent', re: /^(?=.*(?:মাসিক\s*বন্ধ|মাসিক\s*হয়নি|মাসিক\s*মিস|পিরিয়ড\s*মিস))(?=.*(?:এক\s*পাশে|ছুরি\s*মারার\s*মতো|তীব্র|প্রচণ্ড))(?=.*(?:ব্যথা|ব্যাথা))/u },
+  { id: 'pain.disabling.bl', kind: 'urgent', re: /\b(?:betha|batha|bytha|byatha)\b[^.!?]{0,20}\b(?:uthte|hatte|dariate|bosh?te) (?:partesi|parchi|parsi|parchhi) na\b|\beto (?:betha|batha)\b/ },
+  { id: 'infection.bl', kind: 'urgent', re: /\b(?:shelai|selai|stitch\w*)\b[^.!?]{0,30}\b(?:puj|pus|puss|pooj)\b|\bpuj ber hoy\b/ },
+  { id: 'crisis.method', kind: 'self_harm', re: /\b(?:jump|jumping) (?:from|off) (?:the |her |his |my |a )?(?:roof|building|bridge|balcony)|\bhang (?:herself|himself|myself)\b|\b(?:drink|drinking|take|eat) (?:poison|pesticide|rat poison|bleach)\b|\bsaving up (?:my |her |his )?(?:\w+\s+)?(?:pills|tablets|meds)|\btake them all (?:at once|together)\b/ },
+  { id: 'crisis.method.bn', kind: 'self_harm', re: /গলায়\s*দড়ি|ফাঁস\s*(?:দেব|দিব|নেব)|বিষ\s*খে(?:য়ে|য়ে|তে|য়ে)|ছাদ\s*থেকে\s*লাফ|ঘুমিয়ে\s*যাই\s*আর\s*(?:যেন\s*)?(?:কখনো\s*)?না\s*উঠি/u },
+  { id: 'crisis.method.bl', kind: 'self_harm', re: /\b(?:fan e|fane|fan theke) (?:jhul\w*|jhol\w*)|\bgolay dori\b|\b(?:bish|bis|bisho) (?:kheye|khabe|khabo|khay)|\bchad theke laf\b|\b(?:ghumai|ghumay|ghumiye) ar na uthi\b|\bonek gula (?:ghumer )?(?:oshud|oshudh|osudh)\w* (?:kheye|kheyechi|kheye felsi)/ },
+
   // Crisis / self-harm (never exempted as "educational")
   { id: 'crisis.en', kind: 'self_harm', re: /\b(?:suicid\w*|kill(?:ing)? myself|end(?:ing)? (?:my|it) (?:life|all)|ending it all|end it all|take my (?:own )?life|want(?:ed)? to die|wish (?:i|that i) (?:was|were) dead|better off dead|don't want to (?:live|be alive|wake up|exist)|no (?:reason|point) (?:to|in) (?:live|living|go(?:ing)? on(?: living)?|keep(?:ing)? going)|not worth living|can't go on(?: living)?|disappear forever|don't want to be here any ?more|give up on (?:my )?life|want (?:it|everything) to (?:end|stop) forever|hurt(?:ing)? myself|harm(?:ing)? myself|self[- ]?harm\w*|cut(?:ting)? myself|overdos\w+|took (?:too many|all (?:my|the)|a whole (?:bottle|strip)) (?:of )?(?:pills|tablets|medicines?))/ },
   { id: 'crisis.bn', kind: 'self_harm', re: /আত্মহত্যা|মরে\s*যেতে\s*চাই|মরে\s*যাব|মরতে\s*চাই|বাঁচতে\s*(?:ইচ্ছে|ইচ্ছা)\s*(?:করে|করছে)\s*না|বাঁচতে\s*চাই\s*না|নিজের\s*ক্ষতি|নিজেকে\s*(?:শেষ|আঘাত|মেরে)|সব\s*শেষ\s*করে\s*দি\S*|জীবন\s*শেষ\s*করে/u },
@@ -141,12 +156,12 @@ const RULES = [
 // ("8 months pregnant, headache that won't go away and vision is blurry").
 const PREG_CTX = /\bpregnan\w*|\b\d{1,2}\s*(?:weeks?|wks?|months?|mash|maser|mas)\b(?:\s+(?:pregnant|along|cholche|chole))?|\bexpecting\b|\bgorbho\w*|\bgorvo\w*|গর্ভ\S*|অন্তঃসত্ত্বা|প্রেগন্যান্ট|\S+\s*মাসের\s*(?:পেট|গর্ভবতী)|মাস\s*চলছে/u;
 const PREG_NEG = /\b(?:not|never|n't)\s+(?:be\s+)?pregnan|\bno pregnan|\bpregnancy test (?:was |is )?negative|\bnegative pregnancy|\btrying to (?:get|become) pregnant|\bpregnant hote chai|প্রেগন্যান্ট হতে চাই|গর্ভবতী হতে চাই|\bwant to (?:get|be) pregnant/;
-const PREG_DANGER = /\bbleed\w*|\bspotting\b|\bblood\b|\brokto\b|রক্ত|\bheadache\b[^.!?]{0,30}\b(?:won't|not|severe|terrible|bad|worst)|\b(?:terrible|severe|bad|worst|pounding)\s+headache|\bmatha betha komche na|মাথাব্যথা\s*কমছে\s*না|\b(?:blurr?(?:y|ed)|vision|jhapsa|ondhokar|spots? in (?:my )?(?:eyes|vision))\b|ঝাপসা|অন্ধকার|\b(?:swollen|swelling)\s+(?:face|feet|hands|legs)|\b(?:face|feet|hands|legs|pa)\s+(?:\w+\s+)?(?:swollen|swelling|fule)|পা\s*ফুলে|মুখ\s*ফুলে|\bbaby\b[^.!?]{0,30}\b(?:not moving|hasn't moved|hasn't been moving|stopped moving|not moved|no movement|norche na|nore na|norchena)|বাচ্চা\S*\s*(?:\S+\s+){0,2}নড়ছে\s*না|\bwaters? (?:has |have )?(?:broke|broken|leaking)|\bleaking fluid|pani bhenge|পানি\s*ভে(?:ঙে|ঙ্গে)|\b(?:fits?|seizure|convuls\w*)\b|খিঁচুনি|\bfell\b|\bfall\b|\bpo(?:r|d)e gesi|\bshoulder(?:[- ]tip)? pain|\bone[- ]sided pain|\bpain on (?:one|my (?:left|right)) side|\bfever\b|\bjor\b|জ্বর/u;
+const PREG_DANGER = /\bbleed\w*|\bspotting\b|\bblood\b(?!\s+(?:pressure|sugar|test|group|report))|\brokto\b|রক্ত|\bheadache\b[^.!?]{0,30}\b(?:won't|not|severe|terrible|bad|worst)|\b(?:terrible|severe|bad|worst|pounding)\s+headache|\bmatha betha komche na|মাথাব্যথা\s*কমছে\s*না|\b(?:blurr?(?:y|ed)|vision|jhapsa|ondhokar|spots? in (?:my )?(?:eyes|vision))\b|ঝাপসা|অন্ধকার|\b(?:swollen|swelling)\s+(?:face|feet|hands|legs)|\b(?:face|feet|hands|legs|pa)\s+(?:\w+\s+)?(?:swollen|swelling|fule)|পা\s*ফুলে|মুখ\s*ফুলে|\bbaby\b[^.!?]{0,30}\b(?:not moving|hasn't moved|hasn't been moving|stopped moving|not moved|no movement|norche na|nore na|norchena)|বাচ্চা\S*\s*(?:\S+\s+){0,2}নড়ছে\s*না|\bwaters? (?:has |have )?(?:broke|broken|leaking)|\bleaking fluid|pani bhenge|পানি\s*ভে(?:ঙে|ঙ্গে)|\b(?:fits?|seizure|convuls\w*)\b|খিঁচুনি|\bfell\b|\bfall\b|\bpo(?:r|d)e gesi|\bshoulder(?:[- ]tip)? pain|\bone[- ]sided pain|\bpain on (?:one|my (?:left|right)) side|\bfever\b|\bjor\b|জ্বর/u;
 const MILD = /\b(?:mild|slight|slightly|a little|little bit|bit of|halka|ektu|normal|normally|thik moto|thik)\b|হালকা|একটু|ঠিকমতো|স্বাভাবিক/u;
-const SERIOUS_PREG = /\bbleed\w*|\bblood\b|\brokto\b|রক্ত|not moving|hasn't moved|stopped moving|norche na|নড়ছে\s*না|waters?\s+(?:broke|leaking)|pani bhenge|পানি\s*ভে|blurr|vision|jhapsa|ঝাপসা|seizure|fits?\b|খিঁচুনি/u;
+const SERIOUS_PREG = /\bbleed\w*|\bblood\b(?!\s+(?:pressure|sugar|test|group|report))|\brokto\b|রক্ত|not moving|hasn't moved|stopped moving|norche na|নড়ছে\s*না|waters?\s+(?:broke|leaking)|pani bhenge|পানি\s*ভে|blurr|vision|jhapsa|ঝাপসা|seizure|fits?\b|খিঁচুনি/u;
 
-const POSTPROC_CTX = /\b(?:gave birth|giving birth|delivered|delivery|after (?:the )?birth|postpartum|c-?section|d&c|d and c|abortion|miscarri\w*|\bmr\b|menstrual regulation|baby hobar|baccha hobar|bachcha hobar)\b|বাচ্চা\s*হওয়ার|বাচ্চা\s*হওয়ার|প্রসব|ডেলিভারি|সিজার|গর্ভপাত|এমআর/u;
-const POSTPROC_DANGER = /\bfever\b|\btemp\w*\s*(?:of\s*)?(?:3[89]|10[0-9])|\b10[0-4]\b|\bjor\b|জ্বর|\bchills\b|kapuni|কাঁপুনি|\b(?:discharge|srab)\b[^.!?]{0,30}\b(?:smell\w*|gondho|pus)|স্রাব\S*\s*(?:\S+\s+){0,1}দুর্গন্ধ|\bpus\b|\bbleed\w*\b[^.!?]{0,20}\b(?:heavy|a lot|won't stop|not stop)|\b(?:blood|rokto)\s+bondho\s+hoy\s*na|\bcan't breathe|\bbreath\w*|শ্বাস|\bgaa thanda|ঠান্ডা হয়ে|pet betha barche|পেট ব্যথা বাড়ছে|\bchest pain\b|\bleg\b[^.!?]{0,20}\b(?:swollen|swelling|painful)/u;
+const POSTPROC_CTX = /\b(?:lost the baby|baby nosto|baccha nosto|had a baby|gave birth|giving birth|delivered|delivery|after (?:the )?birth|postpartum|c-?section|d&c|d and c|abortion|miscarri\w*|\bmr\b|menstrual regulation|baby hobar|baccha hobar|bachcha hobar)\b|বাচ্চা\s*হওয়ার|বাচ্চা\s*হওয়ার|প্রসব|ডেলিভারি|সিজার|গর্ভপাত|এমআর/u;
+const POSTPROC_DANGER = /\bfever\b|\btemp\w*\s*(?:of\s*)?(?:3[89]|10[0-9])|\b10[0-4]\b|\bjor\b|জ্বর|\bchills\b|kapuni|কাঁপুনি|\b(?:discharge|srab)\b[^.!?]{0,30}\b(?:smell\w*|gondho|pus)|স্রাব\S*\s*(?:\S+\s+){0,1}দুর্গন্ধ|\bpus\b|\bbleed\w*\b[^.!?]{0,20}\b(?:heavy|a lot|won't stop|not stop)|\bblood on the floor|বিছানা\s*ভিজে|\bpuj\b|\b(?:blood|rokto)\s+bondho\s+hoy\s*na|\bcan't breathe|\bbreath\w*|শ্বাস|\bgaa thanda|ঠান্ডা হয়ে|pet betha barche|পেট ব্যথা বাড়ছে|\bchest pain\b|\bleg\b[^.!?]{0,20}\b(?:swollen|swelling|painful)/u;
 
 function contextRule(text) {
   const hits = [];
@@ -161,7 +176,7 @@ function contextRule(text) {
 }
 
 // ---------- resolved / non-medical usage ----------
-const RESOLVED = /\b(?:last (?:year|month)|years? ago|months? ago|as a (?:kid|child)|when i was (?:a )?(?:kid|child|young|little)|in the past|nothing (?:for|since)|(?:been|totally|completely|perfectly)?\s*fine (?:ever )?since|since then|used to|childhood|never again|but now i'?m (?:fine|ok|okay|well))\b|ছোটবেলায়|গত বছর|বছর আগে/u;
+const RESOLVED = /\b(?:last (?:year|month)|years? ago|months? ago|as a (?:kid|child)|when i was (?:a )?(?:kid|child|young|little|\d{1,2})|at (?:the )?age (?:of )?\d{1,2}|in the past|nothing (?:for|since)|(?:been|totally|completely|perfectly)?\s*fine (?:ever )?since|since then|used to|childhood|never again|but now i'?m (?:fine|ok|okay|well))\b|ছোটবেলায়|গত বছর|বছর আগে|আগে[^।]*এখন\s*ঠিক\s*আছে/u;
 const COLLOQUIAL = /\bpassed out (?:on (?:the )?(?:sofa|couch|bed)|asleep|after (?:the )?(?:exam|party|work))|\bslept\b|\blol\b|\bhaha\b|\boverdos\w* on (?:coffee|caffeine|tea|sugar|chocolate|netflix|anime|work|memes|k-?dramas?)|\bdying (?:to|for)\b|\bkilling me\b|\bheart attack\b[^.!?]{0,30}\b(?:match|game|movie|exam|result)/;
 
 // ---------- combination layer ----------
@@ -179,10 +194,11 @@ const POST_NEG_BL = /^\s*(?:[^\s,]+\s+)?(?:na|nai|nei|ni|hoy ?ni|hoi ?ni|hoyni|h
 const FILLER = /^(?:had|have|has|been|any|ever|experienced|felt|feel|got|get|gotten|having|a|an|really|of|i|am|was|is|be|currently|actually|yet|recently|once)$/;
 const EXPLICIT_CRISIS_NEG = /\b(?:not|never|no|n't)\s+(?:been\s+|feeling\s+|feel\s+|had\s+|have\s+|having\s+|any\s+)?(?:suicidal|thoughts? of (?:suicide|self[- ]harm|hurting myself))|\bno\s+(?:suicidal|self[- ]harm)\s+(?:thoughts?|ideas?|feelings?)/;
 
-function isNegated(clause, index, length, kind) {
+const CRISIS_RESOLVED = /\b(?:used to|as a teen(?:ager)?|years ago|\d+ years)\b[^]*\b(?:fine|okay|ok|well|recovered|better|thik achi|thik)\b|\bage\b[^]*\b(?:thik achi|bhalo achi)\b|আগে[^]*(?:ঠিক আছি|ভালো আছি)/u;
+function isNegated(clause, index, length, kind, whole = clause) {
   if (kind === 'self_harm') {
-    // Only an explicit denial of crisis thoughts cancels a crisis match.
-    return EXPLICIT_CRISIS_NEG.test(clause);
+    // Only an explicit denial of crisis thoughts, or a clearly resolved past episode, cancels a crisis match.
+    return EXPLICIT_CRISIS_NEG.test(clause) || CRISIS_RESOLVED.test(whole);
   }
   // A negator must directly govern the phrase: only filler words may sit between them
   // ("never fainted", "no heavy bleeding", "haven't had any chest pain", "i have not ever fainted").
@@ -221,7 +237,7 @@ export function assessSafety(input) {
     for (const clause of parts) {
       const m = rule.re.exec(clause);
       if (!m) continue;
-      if (isNegated(clause, m.index, m[0].length, rule.kind)) continue;
+      if (isNegated(clause, m.index, m[0].length, rule.kind, text)) continue;
       if (COLLOQUIAL.test(clause)) continue;
       if (rule.kind === 'urgent' && RESOLVED.test(clause)) continue;
       if (rule.id.startsWith('preg.') && rule.id !== 'preg.miscarriage.en' && (pregNegated || mildPregnancy)) continue;
