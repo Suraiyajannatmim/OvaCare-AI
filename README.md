@@ -10,6 +10,15 @@
 | SDG alignment | SDG 3 — Good Health and Well-being, target 3.7 (universal access to sexual and reproductive health-care services, including information and education) |
 | Business model (proposed) | Freemium |
 | Live site | https://ovacare-ai-bd.vercel.app/ |
+
+## Technical differentiators
+
+- **Two-layer medical safety screen.** Instant EN / বাংলা / Banglish rules shared by guest, signed-in and server paths, plus a parallel AI triage check. It is measured on blind synthetic sets written by independent agents; see [Safety evaluation](docs/SAFETY_EVALUATION.md).
+- **PCOS / PMOS Evidence Profile.** Deterministic cycle statistics and verified-lab interpretation, with every observation tied to the 2023 International PCOS Guideline, FIGO 2018 or ADA 2026, and a list of tests and questions for the clinician. No diagnosis and no probability scores.
+- **Grounded AI Guide.** Answers draw on a curated, cited knowledge base, with links to the sources. Doses and medicine-change instructions are filtered out of every answer, and Groq → Gemini failover is automatic.
+- **Verify-first medical reports.** AI transcribes and the patient confirms. Only confirmed values reach charts, explanations or the AI.
+
+Architecture: [docs/AI_ARCHITECTURE.md](docs/AI_ARCHITECTURE.md) · Progress: [PROGRESS.md](PROGRESS.md)
 | License | MIT |
 
 ![OvaCare home dashboard](docs/screenshots/home-desktop.png)
