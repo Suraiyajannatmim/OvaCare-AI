@@ -1,5 +1,6 @@
 import {admin,billingState,fail,json,readJson,requireUser} from '../lib/http.ts';
-const keys=['cycles','symptoms','labs','medications'];
+import {buildEvidenceProfile,summarizeForVisit} from '../core/cycle-intelligence.js';
+const keys=['cycles','symptoms','labs','medications','evidence'];
 const digest=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
 const clean=(v:any,max=120)=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max);
 async function collect(uid:string,b:any){
@@ -33,6 +34,23 @@ async function collect(uid:string,b:any){
   const o=ids.length?await db.from('observations').select('id,test_name,test_code,value_text,unit,ref_text,collection_date,range_status,kind').eq('user_id',uid).in('verification_id',ids).in('report_version_id',versions).eq('kind','lab').order('collection_date',{ascending:false,nullsFirst:false}).order('id').limit(500):{data:[],error:null};if(o.error)throw Error('records_unavailable');
   const all=[...new Map((o.data||[]).slice().reverse().map(r=>[(r.test_code||r.test_name)+'|'+(r.unit||''),r])).values()].sort((a,b)=>String(b.collection_date||'').localeCompare(String(a.collection_date||''))||a.test_name.localeCompare(b.test_name));
   out.labs=all.slice(0,7).map(r=>({name:clean(r.test_name,90),value:clean(r.value_text,80),unit:clean(r.unit,40),range:clean(r.ref_text,100),date:r.collection_date||null,status:r.range_status}));out.omitted.labs=Math.max(0,all.length-7);
+ }
+ if(selected.includes('evidence')){
+  // Deterministic, cited guideline observations over the user's own records (no AI provider).
+  const since=new Date(Date.parse(to)-90*86400000).toISOString().slice(0,10);
+  const [p,l,r,prof]=await Promise.all([
+   db.from('cycle_periods').select('start_date,end_date').eq('user_id',uid).eq('is_demo',false).lte('start_date',to).order('start_date',{ascending:false}).limit(40),
+   db.from('daily_logs').select('log_date,symptoms,flow').eq('user_id',uid).eq('is_demo',false).gte('log_date',since).lte('log_date',to).limit(120),
+   db.from('reports').select('current_version_id').eq('user_id',uid).eq('status','verified').eq('is_demo',false).not('current_version_id','is',null).limit(300),
+   db.from('profiles').select('care_context').eq('id',uid).maybeSingle(),
+  ]);
+  if(p.error||l.error||r.error)throw Error('records_unavailable');
+  const versions=(r.data||[]).map(x=>x.current_version_id);
+  const v=versions.length?await db.from('verifications').select('id').eq('user_id',uid).in('report_version_id',versions).is('invalidated_at',null):{data:[],error:null};if(v.error)throw Error('records_unavailable');
+  const vids=(v.data||[]).map(x=>x.id);
+  const o=vids.length?await db.from('observations').select('test_code,test_name,value_numeric,value_text,unit,ref_low,ref_high,range_status,collection_date,kind').eq('user_id',uid).in('verification_id',vids).eq('kind','lab').limit(500):{data:[],error:null};if(o.error)throw Error('records_unavailable');
+  const ev=buildEvidenceProfile({periods:p.data||[],logs:l.data||[],observations:o.data||[],today:to,profile:{pregnant:prof.data?.care_context==='pregnancy_possible',yearsSinceMenarche:null}});
+  out.evidence=summarizeForVisit(ev,out.questions);out.questions=out.evidence.questions;
  }
  if(selected.includes('medications')){
   const {data,error}=await db.from('medication_reminders').select('medication_name,starts_on,ends_on').eq('user_id',uid).is('archived_at',null).lte('starts_on',to).limit(200);if(error)throw Error('records_unavailable');

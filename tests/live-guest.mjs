@@ -83,6 +83,7 @@ try{
  await click('Doctor Visit Summary');
  await page.getByRole('checkbox',{name:'Last four recorded period dates and up to three cycle lengths'}).check();
  await page.getByRole('checkbox',{name:'Latest user-confirmed lab values, dates and printed ranges'}).check();
+ await page.getByRole('checkbox',{name:/Guideline-based observations/}).check();
  await page.getByRole('checkbox',{name:/I consent to include/}).check();
  await page.getByLabel('Language',{exact:true}).selectOption('both');
  await page.getByRole('checkbox',{name:'Include my notes in the local PDF'}).check();
@@ -93,6 +94,10 @@ try{
  assert.equal(await sheet.getByText('Synthetic patient note',{exact:true}).count(),1);
  assert.equal(await sheet.locator('.visit-questions li').count(),5);
  assert.match(await sheet.innerText(),/98, 51, 65/); // demo cycle starts -226,-128,-77,-12 days
+ { const text=await sheet.innerText();
+   assert.match(text,/Guideline-based observations \(PCOS · PMOS\)/);
+   assert.match(text,/gap of more than 90 days/i,'evidence section lists the >90-day gap');
+   assert.match(text,/My cycles are often outside 21–35 days/,'personalised clinician question first'); }
  assert.equal(await sheet.getByText('Symptoms / উপসর্গ',{exact:true}).count(),0,'excluded symptoms must not appear');
  assert.equal(await sheet.getByText('Current medication reminder names / বর্তমান ওষুধের রিমাইন্ডারে থাকা নাম',{exact:true}).count(),0,'excluded medications must not appear');
  assert.equal(await page.getByRole('button',{name:'Create 24-hour share link'}).count(),0,'guest must not create real shares');
@@ -100,7 +105,7 @@ try{
  await page.screenshot({path:'guest-visit-mobile.png',fullPage:true});
  await page.evaluate(()=>document.body.classList.add('visit-printing'));
  const pdf=await page.pdf({path:'guest-visit-summary.pdf',preferCSSPageSize:true,printBackground:true});
- assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'compact sample summary must fit one PDF page');
+ { const pages=(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length; assert.ok(pages<=2,'bilingual summary with evidence must fit two PDF pages, got '+pages); }
  await page.evaluate(()=>document.body.classList.remove('visit-printing'));
  await page.getByRole('checkbox',{name:'Logged symptoms'}).check();
  assert.equal(await sheet.count(),0,'changing sharing selection must invalidate reviewed summary');

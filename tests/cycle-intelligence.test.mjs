@@ -58,3 +58,11 @@ console.log('PASS cycle-intelligence: 9 scenarios');
 // 10. Database status vocabulary (below/within/above) is understood
 { const q = buildEvidenceProfile({ periods: [], observations: [{ test_code: 'testosterone_total', test_name: 'Testosterone', value_text: '0.9', unit: 'ng/mL', range_status: 'above', collection_date: '2026-10-01' }], today: '2026-12-01' });
   assert.ok(q.items.some((i) => i.id === 'lab.androgen_high'), 'above → high'); console.log('PASS status vocabulary'); }
+// 11. Visit summary section: personalised questions first, generic fill to 5, serialisable
+{ const { summarizeForVisit } = await import('../core/cycle-intelligence.js');
+  const ev = buildEvidenceProfile({ periods: starts(['2025-12-01','2026-02-20','2026-06-10','2026-08-01','2026-10-15']), logs, observations: [{ test_code: 'tsh', test_name: 'TSH', value_numeric: 3.0, unit: 'mIU/L', range_status: 'within', collection_date: '2026-03-01' }, { test_code: 'tsh', test_name: 'TSH', value_numeric: 5.2, unit: 'mIU/L', range_status: 'above', collection_date: '2026-10-01' }], today: '2026-12-01' });
+  const g = [['Generic A?', 'ক?'], ['Generic B?', 'খ?'], ['Generic C?', 'গ?'], ['Generic D?', 'ঘ?'], ['Generic E?', 'ঙ?']];
+  const v = summarizeForVisit(ev, g);
+  assert.equal(v.questions.length, 5); assert.notEqual(v.questions[0][0], 'Generic A?');
+  assert.ok(v.items.every((i) => i.level !== 'info')); assert.equal(v.trends[0].crossed, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(v)), v); console.log('PASS visit evidence section'); }

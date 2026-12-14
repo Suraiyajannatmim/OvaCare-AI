@@ -113,7 +113,7 @@ const LAB_GROUPS = {
 };
 
 function num(o) {
-  const v = o.value_num ?? o.value;
+  const v = o.value_numeric ?? o.value_num ?? o.value;
   const n = typeof v === 'number' ? v : parseFloat(String(o.value_text ?? v ?? '').replace(/[^0-9.\-]/g, ''));
   return Number.isFinite(n) ? n : null;
 }
@@ -316,5 +316,26 @@ export function buildEvidenceProfile(input) {
     cycle, symptoms: sym, trends, items, discuss, missing,
     disclaimer: T('Educational summary of your own records using published guideline thresholds. It is not a diagnosis, does not rule PCOS in or out and is not clinically validated.', 'প্রকাশিত নির্দেশিকার মানদণ্ডে আপনার নিজের তথ্যের শিক্ষামূলক সারাংশ। এটি রোগনির্ণয় নয়, PCOS নিশ্চিত বা বাতিল করে না এবং ক্লিনিক্যালি যাচাই করা হয়নি।'),
     sources: SOURCES,
+  };
+}
+
+/**
+ * Compact, serialisable evidence section for the Doctor Visit Summary (also stored in share
+ * snapshots). Only "discuss" and "attention" items, missing tests and personalised questions.
+ */
+export function summarizeForVisit(ev, genericQuestions = []) {
+  const titleOf = (id) => SOURCES[id]?.title || id;
+  const items = ev.items.filter((i) => i.level !== 'info').slice(0, 8).map((i) => ({
+    level: i.level, title: i.title, detail: i.detail, why: i.why, sources: (i.sources || []).map(titleOf),
+  }));
+  const personal = ev.discuss.map((d) => [d.text.en, d.text.bn]);
+  const seen = new Set(personal.map((q) => q[0]));
+  const questions = [...personal, ...genericQuestions.filter((q) => !seen.has(q[0]))].slice(0, 5);
+  return {
+    version: ev.version, confidence: ev.confidence,
+    cycle: { median: ev.cycle.median, variation: ev.cycle.variation, cycles_per_year: ev.cycle.cycles_per_year, intervals: ev.cycle.intervals.slice(-6).map((x) => x.days), n: ev.cycle.n_intervals },
+    trends: ev.trends.filter((t) => t.previous).slice(0, 6).map((t) => ({ test: t.test_name, unit: t.unit, from: t.previous.value, to: t.latest.value, from_date: t.previous.date, to_date: t.latest.date, direction: t.direction, crossed: !!t.crossed_range })),
+    items, missing: ev.missing.slice(0, 6).map((m) => m.text), questions,
+    disclaimer: ev.disclaimer,
   };
 }
