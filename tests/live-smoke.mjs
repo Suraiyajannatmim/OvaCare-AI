@@ -28,7 +28,7 @@ await page.route('**/functions/v1/api/billing',async r=>{
  return r.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify(result)});
 });
 const guideRequests=[];
-await page.route('**/functions/v1/api/guide',async r=>{const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers,body:''});const body=r.request().postDataJSON();guideRequests.push(body);return r.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify({conversation_id:'synthetic',message:{content:"Synthetic education reply\n\n### খাবারের তালিকা\n\n| খাবার | উদাহরণ |\n| --- | --- |\n| **সকালের খাবার** | রুটি ও ডাল |\n| দুপুর | ভাত ও সবজি |\n\n### পরবর্তী পদক্ষেপ\n\n- **পরিকল্পনা** অনুসরণ করুন।\n- *ঐচ্ছিক* উদাহরণ।\n\n1. প্রথম ধাপ\n2. দ্বিতীয় ধাপ\n\n<script>window.__qaUnsafe=true</script>"},context_used:Object.keys(body.share||{}).filter(k=>body.share[k])})})});
+await page.route('**/functions/v1/api/guide',async r=>{const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers,body:''});const body=r.request().postDataJSON();guideRequests.push(body);return r.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify({conversation_id:'synthetic',message:{content:"Synthetic education reply\n\n### খাবারের তালিকা\n\n| খাবার | উদাহরণ |\n| --- | --- |\n| **সকালের খাবার** | রুটি ও ডাল |\n| দুপুর | ভাত ও সবজি |\n\n### পরবর্তী পদক্ষেপ\n\n- **পরিকল্পনা** অনুসরণ করুন।\n- *ঐচ্ছিক* উদাহরণ।\n\n1. প্রথম ধাপ\n2. দ্বিতীয় ধাপ\n\n<script>window.__qaUnsafe=true</script>",citations:[{ref:"K1",title:"WHO fact sheet: Polycystic ovary syndrome (2026)",url:"https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome"},{ref:"K2",title:"Untrusted host",url:"https://evil.example/x"}]},context_used:Object.keys(body.share||{}).filter(k=>body.share[k])})})});
 await page.route('**/functions/v1/api/meal-plan',async route=>{
  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};
  if(route.request().method()==='OPTIONS')return route.fulfill({status:200,headers,body:''});
@@ -211,6 +211,9 @@ try{
   await page.getByLabel('Your question').fill('What is hemoglobin?');await click('Send');await page.getByText('Synthetic education reply',{exact:true}).waitFor();
   await page.getByText('Context used: Health profile · Cycle history',{exact:true}).waitFor();
   const rendered=page.locator('.guide-markdown');
+  { const src=page.locator('.guide-sources').last();await src.locator('summary').click();
+    assert.equal(await src.getByRole('link',{name:/WHO fact sheet/}).getAttribute('href'),'https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome');
+    assert.equal(await src.getByRole('link',{name:'Untrusted host'}).count(),0,'non-allowlisted citation host must not become a link'); }
   await rendered.getByRole('heading',{name:'খাবারের তালিকা'}).waitFor();
   await rendered.getByRole('table').waitFor();
   assert.equal(await rendered.locator('thead th').count(),2);

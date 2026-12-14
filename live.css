@@ -265,3 +265,5 @@ body{background:var(--c-bg);color:var(--c-ink)}
 .evidence-disclaimer{font-size:12px}
 @media (max-width:640px){.evidence-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.evidence-head{flex-direction:column}}
 @media (prefers-reduced-motion:reduce){.evidence-bar{animation:none}}
+.guide-sources{margin-top:8px;font-size:13px}.guide-sources summary{cursor:pointer;color:var(--c-primary);font-weight:600}
+.guide-citations{margin:6px 0 0;padding-left:18px;line-height:1.5}.guide-citations a{color:var(--c-primary-strong)}

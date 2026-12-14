@@ -1,6 +1,7 @@
 import { admin, corsHeaders, fail, hasConsent, HttpError, json, quota, readJson, requireUser, userPlan, UUID_RE } from '../lib/http.ts';
 import { geminiGenerate, groqChat, ProviderError, selectModels } from '../lib/ai.ts';
 import { generate, triage, type Provider } from '../lib/orchestrator.ts';
+import { retrieve, referenceBlock, citationsFor, KB_VERSION } from '../core/knowledge.js';
 import { advisoryNote, assessSafety, sanitizeForPrompt, stripDosing, urgentNotice } from '../lib/safety.ts';
 
 const LANGS = ['en', 'bn', 'banglish'];
@@ -156,6 +157,9 @@ export async function handle(req: Request): Promise<Response> {
     const ctx = await buildContext(userId, share);
     const contextUsed=[...new Set([...ctx.used,...inherited])];
     const messages: any[] = [{ role: 'system', content: systemPrompt(lang, !!ctx.text) }];
+    // Retrieval-augmented grounding: reviewed knowledge snippets relevant to this question.
+    const kb = retrieve(message, 3);
+    if (kb.length) messages.push({ role: 'system', content: `<reference_knowledge version="${KB_VERSION}">\n${referenceBlock(kb)}\n</reference_knowledge>\nPrefer these references over general memory. When a sentence relies on one, cite it inline as [K1], [K2] etc. Never invent reference numbers. If the references do not cover the question, say what is uncertain.` });
     if (ctx.text) messages.push({ role: 'system', content: `<user_health_context>\n${ctx.text}\n</user_health_context>` });
     for (const h of (history || []).reverse()) messages.push({ role: h.role, content: h.content.slice(0, 3000) });
     messages.push({ role: 'user', content: message });
@@ -191,6 +195,9 @@ export async function handle(req: Request): Promise<Response> {
 
     reply = stripDosing(reply).slice(0, 7000);
     if (reply && safety.advisory) reply += '\n\n> ' + advisoryNote(lang);
+    const cited = citationsFor(reply, kb);
+    reply = cited.text;
+    if (cited.citations.length) reply += '\n\n' + (lang === 'bn' ? 'তথ্যসূত্র: ' : 'Sources: ') + cited.citations.map((c: { ref: string; title: string }) => `[${c.ref}] ${c.title}`).join(' · ');
     if (!reply) reply = lang === 'bn'
       ? 'ওষুধের পরিমাণ বা সেবনবিধি জানতে আপনার চিকিৎসক বা ফার্মাসিস্টের সঙ্গে কথা বলুন।'
       : lang === 'banglish' ? 'Oshudher dose ba kivabe niben, doctor ba pharmacist-er shathe kotha bolun.'
@@ -200,7 +207,7 @@ export async function handle(req: Request): Promise<Response> {
       context_used: contextUsed, safety_flag: urgent ? 'urgent' : 'none', generator,
     }).select('*').single();
     await db.from('ai_conversations').update({ updated_at: new Date().toISOString() }).eq('id', conversationId);
-    return json(req, { conversation_id: conversationId, message: am, context_used: contextUsed });
+    return json(req, { conversation_id: conversationId, message: { ...am, citations: cited.citations }, context_used: contextUsed, citations: cited.citations, grounding: { kb_version: KB_VERSION, retrieved: kb.map((k) => k.id) } });
   } catch (e) {
     if (userMsgId) await db.from('ai_messages').delete().eq('id', userMsgId);
     if (e instanceof HttpError) return fail(req, e.status, e.code, e.message);
