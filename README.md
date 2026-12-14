@@ -1,188 +1,155 @@
 # OvaCare AI
 
-**A women’s health companion for Bangladesh** — helping women understand their cycle, medical reports and the right next step for care, in English, বাংলা and Banglish.
+**A multilingual women's health companion for Bangladesh.** Understand menstrual and hormonal health, verify medical reports, track progress and prepare for conversations with clinicians — in English, বাংলা and Banglish.
 
 | | |
 |---|---|
 | Team | PandaBloom |
 | Competition | Aethermind 2026 National Innovation Challenge (BRAC University Computer Club) |
 | Track | Medical and Healthcare |
-| SDG alignment | SDG 3 — Good Health and Well-being, target 3.7 (universal access to sexual and reproductive health-care services, including information and education) |
-| Business model (proposed) | Freemium |
-| Live site | https://ovacare-ai-bd.vercel.app/ |
-
-## Technical differentiators
-
-- **Two-layer medical safety screen.** Instant EN / বাংলা / Banglish rules shared by guest, signed-in and server paths, plus a parallel AI triage check. It is measured on blind synthetic sets written by independent agents; see [Safety evaluation](docs/SAFETY_EVALUATION.md).
-- **PCOS / PMOS Evidence Profile.** Deterministic cycle statistics and verified-lab interpretation, with every observation tied to the 2023 International PCOS Guideline, FIGO 2018 or ADA 2026, and a list of tests and questions for the clinician. No diagnosis and no probability scores.
-- **Grounded AI Guide.** Answers draw on a curated, cited knowledge base, with links to the sources. Doses and medicine-change instructions are filtered out of every answer, and Groq → Gemini failover is automatic.
-- **Verify-first medical reports.** AI transcribes and the patient confirms. Only confirmed values reach charts, explanations or the AI.
-
-Architecture: [docs/AI_ARCHITECTURE.md](docs/AI_ARCHITECTURE.md) · Progress: [PROGRESS.md](PROGRESS.md)
+| SDG | SDG 3 — Good Health and Well-being, target 3.7 |
+| Business model | Proposed freemium with future institutional partnerships |
+| Competition demo | [Open OvaCare AI](https://ovacare-ai-bd-git-live-integration-suraiyajannatmim.vercel.app/live.html?demo=1) |
+| Integrated source | [live-integration](https://github.com/Suraiyajannatmim/OvaCare-AI/tree/live-integration) |
+| Original prototype | [Main website](https://ovacare-ai-bd.vercel.app/) |
 | License | MIT |
 
-![OvaCare home dashboard](docs/screenshots/home-desktop.png)
+> Research and competition MVP. OvaCare supports health education and care navigation; it does not diagnose, prescribe or replace a clinician. Use fictional records in demonstrations. Preview access may require Vercel authorization.
 
-## Problem
+## Problem and solution
 
-Women’s health information in Bangladesh is fragmented. Lab reports use unfamiliar terminology, menstrual and hormonal concerns often go unexplained, specialist care is concentrated in major cities, and most reliable material is written in English. Many women aged 18–35 — especially outside Dhaka — are left guessing what a result means or which doctor to see.
+Women in Bangladesh often face fragmented reproductive-health information, difficult medical terminology and limited access to specialist care. OvaCare brings report understanding, cycle tracking, multilingual guidance and appointment preparation into one connected experience. The intended audience includes women aged 18–35, especially users who prefer Bangla or Banglish and those outside major cities.
 
-## Proposed solution
+## What makes OvaCare different
 
-OvaCare AI connects the pieces into one calm, multilingual companion:
+- **Verify-first report intelligence:** AI extracts values; the patient checks them against the original report. Only confirmed values can enter clinical explanations and longitudinal charts. Deterministic code calculates the status against the printed reference range.
+- **PCOS / PMOS Evidence Profile:** deterministic cycle statistics, symptoms and verified lab trends, cited guideline observations, missing information and questions to discuss with a clinician. No diagnostic score or automated diagnosis.
+- **Grounded AI Guide:** retrieval from a small, team-written knowledge base, linked references, consent-scoped context and Groq-to-Gemini provider failover.
+- **Two-layer safety screening:** shared English, Bangla and Banglish rules plus a model-based check for signed-in requests. Emergency and crisis support is not a substitute for professional triage; detection can miss emergencies.
+- **Doctor Visit Summary:** patient-selected information, lab trends and evidence observations in bilingual PDF exports, with optional expiring, revocable sharing links.
 
-- **Understand** — plain-language explanations of lab reports, cycle patterns and common conditions such as PCOS and thyroid problems.
-- **Verify** — users confirm every value against their original report; explanations stay locked until all values match.
-- **Navigate** — the right specialist, in person or online, with appointment preparation and a care pathway for women outside major cities.
-- **Follow through** — report history, follow-up tests and reminders in one place.
+## Integrated application
 
-OvaCare is designed for understanding and navigation. It does not diagnose, prescribe or replace a clinician.
-
-## Target audience
-
-Women aged 18–35 in Bangladesh, particularly those with limited access to specialist healthcare, those who find medical terminology difficult, and those more comfortable in Bangla or Banglish.
-
-## SDG 3.7 alignment
-
-Target 3.7 calls for universal access to sexual and reproductive health information and education. OvaCare provides cycle education, PCOS and hormonal-health information, report explanations in Bangla, and clear routes to gynecology and primary care — including for women outside major cities.
-
-## Features (current frontend)
-
-| Area | Page | What it shows |
-|---|---|---|
-| Home dashboard | `index.html` | Greeting, cycle overview, daily mood check-in, quick actions, upcoming care, wellness and more tools |
-| Cycle tracker | `cycle.html` | Three sample months with period, spotting, estimated and selected states; day details; on-screen flow/symptom/mood logging; cycle history; when to see a doctor |
-| AI Guide | `chat.html`, `guide.js` | Predetermined sample conversations in English, Bangla and Banglish across six topics; consent example for sharing a report and cycle history; links to related tools |
-| Medical reports | `reports.html` | Upload area (interface only), six fictional reports, original printout beside a value-verification checklist (explanations stay locked until every value is confirmed as matching; mismatches are flagged on the checklist and the printout), results with units, reference intervals, range bars and English/Bangla explanations, doctor questions, next steps |
-| Report timeline | `timeline.html` | Hemoglobin, white cell and platelet trends with honest axes and reference bands, latest/previous/change, nine chronological report cards with filters |
-| Health assessment | `assessment.html` | Five-step questionnaire with progress, summary of the user’s own answers and an example care pathway (no scoring) |
-| PCOS assessment | `pcos.html` | How PCOS is diagnosed, symptom checklist grouped by topic (no scoring), tests to discuss, living with PCOS, myths and facts |
-| Find a doctor | `doctor.html` | Division, specialty and consultation filters over example listings, specialist guide, care pathway outside major cities, helplines, visit preparation checklist |
-| Nutrition & supplements | `supplements.html` | Balanced plate, six key nutrients with local foods, meal ideas, supplement safety |
-| Daily wellness | `wellness.html` | Water, sleep, movement and mood rings, on-screen check-in, weekly sleep chart, healthy habits |
-| Follow-up & checkups | `followup.html` | Overdue, due-today, upcoming and completed items, filters, mark as done, calendar, reminder form (preview only) |
-| Profile | `profile.html` | Example profile, health overview, language, reminders, privacy and AI Guide sharing, consent, accessibility (text size, reduce motion) |
-| Health hub | `health.html` | Grouped access to every health tool |
-
-`track.html` and `dashboard.html` redirect to the Cycle and Profile pages for older links.
-
-### Screenshots
-
-| | |
+| Area | Implementation |
 |---|---|
-| ![Cycle tracker](docs/screenshots/cycle-desktop.png) | ![AI Guide with sharing switched on](docs/screenshots/ai-guide-desktop.png) |
-| ![Medical reports](docs/screenshots/reports-desktop.png) | ![Verifying values against the original report](docs/screenshots/report-verify-desktop.png) |
-| ![Report timeline](docs/screenshots/timeline-desktop.png) | ![Health assessment](docs/screenshots/assessment-desktop.png) |
-| ![Find a doctor](docs/screenshots/doctor-desktop.png) | ![Nutrition and supplements](docs/screenshots/nutrition-desktop.png) |
-| ![Follow-up and checkups](docs/screenshots/followup-desktop.png) | |
+| Home and health analytics | Cycle overview, evidence profile, symptoms and care preparation |
+| Accounts and privacy | Supabase Auth, owner-scoped database access, consent controls |
+| Medical reports | Private uploads, AI extraction, human verification, explanation and history |
+| AI Guide | Live provider-backed answers for signed-in users, citation links, safety filtering |
+| Tracking | Cycle records, wellness logs, medication and follow-up schedules |
+| Doctor preparation | Directory, educational guidance, consented summary and sharing |
+| Mobile | Installable web app and Capacitor Android project; native reminders and PDF sharing implemented, device checks pending |
+| Subscription | Interactive demo checkout and simulated Plus access; no real payments |
+| Guest mode | Synthetic records for demonstrations; not equivalent to live authenticated AI |
 
-Mobile: [home](docs/screenshots/home-mobile.png) · [AI Guide in Bangla](docs/screenshots/ai-guide-mobile-bangla.png) · [report results](docs/screenshots/report-results-mobile.png) · [wellness](docs/screenshots/wellness-mobile.png) · [profile](docs/screenshots/profile-mobile.png)
+The original static HTML pages remain as design prototypes. The integrated application is served through `live.html` with `live.js` and `live.css`. The two experiences are not identical; the competition link above opens the integrated demo.
 
-## Current scope — static frontend only
+### Prototype design references
 
-Until the official development period opens (11 December 2026, 12:00 PM Bangladesh time), this repository contains **only a static frontend and documentation**, as required by the competition rules.
+The following screenshots illustrate the original design direction, not necessarily the latest integrated build.
 
-- HTML, CSS and SVG, plus presentation-only JavaScript (`prototype.js`, `guide.js`) for navigation, tabs, toggles, filters and predefined content.
-- All cycle data, reports, conversations, providers, schedules and profile details are **fictional and predetermined**. Values, explanations and status labels are written in advance, not calculated.
-- The AI Guide does not accept typed questions and is not connected to any AI model. Its consent switches illustrate a planned sharing control and share nothing.
-- The report upload, photo and camera options are interface elements only: no file is opened, read, uploaded, extracted (no OCR) or stored.
-- No backend, database, authentication, API calls, AI/ML models, analytics, cookies, browser storage, location services or notifications.
-- Anything a user selects or types (mood, logs, checklists, reminder previews, settings) exists only on screen and disappears on reload.
+| Dashboard | Cycle tracker |
+|---|---|
+| ![Original dashboard](docs/screenshots/home-desktop.png) | ![Original cycle tracker](docs/screenshots/cycle-desktop.png) |
 
-### File structure
+| Report review | AI Guide |
+|---|---|
+| ![Original report review](docs/screenshots/report-verify-desktop.png) | ![Original AI Guide](docs/screenshots/ai-guide-desktop.png) |
 
+## Architecture
+
+```mermaid
+flowchart TD
+  U[Web / PWA / Android] --> A[Supabase Auth]
+  U --> C[Shared deterministic core]
+  A --> E[Supabase Edge Function]
+  E --> D[(Postgres with RLS)]
+  E --> S[Private report storage]
+  E --> G[Groq and Gemini]
+  C --> P[Evidence profile and safety rules]
+  G --> V[Human verification and output filters]
+  V --> R[Verified observations and explanations]
+  R --> P
+  P --> H[Doctor Visit Summary]
 ```
-index.html            Home dashboard
-cycle.html            Cycle tracker
-chat.html, guide.js   AI Guide and its sample conversations
-health.html           Health hub
-reports.html          Medical reports
-timeline.html         Report timeline
-assessment.html       Health assessment
-pcos.html             PCOS assessment
-doctor.html           Find a doctor
-supplements.html      Nutrition & supplements
-wellness.html         Daily wellness
-followup.html         Follow-up & checkups
-profile.html          Profile and preferences
-styles.css            Shared design system (colours, type, components, responsive rules)
-prototype.js          Presentation-only interactions
-favicon.svg           Site icon
-docs/screenshots/     Screenshots used in this README
-```
 
-## Proposed future architecture (not implemented)
+- **Frontend:** HTML, CSS, JavaScript, shared ES modules, service worker.
+- **Backend:** Supabase Auth, PostgreSQL, private storage and Deno Edge Functions.
+- **AI:** Groq, Gemini, structured extraction, grounded retrieval and safety filters.
+- **Mobile:** Capacitor with native integrations.
+- **Deployment and QA:** GitHub Actions, Vercel preview, browser and unit tests.
 
-Planned for the official build window only, subject to the competition rules:
+See [AI architecture](docs/AI_ARCHITECTURE.md) for the detailed design.
 
-- Accounts with explicit, per-item consent controls and encrypted health records.
-- Report text extraction with mandatory user verification of every value before any explanation is shown.
-- A multilingual guide grounded in reviewed medical content, with safety checks and clear escalation to care.
-- Reminder scheduling and a verified directory of providers.
+## Verification and deployment
 
-None of this exists in the current code.
+Status as checked on 15 December 2026 (Bangladesh time), for application commit `eb9bb01`:
 
-## Running locally
+| Check | Result |
+|---|---|
+| Vercel integrated preview | READY |
+| Supabase Edge Function | API v15, ACTIVE; all eight changed backend files matched the application commit |
+| GitHub Actions frontend QA | Success |
+| GitHub Actions live QA Android | Success |
+| Historical live v14 report test | 8/8 values correct on one synthetic text report |
+| Historical live v14 account isolation | 16/16 checks passed |
+| Medication filter | 17/17 synthetic cases |
+| Second blind rules evaluation, first run | 70.5% recall; 92.5% precision; 93.1% specificity |
+| Provider outage testing | Mocked outages tested; live forced outage pending |
+| Physical Android testing | Pending |
 
-No build step or dependencies.
+The two blind datasets used different cases; their first-run scores are not a controlled before-and-after comparison. Later perfect scores followed tuning on those datasets and are regression results, not independent estimates. Combined rules-plus-AI screening has not been independently measured on live unseen cases. None of these tests establish clinical validation. The live v14 results do not by themselves verify v15 end to end.
+
+## Business model and impact
+
+Proposed free access to core education, tracking, safety guidance and the evidence profile; proposed Plus at BDT 199/month or BDT 1,999/year for additional analysis and convenience. Checkout is demonstration-only and collects no real payment credentials. Clinic, diagnostic-centre and institutional partnerships are proposed, not active. See the [business model and unit economics](docs/BUSINESS_MODEL.md) for assumptions, costs and sustainability analysis.
+
+OvaCare aligns with SDG 3.7 by improving access to reproductive-health information and care navigation in a familiar language. Social impact and willingness to pay remain to be validated with real users.
+
+## Run locally
+
+From the repository root on `live-integration`:
 
 ```bash
-python3 -m http.server 8000
-# open http://localhost:8000
+python -m http.server 8000
 ```
 
-Opening `index.html` directly in a browser also works.
+Open `http://localhost:8000/live.html?demo=1` for the synthetic guest experience. Live account features depend on the configured backend. Never commit API secrets, private health data or test credentials. Backend deployment requires authorized Supabase access.
 
-## Deploying on Vercel
+## Project structure
 
-1. Import the GitHub repository in Vercel.
-2. Framework preset: **Other**. Build command: none. Output directory: repository root.
-3. Deploy. Every push to the default branch redeploys automatically.
+```text
+live.html / live.js / live.css   Integrated web application
+live-sw.js / live.webmanifest   Installable web shell
+core/                           Shared safety, evidence and retrieval logic
+supabase/functions/api/         Edge Function and API routes
+supabase/migrations/            Database schema and policies
+mobile/                         Capacitor application and web bundler
+tests/                          Browser, unit, safety and database tests
+scripts/                        Core synchronization and cost modelling
+docs/                           Architecture, evaluation and business model
+.github/workflows/              Automated QA
+```
 
-## Design system
+## Safety, privacy and release gates
 
-- Colours: primary `#74518A`, secondary `#9874BB`, soft lavender `#EEE5F5`, soft pink `#F9E8E8`, background `#FAF7FB`, text `#30283B` / `#75687D`, border `#E9E0EF`. All text colour pairs meet WCAG AA contrast (4.5:1 or higher).
-- System fonts with Bangla fallbacks; no external font requests.
-- Hand-coded SVG line icons; emoji only for mood selection.
-- Desktop sidebar and mobile bottom tab bar; layouts tested at 360, 375, 390, 414, 768, 1024 and 1440 px.
+The system is educational and non-diagnostic. Medical report values must be confirmed by the patient. The AI is instructed and filtered to avoid treatment changes and medication instructions; these controls are imperfect. The signed-in application processes sensitive information under consent and access-control rules, unlike the original static prototype. Clinical content review, live v15 regression tests, wider unseen safety evaluation, security follow-up, and physical Android camera, notifications and sharing checks remain release gates. Use synthetic data for judging.
 
-## Accessibility
+## Documentation
 
-Skip link, visible focus styles, labelled controls, `aria-current` navigation, `aria-pressed`/`aria-checked` states, tab keyboard navigation, text alternatives for charts (including data tables), status shown with text and symbols rather than colour alone, touch targets of at least 44 px on mobile (inline text links excepted), and support for reduced motion.
+- [Development progress](PROGRESS.md)
+- [Earlier release status](PROJECT_STATUS.md)
+- [AI and safety architecture](docs/AI_ARCHITECTURE.md)
+- [Safety evaluation and limitations](docs/SAFETY_EVALUATION.md)
+- [Live backend test report (v14)](docs/LIVE_TEST_REPORT.md)
+- [Business model](docs/BUSINESS_MODEL.md)
 
-## Testing
+## Development history and AI usage disclosure
 
-Automated browser checks (Playwright with Chromium) cover every page at seven widths for horizontal overflow and script errors, unique IDs, working internal links and anchors, accessible names, absence of network/storage APIs and external resources, and each interactive feature (cycle navigation and logging, AI Guide topics, languages and consent states, report verification and language switching, timeline filters and test selector, assessment steps, PCOS checklist, doctor filters, nutrition tabs, water counter, follow-up filters and status changes, profile preferences).
+Team PandaBloom directed the concept, requirements, product decisions and review. ChatGPT (OpenAI) and Claude (Anthropic) assisted with design, coding, testing, documentation and pitch preparation.
 
-## AI usage disclosure
-
-Team PandaBloom directed the project concept, feature requirements, design decisions and final review. ChatGPT (OpenAI) and Claude (Anthropic) were used to assist with design, frontend coding, content, testing, documentation and pitch preparation.
-
-The current frontend uses no live AI service. Visuals are application screenshots and code-based SVG graphics, not AI-generated images.
-
-## Third-party tools and libraries
-
-- None at runtime. The site uses system fonts and makes no external requests.
-- Development and testing only: Playwright and Chromium (screenshots and automated checks), Python’s built-in HTTP server (local preview).
-
-## Medical safety
-
-- Content is educational and written to support conversations with clinicians, not replace them.
-- No diagnoses, risk scores, prescriptions or supplement doses.
-- Reference intervals are shown as the lab’s own and noted to vary between laboratories.
-- Questionnaires summarise the user’s own answers and never calculate risk; the PCOS page states that a checklist cannot confirm or rule out PCOS.
-- Urgent-care guidance appears wherever serious symptoms are discussed, including Bangladesh’s national emergency number (999) and the Shastho Batayon health helpline (16263).
-- Every page carries the notice: *“Illustrative health information and sample records. Not a substitute for professional medical advice.”*
-- The sample explanations should be reviewed by a qualified clinician before public use.
-
-## Privacy
-
-The current site cannot collect data: no form submits anywhere, nothing is stored, and there are no network calls. A future version would require explicit consent for each type of data shared with the AI Guide, as illustrated on the AI Guide and Profile pages.
-
-## Development history
-
-The repository was created on 24 November 2026. Earlier experiments included Groq and Gemini API integrations, OCR and Supabase before the official build period. Since commit `34201d1` (30 November 2026), the current source tree has been frontend-only. The team has discussed repository eligibility with an organizer. Original commits remain available on the [history archive branch](https://github.com/Suraiyajannatmim/OvaCare-AI/tree/history-original-imports-2026-12-04), retained during the 4 December commit-title cleanup.
+The repository was created on 24 November 2026. Earlier experiments included Groq, Gemini, OCR and Supabase before the official build period. The source tree at commit `34201d1` (30 November 2026) was frontend-only; subsequent integrated work is tracked separately on `live-integration`. The team has reported discussing repository eligibility with an organizer. Original commits are preserved in the [history archive](https://github.com/Suraiyajannatmim/OvaCare-AI/tree/history-original-imports-2026-12-04), retained during the 4 December commit-title cleanup. The organizer determines eligibility; this README does not assert approval.
 
 ## License
 
-MIT — see `LICENSE`.
+[MIT](LICENSE).
