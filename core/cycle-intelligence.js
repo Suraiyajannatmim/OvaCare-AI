@@ -43,6 +43,9 @@ function sd(a) {
 }
 
 const T = (en, bn) => ({ en, bn });
+const STATUS_EN = { low: 'below the printed range', high: 'above the printed range', in_range: 'within the printed range', unknown: 'unknown' };
+const STATUS_BN = { low: 'সীমার নিচে', high: 'সীমার উপরে', in_range: 'সীমার মধ্যে', unknown: 'অজানা' };
+const days = (n) => `${n} day${n === 1 ? '' : 's'}`;
 
 /** Cycle statistics from confirmed period start dates. */
 export function cycleStats(periods, today) {
@@ -127,7 +130,9 @@ export function labTrends(observations) {
   for (const [code, rows] of by) {
     rows.sort((a, b) => String(b.collection_date || '').localeCompare(String(a.collection_date || '')));
     const [latest, prev] = rows;
-    const status = (r) => r.range_status || (r.ref_high != null && r.v > r.ref_high ? 'high' : r.ref_low != null && r.v < r.ref_low ? 'low' : r.ref_low != null || r.ref_high != null ? 'in_range' : 'unknown');
+    // Database values are below/within/above (+ unknown); accept high/low/in_range too.
+    const MAP = { below: 'low', low: 'low', above: 'high', high: 'high', within: 'in_range', in_range: 'in_range', normal: 'in_range' };
+    const status = (r) => MAP[String(r.range_status || '').toLowerCase()] || (r.ref_high != null && r.v > r.ref_high ? 'high' : r.ref_low != null && r.v < r.ref_low ? 'low' : r.ref_low != null || r.ref_high != null ? 'in_range' : 'unknown');
     const t = {
       test_code: code, test_name: latest.test_name || code, unit: latest.unit || '', n: rows.length,
       latest: { value: latest.v, date: latest.collection_date || null, status: status(latest), ref_low: latest.ref_low ?? null, ref_high: latest.ref_high ?? null },
@@ -202,10 +207,10 @@ export function buildEvidenceProfile(input) {
     if (cycle.variation != null && cycle.n_intervals >= 3) {
       const limit = 9; // FIGO 2018: ≤7–9 days depending on age; the wider bound avoids over-flagging
       add({ id: 'cycle.variability', level: cycle.variation > limit ? 'attention' : 'info',
-        title: T(`Cycle-to-cycle variation: ${cycle.variation} days`, `চক্র থেকে চক্রে পার্থক্য: ${cycle.variation} দিন`),
+        title: T(`Cycle-to-cycle variation: ${days(cycle.variation)}`, `চক্র থেকে চক্রে পার্থক্য: ${cycle.variation} দিন`),
         detail: cycle.variation > limit
           ? T(`Your shortest and longest cycles differ by ${cycle.variation} days. FIGO describes a variation of up to about 7–9 days (depending on age) as regular.`, `আপনার সবচেয়ে ছোট ও বড় চক্রের পার্থক্য ${cycle.variation} দিন। FIGO বয়সভেদে প্রায় ৭–৯ দিন পর্যন্ত পার্থক্যকে নিয়মিত ধরে।`)
-          : T(`Your cycles vary by ${cycle.variation} days, within the up-to-7–9-day variation FIGO describes as regular.`, `আপনার চক্রের পার্থক্য ${cycle.variation} দিন, যা FIGO-র ৭–৯ দিনের নিয়মিত সীমার মধ্যে।`),
+          : T(`Your cycles vary by ${days(cycle.variation)}, within the up-to-7–9-day variation FIGO describes as regular.`, `আপনার চক্রের পার্থক্য ${cycle.variation} দিন, যা FIGO-র ৭–৯ দিনের নিয়মিত সীমার মধ্যে।`),
         why: `max-min = ${cycle.variation}`, sources: ['figo2018'] });
     }
     if (cycle.cycles_per_year != null && cycle.cycles_per_year < 8) {
@@ -277,7 +282,7 @@ export function buildEvidenceProfile(input) {
   // ---- trends that crossed the printed range ----
   for (const t of trends) {
     if (t.crossed_range) {
-      add({ id: 'trend.' + t.test_code, level: 'attention', title: T(`${t.test_name} moved from ${t.previous.status.replace('_', ' ')} to ${t.latest.status.replace('_', ' ')}`, `${t.test_name}: ${t.previous.status} থেকে ${t.latest.status}`),
+      add({ id: 'trend.' + t.test_code, level: 'attention', title: T(`${t.test_name} moved from ${STATUS_EN[t.previous.status]} to ${STATUS_EN[t.latest.status]}`, `${t.test_name}: ${STATUS_BN[t.previous.status]} থেকে ${STATUS_BN[t.latest.status]}`),
         detail: T(`${t.previous.value} → ${t.latest.value} ${t.unit} (${t.previous.date || '?'} → ${t.latest.date || '?'}). Ranges differ between labs; compare with your clinician.`, `${t.previous.value} → ${t.latest.value} ${t.unit}। ল্যাবভেদে সীমা আলাদা; চিকিৎসকের সঙ্গে মিলিয়ে দেখুন।`),
         why: 'two verified results, same unit, different range status', sources: [] });
     }

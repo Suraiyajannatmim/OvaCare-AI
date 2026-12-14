@@ -92,7 +92,7 @@ try{
  await sheet.waitFor();
  assert.equal(await sheet.getByText('Synthetic patient note',{exact:true}).count(),1);
  assert.equal(await sheet.locator('.visit-questions li').count(),5);
- assert.match(await sheet.innerText(),/32, 32, 33/);
+ assert.match(await sheet.innerText(),/98, 51, 65/); // demo cycle starts -226,-128,-77,-12 days
  assert.equal(await sheet.getByText('Symptoms / উপসর্গ',{exact:true}).count(),0,'excluded symptoms must not appear');
  assert.equal(await sheet.getByText('Current medication reminder names / বর্তমান ওষুধের রিমাইন্ডারে থাকা নাম',{exact:true}).count(),0,'excluded medications must not appear');
  assert.equal(await page.getByRole('button',{name:'Create 24-hour share link'}).count(),0,'guest must not create real shares');

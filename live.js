@@ -1,4 +1,5 @@
 import {assessSafety,urgentNotice,advisoryNote} from './core/safety-core.js';
+import {buildEvidenceProfile} from './core/cycle-intelligence.js';
 const URL='https://sghdlolcsnujxwchacoh.supabase.co', KEY="sb_publishable_q8NuJFb3Pl-07bZLQDAuIw_tHMLhTYc";
 
 /* Guest demo is a separate in-memory workspace. It never initializes Supabase
@@ -84,8 +85,9 @@ function createDemoWorkspace(){
  const copy=x=>JSON.parse(JSON.stringify(x)),row=(id,fields)=>({id,user_id:uid,created_at:now,updated_at:now,...fields});
  const profile={id:uid,display_name:'Demo user',date_of_birth:'2001-06-15',gender_identity:'female',contact_phone:'+8801000000000',height_cm:160,weight_kg:63.5,health_concerns:['PCOS','Irregular cycle'],care_condition_codes:['pcos'],care_confirmed_codes:['pcos'],care_context:'none',care_food_style:'mixed',meal_budget:'moderate',meal_avoid:[],meal_allergy_status:'none',onboarding_completed_at:now};
  const data={profiles:[profile],user_preferences:[row('preferences',{language:'en',notify_browser:false,notify_daily_tasks:false})],daily_logs:[],cycle_periods:[],care_tasks:[row('followup',{title:'Sample gynecology follow-up',kind:'appointment',due_at:new Date(Date.now()+3*86400000).toISOString(),remind_before_minutes:1440,status:'planned'})],reports:[],report_versions:[],extracted_values:[],observations:[],verifications:[],care_daily_checks:[row('done1',{log_date:today,task_code:'breakfast',completed:true})],medication_reminders:[],medication_checkins:[],ai_conversations:[],ai_messages:[],personal_meal_plans:[]};
- for(const start of [-109,-77,-45,-12])data.cycle_periods.push(row('period'+start,{start_date:day(start),end_date:day(start+4)}));
- for(let i=-27;i<=0;i++)if(i%2===0||i===0)data.daily_logs.push(row('log'+i,{log_date:day(i),mood:['good','okay','great','uneasy'][Math.abs(i/2)%4],sleep_hours:6.5+Math.abs(i%5)*.5,water_glasses:5+Math.abs(i%4),activity_minutes:10+Math.abs(i%5)*5,weight_kg:i%6===0?Number((63.5+Math.abs(i)*.035).toFixed(1)):null,symptoms:i%6===0?['Fatigue']:[],flow:i>=-12&&i<=-8?'medium':null,mood_context:[],mood_action_done:false}));
+ // Fictional PCOS-like pattern for the demo: long, variable cycles with one >90-day gap.
+ for(const start of [-330,-279,-226,-128,-77,-12])data.cycle_periods.push(row('period'+start,{start_date:day(start),end_date:day(start+4)}));
+ for(let i=-27;i<=0;i++)if(i%2===0||i===0)data.daily_logs.push(row('log'+i,{log_date:day(i),mood:['good','okay','great','uneasy'][Math.abs(i/2)%4],sleep_hours:6.5+Math.abs(i%5)*.5,water_glasses:5+Math.abs(i%4),activity_minutes:10+Math.abs(i%5)*5,weight_kg:i%6===0?Number((63.5+Math.abs(i)*.035).toFixed(1)):null,symptoms:i%6===0?['Fatigue']:i%4===0?['Acne','Unwanted hair growth']:[],flow:i>=-12&&i<=-8?'medium':null,mood_context:[],mood_action_done:false}));
  const reportDefs=[['cbc-old','Synthetic CBC · earlier',-65,'verified','11.2'],['cbc-new','Synthetic CBC · recent',-8,'verified','12.1'],['cbc-scan','Sample CBC to review',-1,'needs_review','12.1']];
  for(const [id,title,offset,state,hb] of reportDefs){
    const vid=id+'-v',ver=id+'-verified',date=day(offset);
@@ -741,7 +743,7 @@ pages.cycle=async()=>{
    const flowGroup=E('div',null,'segmented cycle-flow-options');
    function toggleFlow(){for(const b of flowGroup.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.value===flow))}
    for(const [v,l] of [['','Not logged'],['none','None'],['spotting','Spotting'],['light','Light'],['medium','Medium'],['heavy','Heavy']]){const b=button(l,()=>persist(selected,{flow:v||null}));b.dataset.value=v;flowGroup.append(b)}toggleFlow();
-   const symptomGroup=E('div',null,'toggle-chips');for(const item of [...new Set(['Cramps','Back pain','Headache','Bloating','Fatigue','Acne','Tender breasts','Cravings',...symptoms])]){const b=button(item,()=>{const updated=new Set(symptoms);if(updated.has(item))updated.delete(item);else{if(updated.size>=20)throw Error('Choose up to 20 symptoms.');updated.add(item)}return persist(selected,{symptoms:[...updated]})});b.setAttribute('aria-label',item);b.setAttribute('aria-pressed',String(symptoms.has(item)));symptomGroup.append(b)}
+   const symptomGroup=E('div',null,'toggle-chips');for(const item of [...new Set(['Cramps','Back pain','Headache','Bloating','Fatigue','Acne','Unwanted hair growth','Hair thinning','Tender breasts','Cravings',...symptoms])]){const b=button(item,()=>{const updated=new Set(symptoms);if(updated.has(item))updated.delete(item);else{if(updated.size>=20)throw Error('Choose up to 20 symptoms.');updated.add(item)}return persist(selected,{symptoms:[...updated]})});b.setAttribute('aria-label',item);b.setAttribute('aria-pressed',String(symptoms.has(item)));symptomGroup.append(b)}
    const moodGroup=E('div',null,'mini-moods');for(const [v,l,emoji] of moodOptions){const b=button(l,()=>persist(selected,{mood:mood===v?null:v,mood_context:[],mood_action:null,mood_action_done:false}));b.dataset.value=v;b.setAttribute('aria-label',l);b.setAttribute('aria-pressed',String(mood===v));b.replaceChildren(E('span',emoji),E('span',l));moodGroup.append(b)}
    const sleep=input('number',r.sleep_hours??''),water=input('number',r.water_glasses??''),movement=input('number',r.activity_minutes??'');for(const [e,max] of [[sleep,24],[water,40],[movement,1440]]){e.min=0;e.max=max;e.step=e===sleep?'0.5':'1';e.onchange=()=>{if(!e.checkValidity()){setSaving('Check the wellness value before saving.',true);return}const key=e===sleep?'sleep_hours':e===water?'water_glasses':'activity_minutes';persist(selected,{[key]:e.value===''?null:Number(e.value)})}}
    const notes=E('textarea');notes.value=r.notes||'';notes.maxLength=2000;notes.onchange=()=>persist(selected,{notes:notes.value||null});
@@ -1398,13 +1400,41 @@ function analyticsMedication(meds,checks,dates,now){
  for(const date of dates)for(const m of activeMeds(meds,date)){if(date===now&&String(m.reminder_time).slice(0,5)>currentTime)continue;const status=lookup.get(m.id+'|'+date);counts[status==='taken'?'taken':status==='skipped'?'skipped':'not_recorded']++}
  return counts
 }
+/* PCOS Evidence Intelligence panel — deterministic, cited, explainable (core/cycle-intelligence.js). */
+function evidencePanel(data,profile){
+ const bn=uiLanguage==='bn',L=o=>o?(bn?o.bn:o.en):'';
+ const ev=buildEvidenceProfile({periods:data.periods.rows,logs:data.logs.rows,observations:data.observations.rows,today:today(),
+  profile:{pregnant:profile?.care_context==='pregnancy_possible',yearsSinceMenarche:null}});
+ const levelName={discuss:bn?'চিকিৎসকের সঙ্গে আলোচনা':'Discuss with a clinician',attention:bn?'নজর রাখুন':'Keep an eye on',info:bn?'তথ্য':'For your information'};
+ const conf={good:bn?'পর্যাপ্ত তথ্য':'Good data',limited:bn?'সীমিত তথ্য':'Limited data',insufficient:bn?'অপর্যাপ্ত তথ্য':'Not enough data yet'}[ev.confidence];
+ const head=add(E('div',null,'evidence-head'),add(E('div'),E('p',bn?'PCOS এভিডেন্স প্রোফাইল':'PCOS EVIDENCE PROFILE','evidence-eyebrow'),E('h2',bn?'আপনার তথ্য কী বলছে':'What your records show')),E('span',conf,'evidence-conf evidence-conf-'+ev.confidence));
+ const c=ev.cycle,metrics=add(E('div',null,'analytics-mini-metrics evidence-metrics'),...[[c.median??'—',bn?'মধ্যমা চক্র (দিন)':'Median cycle (days)'],[c.variation??'—',bn?'চক্রের পার্থক্য (দিন)':'Cycle variation (days)'],[c.cycles_per_year??'—',bn?'বছরে মাসিক (আনুমানিক)':'Periods per year (est.)'],[c.days_since_last??'—',bn?'শেষ মাসিকের পর দিন':'Days since last period']].map(([v,t])=>add(E('div'),E('strong',String(v)),E('small',t))));
+ const chart=E('div',null,'evidence-chart');chart.setAttribute('role','img');
+ if(c.intervals.length){const max=Math.max(45,...c.intervals.map(x=>x.days));chart.setAttribute('aria-label',(bn?'চক্রের দৈর্ঘ্য: ':'Cycle lengths: ')+c.intervals.map(x=>x.days).join(', ')+(bn?' দিন':' days'));
+  const band=E('div',null,'evidence-band');band.style.bottom=(21/max*100)+'%';band.style.height=((35-21)/max*100)+'%';band.title=bn?'২১–৩৫ দিন':'21–35 days';chart.append(band);
+  for(const x of c.intervals.slice(-12)){const bar=E('span',null,'evidence-bar'+(x.days<21||x.days>35?' out':''));bar.style.height=Math.min(100,x.days/max*100)+'%';bar.title=x.from+' → '+x.to+': '+x.days+(bn?' দিন':' days');add(bar,E('em',String(x.days)));chart.append(bar)}
+ }else chart.append(E('p',bn?'চক্রের চার্ট দেখতে অন্তত ২টি মাসিকের শুরু লিখুন।':'Log at least two period start dates to see your cycle chart.','dash-muted'));
+ const list=E('div',null,'evidence-items');
+ for(const lvl of ['discuss','attention','info'])for(const it of ev.items.filter(i=>i.level===lvl)){
+  const why=add(E('details',null,'evidence-why'),E('summary',bn?'কেন দেখছি?':'Why am I seeing this?'),E('p',(bn?'নিয়ম: ':'Rule: ')+it.why,'dash-muted'));
+  for(const sid of it.sources){const src=ev.sources[sid];if(!src)continue;const a=E('a',src.title);a.href=src.url;a.target='_blank';a.rel='noopener';why.append(add(E('p',null,'evidence-src'),a))}
+  list.append(add(E('article',null,'evidence-item evidence-lvl-'+lvl),E('span',levelName[lvl],'evidence-level'),E('h3',L(it.title)),E('p',L(it.detail)),why));
+ }
+ if(!ev.items.length)list.append(E('p',bn?'এখনো দেখানোর মতো পর্যবেক্ষণ নেই।':'No observations yet. Keep logging periods and daily check-ins.','dash-muted'));
+ const discuss=ev.discuss.length?add(E('div',null,'evidence-discuss'),E('h3',bn?'পরের ভিজিটে যা জিজ্ঞেস করবেন':'Questions for your next visit'),add(E('ol'),...ev.discuss.map(d=>E('li',L(d.text)))),button(bn?'প্রশ্নগুলো কপি করুন':'Copy questions',async()=>{await navigator.clipboard?.writeText(ev.discuss.map((d,i)=>(i+1)+'. '+L(d.text)).join('\n'));notice(bn?'কপি হয়েছে।':'Copied.')})):null;
+ const missing=ev.missing.length?add(E('div',null,'evidence-missing'),E('h3',bn?'যে তথ্য নেই':'Missing information'),add(E('ul'),...ev.missing.map(m=>E('li',L(m.text))))):null;
+ const card=add(E('section',null,'card dash-card evidence-card'),head,metrics,chart,list);
+ if(discuss)card.append(discuss);if(missing)card.append(missing);
+ card.append(E('p',L(ev.disclaimer)+' · '+ev.version,'dash-muted evidence-disclaimer'));
+ return card;
+}
 async function analyticsRecords(){
  const uid=user.id;
  const sources=[['logs',()=>cycleRows('daily_logs','log_date')],['periods',()=>cycleRows('cycle_periods','start_date')],['meds',()=>careReminderRows()],['medChecks',()=>cycleRows('medication_checkins','log_date')],['checks',()=>cycleRows('care_daily_checks','log_date')],['reports',()=>cycleRows('reports','created_at')],['observations',()=>cycleRows('observations','collection_date')],['verifications',()=>cycleRows('verifications','verified_at')]];
  const result=await Promise.all(sources.map(async([key,load])=>{try{return [key,{ok:true,rows:await load()}]}catch{return [key,{ok:false,rows:[]}]}}));if(user?.id!==uid)throw Error('Session changed.');return Object.fromEntries(result)
 }
 pages.analytics=async()=>{
- const [data,billing]=await Promise.all([analyticsRecords(),getBilling().catch(()=>null)]),now=today(),root=E('div',null,'analytics-root'),panel=E('div',null,'analytics-grid');let days=30;
+ const [data,billing,profile]=await Promise.all([analyticsRecords(),getBilling().catch(()=>null),getProfile().catch(()=>null)]),now=today(),root=E('div',null,'analytics-root'),panel=E('div',null,'analytics-grid');let days=30;
  const filter=E('div',null,'analytics-periods');filter.setAttribute('role','group');filter.setAttribute('aria-label','Analytics date range');
  const datesLabel=E('p','','dash-muted');
  for(const n of [7,30,90]){const b=button(n+' days',()=>{if(n===90&&billing?.plan!=='plus'){notice('90-day insights are included in Plus.');open('subscription');return}days=n;render()});b.className='secondary';b.dataset.days=String(n);filter.append(b)}
@@ -1415,6 +1445,7 @@ pages.analytics=async()=>{
   datesLabel.textContent=dashDate(from)+' – '+dashDate(now);
   for(const b of filter.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.days===days));
   panel.replaceChildren();
+  if(data.logs.ok&&data.periods.ok&&data.observations.ok){try{panel.append(evidencePanel(data,profile))}catch(e){console.error('evidence',e)}}
   const logs=data.logs.rows.filter(l=>inRange(l.log_date));
   if(data.logs.ok){
    const moods=moodOptions.map(([key,title,emoji])=>({label:emoji+' '+title,value:logs.filter(l=>l.mood===key).length}));const n=moods.reduce((a,b)=>a+b.value,0);

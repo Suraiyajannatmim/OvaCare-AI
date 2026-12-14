@@ -20,6 +20,7 @@ jobs:
           node scripts/sync-core.mjs --check
           node tests/safety/evaluate.mjs --json safety-report.json
           node tests/core-unit.mjs
+          node tests/cycle-intelligence.test.mjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - name: Run browser smoke tests against synthetic service

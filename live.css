@@ -233,3 +233,35 @@ body{background:var(--c-bg);color:var(--c-ink)}
 .urgent-crisis .urgent-eyebrow{color:#5b4a8a}
 .urgent-crisis .urgent-call{background:#4b3f7a}
 .urgent-crisis .urgent-secondary,.urgent-crisis .urgent-nearby{border-color:#bdb3d9;color:#3d3266}
+/* ---------- PCOS Evidence Profile ---------- */
+.evidence-card{grid-column:1/-1;display:grid;gap:16px;border-top:3px solid var(--c-primary)}
+.evidence-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.evidence-head h2{margin:2px 0 0;font-size:1.3rem;color:var(--c-ink)}
+.evidence-eyebrow{margin:0;font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--c-primary)}
+.evidence-conf{flex:none;font-size:12px;font-weight:650;padding:5px 10px;border-radius:999px;background:var(--c-lavender);color:var(--c-primary-strong)}
+.evidence-conf-insufficient{background:#f4efe6;color:#6d5524}
+.evidence-conf-good{background:#e7f2ec;color:#265b3c}
+.evidence-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.evidence-metrics strong{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.evidence-chart{position:relative;display:flex;align-items:flex-end;gap:6px;height:120px;padding:8px 6px 18px;border-radius:12px;background:var(--c-lavender-2);overflow:hidden}
+.evidence-band{position:absolute;left:0;right:0;background:#75415f12;border-top:1px dashed #75415f55;border-bottom:1px dashed #75415f55;pointer-events:none}
+.evidence-bar{position:relative;flex:1;max-width:34px;min-width:10px;border-radius:6px 6px 2px 2px;background:var(--c-secondary);transform-origin:bottom;animation:evidence-grow .5s ease-out both}
+.evidence-bar.out{background:#b4533f}
+.evidence-bar em{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--c-muted)}
+@keyframes evidence-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.evidence-items{display:grid;gap:10px}
+.evidence-item{border:1px solid var(--c-line);border-left:4px solid var(--c-line-strong);border-radius:12px;padding:12px 14px;background:#fff}
+.evidence-item h3{margin:4px 0 4px;font-size:1rem}
+.evidence-item p{margin:0;line-height:1.5}
+.evidence-item.evidence-lvl-discuss{border-left-color:#b4533f}
+.evidence-item.evidence-lvl-attention{border-left-color:#c79a3b}
+.evidence-item.evidence-lvl-info{border-left-color:var(--c-secondary)}
+.evidence-level{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c-muted)}
+.evidence-why{margin-top:8px}.evidence-why summary{cursor:pointer;font-size:13px;color:var(--c-primary);font-weight:600}
+.evidence-src{font-size:12px;margin:4px 0 0}.evidence-src a{color:var(--c-primary-strong)}
+.evidence-discuss,.evidence-missing{border-radius:12px;padding:12px 14px;background:var(--c-lavender-2)}
+.evidence-discuss h3,.evidence-missing h3{margin:0 0 6px;font-size:.95rem}
+.evidence-discuss ol,.evidence-missing ul{margin:0 0 8px;padding-left:20px;line-height:1.5}
+.evidence-disclaimer{font-size:12px}
+@media (max-width:640px){.evidence-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.evidence-head{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){.evidence-bar{animation:none}}
