@@ -1,5 +1,6 @@
-
-# Test artifacts
-/*.png
-/*.pdf
+# Test artifacts written by tests/*.mjs
+/*-mobile.png
+/*-desktop.png
+/guest-visit-summary.pdf
 safety-report.json
+node_modules/
