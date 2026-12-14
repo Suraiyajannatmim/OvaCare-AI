@@ -679,10 +679,27 @@ pages.home=async()=>{
  if(!dueMeds.length&&!planned.length)nextCare.append(E('p',!dayData||!taskResult.ok?'Some reminder records could not be loaded.':'No pending care reminders found today.','dash-muted'),button('Plan follow-up',()=>open('care')));
  const quick=add(E('div',null,'home-quick'),dashAction('Scan a report','Medical records','report','reports'),dashAction('Ask OvaCare','Health education','chat','guide'),dashAction('Find a doctor','By neighborhood','profile','doctors'),dashAction('PCOS screening','Review symptoms','check','assessment'));const visitAction=visitSummaryButton();visitAction.classList.add('home-visit-action');visitAction.setAttribute('aria-label',tr('Doctor Visit Summary'));visitAction.replaceChildren(dashIcon('report'),add(E('span',null,'dash-action-copy'),E('strong',tr('Doctor Visit Summary')),E('small',tr('Bring your health history to your consultation'))),E('span','›','dash-chevron'));
  const more=add(E('details',null,'home-details'),E('summary',tr('More health details')),add(E('div',null,'home-expanded'),profile,wellness,carePlanOverview(p,dayProgress),moodHistory(logs,periods,date,logResult.ok,periodResult.ok),care,reportsCard,concerns,actions));
- const memberStrip=add(E('div',null,'home-membership billing-overview'),E('strong',membership?.plan==='plus'?'OvaCare Plus':membership?'OvaCare Free':'Membership unavailable'),membership?E('small',membership.usage.chat_used+' / '+membership.usage.chat_limit+' AI messages today'):null,button(membership?.plan==='plus'?'Manage subscription':'See plans',()=>open('subscription')));root.append(add(E('div',null,'home-priority'),cycleCard,mood,nextCare),add(E('section',null,'home-tools'),E('h2',tr('Your health tools')),quick,visitAction),memberStrip,more,E('p',tr('Educational support, not a diagnosis.'),'dash-footer'));
+ const memberStrip=add(E('div',null,'home-membership billing-overview'),E('strong',membership?.plan==='plus'?'OvaCare Plus':membership?'OvaCare Free':'Membership unavailable'),membership?E('small',membership.usage.chat_used+' / '+membership.usage.chat_limit+' AI messages today'):null,button(membership?.plan==='plus'?'Manage subscription':'See plans',()=>open('subscription')));const evCard=homeEvidenceCard(p,logs,periods,periodResult.ok&&logResult.ok);
+ root.append(add(E('div',null,'home-priority'),cycleCard,mood,add(E('div',null,'home-side'),nextCare,evCard)),add(E('section',null,'home-tools'),E('h2',tr('Your health tools')),quick,visitAction),memberStrip,more,E('p',tr('Educational support, not a diagnosis.'),'dash-footer'));
   return root
 };
 
+/* Home: compact view of the deterministic PCOS · PMOS evidence profile. Loads lab rows lazily. */
+function homeEvidenceCard(p,logs,periods,ok){
+ const bn=uiLanguage==='bn',L=o=>bn?o.bn:o.en,card=dashCard('Evidence profile','chart',E('p',bn?'আপনার তথ্য দেখা হচ্ছে…':'Reading your records…','dash-muted home-ev-loading'));card.classList.add('home-evidence');
+ if(!ok){card.replaceChildren(card.firstChild,E('p','Some records could not be loaded.','dash-muted'));return card}
+ (async()=>{let obs=[];try{obs=(await own('observations','collection_date')).filter(o=>o.kind==='lab')}catch{}
+  const ev=buildEvidenceProfile({periods,logs,observations:obs,today:today(),profile:{pregnant:p?.care_context==='pregnancy_possible'}});
+  const top=ev.items.filter(i=>i.level!=='info').slice(0,2),conf={good:bn?'পর্যাপ্ত তথ্য':'Good data',limited:bn?'সীমিত তথ্য':'Limited data',insufficient:bn?'আরও তথ্য দরকার':'Needs more data'}[ev.confidence];
+  const body=[add(E('div',null,'home-ev-head'),E('span',conf,'evidence-conf evidence-conf-'+ev.confidence),E('small',ev.cycle.median?((bn?'মধ্যমা চক্র ':'Median cycle ')+ev.cycle.median+(bn?' দিন':' days')):'','dash-muted'))];
+  if(top.length)body.push(add(E('ul',null,'home-ev-list'),...top.map(i=>E('li',L(i.title),'home-ev-'+i.level))));
+  else body.push(E('p',ev.items.length?(bn?'এখন আলোচনার মতো কিছু নেই।':'Nothing to discuss right now.'):(bn?'নিয়মিত লিখলে পর্যবেক্ষণ তৈরি হবে।':'Keep logging to build observations.'),'dash-muted'));
+  if(ev.discuss.length)body.push(E('p',(bn?'চিকিৎসকের জন্য ':'')+ev.discuss.length+(bn?'টি প্রশ্ন প্রস্তুত':(ev.discuss.length===1?' question ready for your doctor':' questions ready for your doctor')),'home-ev-questions'));
+  const go=button(bn?'এভিডেন্স প্রোফাইল দেখুন':'Open evidence profile',()=>open('analytics'));go.className='secondary';
+  card.querySelector('.home-ev-loading')?.replaceWith(...body,go);
+ })();
+ return card
+}
 const isPeriodFlow=f=>['light','medium','heavy'].includes(f);
 function recordedCycleEpisodes(logs,periods,date){
   const days=new Map(),end=dayNumber(date),explicit=new Set();
