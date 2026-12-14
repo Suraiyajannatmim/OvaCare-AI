@@ -228,3 +228,8 @@ body{background:var(--c-bg);color:var(--c-ink)}
 }
 @media(max-width:360px){.live-nav-mobile-more.is-open .live-nav-extra{gap:7px;padding:10px}.live-nav-extra .live-nav-item{font-size:11px}.home-quick .dash-action-copy strong{font-size:13px}.billing-price-card{padding:9px}}
 }
+/* Crisis-support variant: calmer palette than the red medical-emergency screen. */
+.urgent-dialog.urgent-crisis{background:#f6f4fb;color:#2f2748}
+.urgent-crisis .urgent-eyebrow{color:#5b4a8a}
+.urgent-crisis .urgent-call{background:#4b3f7a}
+.urgent-crisis .urgent-secondary,.urgent-crisis .urgent-nearby{border-color:#bdb3d9;color:#3d3266}

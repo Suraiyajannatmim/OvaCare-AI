@@ -2,7 +2,7 @@ name: OvaCare frontend QA
 on:
   push:
     branches: [live-integration]
-    paths: ['live*', 'tests/live-smoke.mjs', 'tests/live-guest.mjs', '.github/workflows/live-frontend-qa.yml']
+    paths: ['live*', 'core/**', 'supabase/functions/**', 'tests/**', 'scripts/**', '.github/workflows/live-frontend-qa.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Safety engine evaluation (synthetic sets) and core sync check
+        run: |
+          node scripts/sync-core.mjs --check
+          node tests/safety/evaluate.mjs --json safety-report.json
+          node tests/core-unit.mjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - name: Run browser smoke tests against synthetic service
@@ -24,6 +29,7 @@ jobs:
           for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8080/live.html >/dev/null && break; sleep 1; done
           node tests/live-smoke.mjs
           node tests/live-guest.mjs
+          node tests/live-safety.mjs
 
       - name: Upload dashboard screenshots
         if: always()
@@ -36,5 +42,6 @@ jobs:
             guest-home-mobile.png
             guest-visit-mobile.png
             guest-visit-summary.pdf
+            safety-report.json
           if-no-files-found: ignore
           retention-days: 7

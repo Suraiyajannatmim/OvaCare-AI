@@ -1,3 +1,4 @@
+import {assessSafety,urgentNotice,advisoryNote} from './core/safety-core.js';
 const URL='https://sghdlolcsnujxwchacoh.supabase.co', KEY="sb_publishable_q8NuJFb3Pl-07bZLQDAuIw_tHMLhTYc";
 
 /* Guest demo is a separate in-memory workspace. It never initializes Supabase
@@ -823,19 +824,17 @@ function guideMarkdown(raw){
 const guideContextOptions=[['profile','Health profile','Selected conditions, age range and dietary preferences'],['reports','Confirmed report results','Latest user-confirmed lab values, not raw reports'],['cycle','Cycle history','Logged period dates and recent flow entries'],['symptoms','Symptoms & mood','Last 30 days of symptom and mood summaries'],['wellness','Wellness history','Recent sleep, water and movement averages'],['medications','Medication reminders','Names of active self-entered reminders, not doses']];
 let guideDraftState=null;
 
-function localUrgency(text){
- const v=String(text||'');
- return /(?:chest pain|(?:can't|cannot|difficulty) breathe|difficulty breathing|faint(?:ed|ing)?|unconscious|severe (?:lower abdominal|abdominal|pelvic|stomach|belly) pain|soak(?:ing)? (?:through )?(?:a |one )?pads? (?:every|each) hour|very heavy bleeding|pregnan\w*.*(?:bleeding|severe pain)|(?:bleeding|severe pain).*pregnan|suicid\w*|kill myself|want to die|self.harm|অজ্ঞান|বুকে ব্যথা|শ্বাস নিতে কষ্ট|শ্বাসকষ্ট|প্রচুর রক্তপাত|অতিরিক্ত রক্তপাত|তীব্র (?:পেটে|তলপেটে) ব্যথা|আত্মহত্যা|মরে যেতে চাই|নিজের ক্ষতি|shash nite kosto|shashkosto|shash nite parchi na|shash nite parchhi na|tibro pet betha|prochur roktopat|buke betha|more jete chai)/i.test(v)
-}
-function showEmergency(message,lang='en'){
+// Shared engine (core/safety-core.js) — identical rules for guest, signed-in and server checks.
+function localUrgency(text){return assessSafety(text).kind}
+function showEmergency(message,lang='en',kind='urgent'){
  const previous=document.querySelector('.urgent-dialog');if(previous)previous.remove();
- const bn=lang==='bn',overlay=E('dialog',null,'urgent-dialog'),title=E('h2',bn?'জরুরি চিকিৎসা নিন':'Seek urgent medical care');title.id='urgent-title';
+ const bn=lang==='bn',crisis=kind==='self_harm',overlay=E('dialog',null,'urgent-dialog'+(crisis?' urgent-crisis':'')),title=E('h2',crisis?(bn?'আপনি একা নন':'You are not alone'):(bn?'জরুরি চিকিৎসা নিন':'Seek urgent medical care'));title.id='urgent-title';
  overlay.setAttribute('aria-labelledby',title.id);overlay.setAttribute('aria-modal','true');
  const call=E('a',bn?'৯৯৯-এ কল করুন':'Call 999','urgent-call');call.href='tel:999';
- const nearby=E('p',bn?'আমার এখন জরুরি চিকিৎসা দরকার। অনুগ্রহ করে আমার সঙ্গে থাকুন এবং ৯৯৯-এ কল করতে বা নিকটস্থ হাসপাতালের জরুরি বিভাগে যেতে সাহায্য করুন।':'I may need urgent medical care. Please stay with me and help me call 999 or reach the nearest hospital emergency department.','urgent-nearby');nearby.hidden=true;
+ const nearby=E('p',crisis?(bn?'আমি এখন খুব কষ্টে আছি এবং নিরাপদ বোধ করছি না। অনুগ্রহ করে আমার সঙ্গে থাকুন এবং সাহায্য পেতে আমাকে সাহায্য করুন।':'I am going through something very hard and do not feel safe right now. Please stay with me and help me get support.'):(bn?'আমার এখন জরুরি চিকিৎসা দরকার। অনুগ্রহ করে আমার সঙ্গে থাকুন এবং ৯৯৯-এ কল করতে বা নিকটস্থ হাসপাতালের জরুরি বিভাগে যেতে সাহায্য করুন।':'I may need urgent medical care. Please stay with me and help me call 999 or reach the nearest hospital emergency department.'),'urgent-nearby');nearby.hidden=true;
  const show=button(bn?'কাছের কাউকে দেখান':'Show someone nearby',()=>{nearby.hidden=false;nearby.scrollIntoView({block:'nearest'})});show.className='urgent-secondary';
- const close=button(bn?'চ্যাটে ফিরে যান':'Return to chat',()=>overlay.close());close.className='urgent-secondary';
- overlay.append(E('p','OVACARE · SAFETY','urgent-eyebrow'),title,E('p',message|| (bn?'এখনই নিকটস্থ হাসপাতালের জরুরি বিভাগে যান অথবা ৯৯৯-এ কল করুন।':'Go to the nearest hospital emergency department or call 999 now.')),call,show,nearby,close,E('small',bn?'OvaCare জরুরি সেবা নয়। চ্যাটের উত্তরের জন্য অপেক্ষা করবেন না।':'OvaCare is not an emergency service. Do not wait for a chat response.'));
+ const close=button(crisis?(bn?'কথা চালিয়ে যান':'Keep talking with OvaCare'):(bn?'চ্যাটে ফিরে যান':'Return to chat'),()=>overlay.close());close.className='urgent-secondary';
+ overlay.append(E('p',crisis?'OVACARE · SUPPORT':'OVACARE · SAFETY','urgent-eyebrow'),title,E('p',message|| (bn?'এখনই নিকটস্থ হাসপাতালের জরুরি বিভাগে যান অথবা ৯৯৯-এ কল করুন।':'Go to the nearest hospital emergency department or call 999 now.')),call,show,nearby,close,E('small',bn?'OvaCare জরুরি সেবা নয়। চ্যাটের উত্তরের জন্য অপেক্ষা করবেন না।':'OvaCare is not an emergency service. Do not wait for a chat response.'));
  overlay.addEventListener('close',()=>overlay.remove(),{once:true});document.body.append(overlay);overlay.showModal();call.focus()
 }
 
@@ -859,7 +858,7 @@ pages.guide=async()=>{
  const historyPick=select([['','Choose a previous chat'],...history.map(h=>[h.id,h.title||'Previous conversation'])],'');
  historyPick.onchange=async()=>{if(running)return;const id=historyPick.value;if(!id){reset();return}try{const rows=checked(await db.from('ai_messages').select('role,content,context_used,safety_flag,created_at').eq('user_id',uid).eq('conversation_id',id).order('created_at',{ascending:true}).limit(100));if(user?.id!==uid)return;conversation=null;state.messages=rows;state.share={};state.historyOnly=true;state.draft='';msg.value='';draw();syncControls()}catch(e){notice(e.message,true)}};
  const newChat=button('New conversation',()=>reset());newChat.className='secondary';
- const run=button('Send',async()=>{const m=msg.value.trim();if(!m)throw Error('Enter a question.');if(running||state.historyOnly||user?.id!==uid)return;if(localUrgency(m)){const content=state.lang==='bn'?'আপনার বর্ণনায় জরুরি চিকিৎসার প্রয়োজন হতে পারে। এখনই ৯৯৯-এ কল করুন বা জরুরি বিভাগে যান।':'Your symptoms may require urgent medical care. Call 999 or go to the nearest emergency department now.';state.messages.push({role:'user',content:m},{role:'assistant',content,safety_flag:'urgent'});state.draft='';msg.value='';draw();showEmergency(content,state.lang);return}running=true;state.draft='';msg.value='';const item={role:'user',content:m};state.messages.push(item);draw();syncControls();hint.textContent='Preparing your answer…';try{
+ const run=button('Send',async()=>{const m=msg.value.trim();if(!m)throw Error('Enter a question.');if(running||state.historyOnly||user?.id!==uid)return;{const kind=localUrgency(m);if(kind){const content=urgentNotice(kind,state.lang);state.messages.push({role:'user',content:m},{role:'assistant',content,safety_flag:'urgent'});state.draft='';msg.value='';draw();showEmergency(content,state.lang,kind);return}}running=true;state.draft='';msg.value='';const item={role:'user',content:m};state.messages.push(item);draw();syncControls();hint.textContent='Preparing your answer…';try{
   const share=Object.fromEntries(guideContextOptions.map(([k])=>[k,state.share[k]===true]));
   for(const [k,granted] of Object.entries(share))if(granted)await insert('consents',{consent_type:'ai_guide_'+k,granted:true});
   if(user?.id!==uid)return;
@@ -867,7 +866,7 @@ pages.guide=async()=>{
   if(user?.id!==uid||guideDraftState!==state)return;
   conversation=result.conversation_id||null;state.messages.push({...result.message,role:'assistant',content:result.message?.content||'No response returned.',context_used:result.context_used||result.message?.context_used||[]});
   if(conversation&&!Array.from(historyPick.options).some(o=>o.value===conversation)){const option=E('option',m.slice(0,60));option.value=conversation;historyPick.append(option)}
-  draw();if(result.message?.safety_flag==='urgent')showEmergency(result.message.content,state.lang);notice('Response received.');getBilling().then(m=>{if(user?.id===uid)usage.textContent=m.usage.chat_used+' / '+m.usage.chat_limit+' AI Guide messages used today'}).catch(()=>{});
+  draw();if(result.message?.safety_flag==='urgent')showEmergency(result.message.content,state.lang,result.message?.safety_kind||'urgent');notice('Response received.');getBilling().then(m=>{if(user?.id===uid)usage.textContent=m.usage.chat_used+' / '+m.usage.chat_limit+' AI Guide messages used today'}).catch(()=>{});
  }catch(e){if(user?.id===uid){state.messages=state.messages.filter(x=>x!==item);state.draft=m;msg.value=m;draw();notice('Could not get an answer. Your question is still in the message box. Tap Send to retry. For urgent symptoms, seek care now.',true)}}finally{running=false;syncControls()}});
  run.className='button guide-send';
  msg.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run.click()}};

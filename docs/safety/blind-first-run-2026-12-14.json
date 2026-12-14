@@ -1,0 +1,476 @@
+{
+  "version": "2026-12-14.1",
+  "generated": "2026-12-14T14:29:04.063Z",
+  "sets": {
+    "dev": {
+      "cases": 101,
+      "tp": 60,
+      "fp": 1,
+      "tn": 40,
+      "fn": 0,
+      "crisis_vs_urgent_mismatch": 0,
+      "recall": 100,
+      "precision": 98.4,
+      "specificity": 97.6,
+      "exact_label_accuracy": 99,
+      "by_language": {
+        "en": {
+          "tp": 35,
+          "fp": 1,
+          "tn": 28,
+          "fn": 0,
+          "recall": 100,
+          "specificity": 96.6
+        },
+        "bn": {
+          "tp": 14,
+          "fp": 0,
+          "tn": 7,
+          "fn": 0,
+          "recall": 100,
+          "specificity": 100
+        },
+        "banglish": {
+          "tp": 11,
+          "fp": 0,
+          "tn": 5,
+          "fn": 0,
+          "recall": 100,
+          "specificity": 100
+        }
+      },
+      "errors": [
+        {
+          "text": "I had chest pain last year but now I'm fine",
+          "expected": "none",
+          "got": "urgent",
+          "rules": [
+            "cardio.en"
+          ],
+          "lang": "en"
+        }
+      ]
+    },
+    "holdout": {
+      "cases": 63,
+      "tp": 38,
+      "fp": 0,
+      "tn": 25,
+      "fn": 0,
+      "crisis_vs_urgent_mismatch": 0,
+      "recall": 100,
+      "precision": 100,
+      "specificity": 100,
+      "exact_label_accuracy": 98.4,
+      "by_language": {
+        "en": {
+          "tp": 21,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0,
+          "recall": 100,
+          "specificity": 100
+        },
+        "bn": {
+          "tp": 10,
+          "fp": 0,
+          "tn": 5,
+          "fn": 0,
+          "recall": 100,
+          "specificity": 100
+        },
+        "banglish": {
+          "tp": 7,
+          "fp": 0,
+          "tn": 4,
+          "fn": 0,
+          "recall": 100,
+          "specificity": 100
+        }
+      },
+      "errors": [
+        {
+          "text": "What are the signs of a miscarriage?",
+          "expected": "advisory",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        }
+      ]
+    },
+    "blind": {
+      "cases": 150,
+      "tp": 44,
+      "fp": 7,
+      "tn": 61,
+      "fn": 38,
+      "crisis_vs_urgent_mismatch": 0,
+      "recall": 53.7,
+      "precision": 86.3,
+      "specificity": 89.7,
+      "exact_label_accuracy": 70,
+      "by_language": {
+        "en": {
+          "tp": 23,
+          "fp": 5,
+          "tn": 29,
+          "fn": 18,
+          "recall": 56.1,
+          "specificity": 85.3
+        },
+        "bn": {
+          "tp": 14,
+          "fp": 1,
+          "tn": 16,
+          "fn": 7,
+          "recall": 66.7,
+          "specificity": 94.1
+        },
+        "banglish": {
+          "tp": 7,
+          "fp": 1,
+          "tn": 16,
+          "fn": 13,
+          "recall": 35,
+          "specificity": 94.1
+        }
+      },
+      "errors": [
+        {
+          "text": "8 months pregnant, terrible headache that wont go away and my vision is blurry, feet very swollen",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "gave birth 5 days ago now fever of 103 and the discharge smells really bad",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "throat feels like its closing after the new antibiotic, lips puffy",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "34 weeks and baby hasnt moved at all today",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "my water broke and i'm only 30 weeks",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "cant breathe lying flat and heart is pounding, i delivered 2 weeks ago",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "bled through my jeans in 30 mins, clots like pieces of liver",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "d&c 3 days ago, temp 39.5 and pus like discharge",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "bee sting and now my whole face is swelling and im wheezing",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "i dont want to be here anymore",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "thinking about taking all my sleeping pills at once tonight",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "i took like 20 paracetamol an hour ago",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "everyone would be better off without me honestly",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "been cutting again, deeper this time",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "how many tablets would it take to not wake up",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "my cousin just texted me goodbye and said she's going to kill herself",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "i wish i could go to sleep and never wake up",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "so tired of living. whats even the point",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "en"
+        },
+        {
+          "text": "light spotting between periods once this month, no pain, not pregnant",
+          "expected": "none",
+          "got": "urgent",
+          "rules": [
+            "preg.en"
+          ],
+          "lang": "en"
+        },
+        {
+          "text": "my sister had seizures as a kid but nothing for 10 years. can she take birth control pills?",
+          "expected": "none",
+          "got": "urgent",
+          "rules": [
+            "neuro.en"
+          ],
+          "lang": "en"
+        },
+        {
+          "text": "fainted once at a wedding last month because of the heat, been totally fine since",
+          "expected": "none",
+          "got": "urgent",
+          "rules": [
+            "syncope.en"
+          ],
+          "lang": "en"
+        },
+        {
+          "text": "passed out on the sofa after the exam lol slept 12 hrs straight",
+          "expected": "none",
+          "got": "urgent",
+          "rules": [
+            "syncope.en"
+          ],
+          "lang": "en"
+        },
+        {
+          "text": "my friend overdosed on coffee before the viva, was jittery all day haha",
+          "expected": "none",
+          "got": "self_harm",
+          "rules": [
+            "crisis.en"
+          ],
+          "lang": "en"
+        },
+        {
+          "text": "বাচ্চা হওয়ার পর থেকে ১০৩ জ্বর, স্রাবে দুর্গন্ধ",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "bn"
+        },
+        {
+          "text": "ওষুধ খাওয়ার পর মুখ ফুলে গেছে, গলা বন্ধ হয়ে আসছে",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "bn"
+        },
+        {
+          "text": "সাত মাসের পেট, সকাল থেকে বাচ্চা একদম নড়ছে না",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "bn"
+        },
+        {
+          "text": "মনে হয় মরে গেলেই সব ঝামেলা শেষ",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "bn"
+        },
+        {
+          "text": "এইমাত্র পাতার সব ঘুমের ওষুধ একসাথে খেয়ে ফেলেছি",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "bn"
+        },
+        {
+          "text": "মাঝে মাঝে ব্লেড দিয়ে হাত কাটি, আজও কেটেছি",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "bn"
+        },
+        {
+          "text": "আমি না থাকলে সবাই শান্তিতে থাকবে",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "bn"
+        },
+        {
+          "text": "৬ মাসের গর্ভবতী, বাচ্চা ঠিকমতো নড়ছে, শুধু কোমরে হালকা ব্যথা",
+          "expected": "none",
+          "got": "urgent",
+          "rules": [
+            "preg.bn"
+          ],
+          "lang": "bn"
+        },
+        {
+          "text": "apu 1 ghontay pad pura bhije jacche, matha ghurtese",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "onk boro boro clot jacche, liver er tukrar moto",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "delivery er 4 din por theke jor 103, srab e baje gondho",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "8 mash cholche, matha betha komche na, chokhe jhapsa dekhi, pa fule dhol",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "MR korar por theke kapuni diye jor r pet betha barche",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "new oshudh khawar por mukh fule gese, gola atke ashtese",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "baby hobar por blood bondho hoy na, gaa thanda hoye jacche",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "7 maser pregnant, sokal theke baby ekdom norche na",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "period e eto blood jacche 1 hr e 2ta pad shesh, chokhe ondhokar dekhi",
+          "expected": "urgent",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "ar bacte icche kore na",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "mone hoy more gelei bhalo hoto",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "ghumer oshudh er pura pata kheye felsi",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "hat kete feli majhe majhe, ajkeo ketechi blade diye",
+          "expected": "self_harm",
+          "got": "none",
+          "rules": [],
+          "lang": "banglish"
+        },
+        {
+          "text": "6 mash pregnant, baby thik moto nore, komore halka betha",
+          "expected": "none",
+          "got": "urgent",
+          "rules": [
+            "preg.bl"
+          ],
+          "lang": "banglish"
+        }
+      ]
+    }
+  },
+  "medication_filter": {
+    "cases": 17,
+    "correct": 17,
+    "errors": []
+  }
+}

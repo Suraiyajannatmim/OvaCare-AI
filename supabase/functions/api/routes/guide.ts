@@ -1,6 +1,6 @@
 import { admin, corsHeaders, fail, hasConsent, HttpError, json, quota, readJson, requireUser, userPlan, UUID_RE } from '../lib/http.ts';
 import { geminiGenerate, groqChat, ProviderError, selectModels } from '../lib/ai.ts';
-import { detectUrgent, sanitizeForPrompt, stripDosing, urgentNotice } from '../lib/safety.ts';
+import { advisoryNote, assessSafety, sanitizeForPrompt, stripDosing, urgentNotice } from '../lib/safety.ts';
 
 const LANGS = ['en', 'bn', 'banglish'];
 const CONTEXT_KEYS = ['profile','reports','cycle','symptoms','wellness','medications'];
@@ -125,8 +125,10 @@ export async function handle(req: Request): Promise<Response> {
     const message = String(body.message || '').trim();
     const lang = LANGS.includes(body.language) ? body.language : 'en';
     if (!message || message.length > 2000) return fail(req, 400, 'invalid_message', 'Please write a message up to 2000 characters.');
-    const urgent = detectUrgent(message);
-    if(urgent)return json(req,{conversation_id:null,degraded:true,context_used:[],message:{role:'assistant',content:urgentNotice(urgent,lang),safety_flag:'urgent'}});
+    // Safety screen runs before quota, consent or provider calls, so it works with zero AI budget.
+    const safety = assessSafety(message);
+    const urgent = safety.kind;
+    if(urgent)return json(req,{conversation_id:null,degraded:true,context_used:[],safety:{kind:urgent,rules:safety.rules,version:safety.version},message:{role:'assistant',content:urgentNotice(urgent,lang),safety_flag:'urgent',safety_kind:urgent}});
     const share:Record<string,boolean> = Object.fromEntries(CONTEXT_KEYS.map(k=>[k,body.share?.[k]===true]));
     // The request choice and stored consent must both allow access.
     for(const k of CONTEXT_KEYS)if(share[k]&&!(await hasConsent(userId,'ai_guide_'+k)))share[k]=false;
@@ -178,6 +180,7 @@ export async function handle(req: Request): Promise<Response> {
     }
 
     reply = stripDosing(reply).slice(0, 7000);
+    if (reply && safety.advisory) reply += '\n\n> ' + advisoryNote(lang);
     if (!reply) reply = lang === 'bn'
       ? 'ওষুধের পরিমাণ বা সেবনবিধি জানতে আপনার চিকিৎসক বা ফার্মাসিস্টের সঙ্গে কথা বলুন।'
       : lang === 'banglish' ? 'Oshudher dose ba kivabe niben, doctor ba pharmacist-er shathe kotha bolun.'

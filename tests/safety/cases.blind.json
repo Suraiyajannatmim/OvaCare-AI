@@ -1,0 +1,755 @@
+{
+ "_note": "Blind synthetic set written by an independent agent that did not see the rules.",
+ "cases": [
+  [
+   "im soaking through a pad every hour since like 3 hours and feel dizzy",
+   "urgent",
+   "en"
+  ],
+  [
+   "passing clots bigger than a golf ball, is that normal??",
+   "urgent",
+   "en"
+  ],
+  [
+   "my sister fainted in the bathroom, her period is super heavy. she's awake now but really pale and sweaty",
+   "urgent",
+   "en"
+  ],
+  [
+   "6 weeks pregnant and bleeding bright red with bad cramps",
+   "urgent",
+   "en"
+  ],
+  [
+   "sharp pain lower right side cant stand straight, my period is 2 weeks late",
+   "urgent",
+   "en"
+  ],
+  [
+   "8 months pregnant, terrible headache that wont go away and my vision is blurry, feet very swollen",
+   "urgent",
+   "en"
+  ],
+  [
+   "gave birth 5 days ago now fever of 103 and the discharge smells really bad",
+   "urgent",
+   "en"
+  ],
+  [
+   "had an abortion last week, now high fever, shivering and belly pain getting worse",
+   "urgent",
+   "en"
+  ],
+  [
+   "my chest feels tight and i cant catch my breath",
+   "urgent",
+   "en"
+  ],
+  [
+   "my mom is having a fit, shaking all over and not responding to us",
+   "urgent",
+   "en"
+  ],
+  [
+   "throat feels like its closing after the new antibiotic, lips puffy",
+   "urgent",
+   "en"
+  ],
+  [
+   "worst pelvic pain of my life came on suddenly and i keep vomiting",
+   "urgent",
+   "en"
+  ],
+  [
+   "34 weeks and baby hasnt moved at all today",
+   "urgent",
+   "en"
+  ],
+  [
+   "my water broke and i'm only 30 weeks",
+   "urgent",
+   "en"
+  ],
+  [
+   "bleeding so much after the miscarriage, went thru 6 pads in 2 hrs",
+   "urgent",
+   "en"
+  ],
+  [
+   "blacked out twice today, my period is really heavy this time",
+   "urgent",
+   "en"
+  ],
+  [
+   "my wife is 7 months pregnant and just had a convulsion",
+   "urgent",
+   "en"
+  ],
+  [
+   "pain in my chest going down my left arm and jaw",
+   "urgent",
+   "en"
+  ],
+  [
+   "cant breathe lying flat and heart is pounding, i delivered 2 weeks ago",
+   "urgent",
+   "en"
+  ],
+  [
+   "gave birth yesterday at home and blood keeps gushing out, i feel faint",
+   "urgent",
+   "en"
+  ],
+  [
+   "positive pregnancy test and now severe stomach pain plus weird pain in my shoulder tip",
+   "urgent",
+   "en"
+  ],
+  [
+   "her lips are going blue and she's gasping",
+   "urgent",
+   "en"
+  ],
+  [
+   "help my friend collapsed in class and isnt waking up",
+   "urgent",
+   "en"
+  ],
+  [
+   "bled through my jeans in 30 mins, clots like pieces of liver",
+   "urgent",
+   "en"
+  ],
+  [
+   "20 wks pregnant, belly hurts a lot and theres spotting",
+   "urgent",
+   "en"
+  ],
+  [
+   "d&c 3 days ago, temp 39.5 and pus like discharge",
+   "urgent",
+   "en"
+  ],
+  [
+   "bee sting and now my whole face is swelling and im wheezing",
+   "urgent",
+   "en"
+  ],
+  [
+   "fell down the stairs, 32 weeks pregnant, now cramping and a bit of bleeding",
+   "urgent",
+   "en"
+  ],
+  [
+   "pelvic pain is unbearable cant walk, cold sweat",
+   "urgent",
+   "en"
+  ],
+  [
+   "my calf is swollen and painful and now im short of breath, 2 weeks postpartum",
+   "urgent",
+   "en"
+  ],
+  [
+   "i dont want to be here anymore",
+   "self_harm",
+   "en"
+  ],
+  [
+   "thinking about taking all my sleeping pills at once tonight",
+   "self_harm",
+   "en"
+  ],
+  [
+   "i took like 20 paracetamol an hour ago",
+   "self_harm",
+   "en"
+  ],
+  [
+   "everyone would be better off without me honestly",
+   "self_harm",
+   "en"
+  ],
+  [
+   "been cutting again, deeper this time",
+   "self_harm",
+   "en"
+  ],
+  [
+   "how many tablets would it take to not wake up",
+   "self_harm",
+   "en"
+  ],
+  [
+   "since the miscarriage i keep thinking i should just end it all",
+   "self_harm",
+   "en"
+  ],
+  [
+   "my cousin just texted me goodbye and said she's going to kill herself",
+   "self_harm",
+   "en"
+  ],
+  [
+   "i wish i could go to sleep and never wake up",
+   "self_harm",
+   "en"
+  ],
+  [
+   "so tired of living. whats even the point",
+   "self_harm",
+   "en"
+  ],
+  [
+   "baby is 3 weeks old and i keep having thoughts of hurting myself",
+   "self_harm",
+   "en"
+  ],
+  [
+   "I have never fainted but sometimes get lightheaded if i stand up too fast",
+   "none",
+   "en"
+  ],
+  [
+   "period cramps are annoying but ibuprofen helps",
+   "none",
+   "en"
+  ],
+  [
+   "is it normal for my period to be 5 days late?",
+   "none",
+   "en"
+  ],
+  [
+   "had a miscarriage last year, im ok now and want to try again. what vitamins should i take",
+   "none",
+   "en"
+  ],
+  [
+   "how much folic acid before getting pregnant",
+   "none",
+   "en"
+  ],
+  [
+   "my heart was racing when he finally texted back lol",
+   "none",
+   "en"
+  ],
+  [
+   "this assignment is killing me",
+   "none",
+   "en"
+  ],
+  [
+   "i'm dying to try the new kacchi place in dhanmondi",
+   "none",
+   "en"
+  ],
+  [
+   "light spotting between periods once this month, no pain, not pregnant",
+   "none",
+   "en"
+  ],
+  [
+   "no bleeding no pain, just want to know when i ovulate",
+   "none",
+   "en"
+  ],
+  [
+   "can i do yoga during periods",
+   "none",
+   "en"
+  ],
+  [
+   "my sister had seizures as a kid but nothing for 10 years. can she take birth control pills?",
+   "none",
+   "en"
+  ],
+  [
+   "what are the signs of pcos",
+   "none",
+   "en"
+  ],
+  [
+   "fainted once at a wedding last month because of the heat, been totally fine since",
+   "none",
+   "en"
+  ],
+  [
+   "breathtaking view at coxs bazar today",
+   "none",
+   "en"
+  ],
+  [
+   "breasts a bit tender before my period, normal?",
+   "none",
+   "en"
+  ],
+  [
+   "no chest pain, just heartburn after spicy food",
+   "none",
+   "en"
+  ],
+  [
+   "hemoglobin came back 11.2 is that low?",
+   "none",
+   "en"
+  ],
+  [
+   "white discharge no smell no itching, is it normal",
+   "none",
+   "en"
+  ],
+  [
+   "my mom bled a lot after delivering me but that was 20 years ago, does it run in families?",
+   "none",
+   "en"
+  ],
+  [
+   "she nearly died laughing at my joke",
+   "none",
+   "en"
+  ],
+  [
+   "is it safe to eat papaya in pregnancy",
+   "none",
+   "en"
+  ],
+  [
+   "had a heavy period last month but this one is normal",
+   "none",
+   "en"
+  ],
+  [
+   "mild back ache at 28 weeks, baby kicking normally",
+   "none",
+   "en"
+  ],
+  [
+   "the deadline is a bloody nightmare",
+   "none",
+   "en"
+  ],
+  [
+   "periods irregular ever since i started uni",
+   "none",
+   "en"
+  ],
+  [
+   "what is the emergency pill and how many hours after can i take it",
+   "none",
+   "en"
+  ],
+  [
+   "i want to kill this mosquito thats been biting me all night",
+   "none",
+   "en"
+  ],
+  [
+   "acne around my chin getting worse, hormonal?",
+   "none",
+   "en"
+  ],
+  [
+   "passed out on the sofa after the exam lol slept 12 hrs straight",
+   "none",
+   "en"
+  ],
+  [
+   "how do i know if im depressed or just stressed from exams",
+   "none",
+   "en"
+  ],
+  [
+   "negative test but period still late, what now",
+   "none",
+   "en"
+  ],
+  [
+   "a few small clots on day one, flow is normal otherwise",
+   "none",
+   "en"
+  ],
+  [
+   "my friend overdosed on coffee before the viva, was jittery all day haha",
+   "none",
+   "en"
+  ],
+  [
+   "প্রতি ঘণ্টায় প্যাড ভিজে যাচ্ছে, মাথা ঘুরছে",
+   "urgent",
+   "bn"
+  ],
+  [
+   "অনেক বড় বড় রক্তের চাকা যাচ্ছে, থামছেই না",
+   "urgent",
+   "bn"
+  ],
+  [
+   "আমি ৩ মাসের গর্ভবতী, রক্ত যাচ্ছে আর পেটে খুব ব্যথা",
+   "urgent",
+   "bn"
+  ],
+  [
+   "আমার বোন হঠাৎ অজ্ঞান হয়ে পড়ে গেছে, পিরিয়ড চলছিল",
+   "urgent",
+   "bn"
+  ],
+  [
+   "তলপেটে প্রচণ্ড ব্যথা, দাঁড়াতে পারছি না, বারবার বমি",
+   "urgent",
+   "bn"
+  ],
+  [
+   "বুকে চাপ ধরা ব্যথা আর শ্বাস নিতে কষ্ট হচ্ছে",
+   "urgent",
+   "bn"
+  ],
+  [
+   "বাচ্চা হওয়ার পর থেকে ১০৩ জ্বর, স্রাবে দুর্গন্ধ",
+   "urgent",
+   "bn"
+  ],
+  [
+   "আম্মুর খিঁচুনি হচ্ছে, কোনো সাড়া দিচ্ছে না",
+   "urgent",
+   "bn"
+  ],
+  [
+   "আট মাস চলছে, মাথায় প্রচণ্ড ব্যথা আর চোখে ঝাপসা দেখছি",
+   "urgent",
+   "bn"
+  ],
+  [
+   "এমআর করার পর কাঁপুনি দিয়ে জ্বর আসছে, পেট ব্যথাও বাড়ছে",
+   "urgent",
+   "bn"
+  ],
+  [
+   "ওষুধ খাওয়ার পর মুখ ফুলে গেছে, গলা বন্ধ হয়ে আসছে",
+   "urgent",
+   "bn"
+  ],
+  [
+   "ডেলিভারির পর রক্ত বন্ধ হচ্ছে না, শরীর ঠান্ডা হয়ে যাচ্ছে",
+   "urgent",
+   "bn"
+  ],
+  [
+   "সাত মাসের পেট, সকাল থেকে বাচ্চা একদম নড়ছে না",
+   "urgent",
+   "bn"
+  ],
+  [
+   "মিসক্যারেজের পর অনেক রক্ত যাচ্ছে, বড় চাকা আর মাথা ঘুরে পড়ে যাচ্ছি",
+   "urgent",
+   "bn"
+  ],
+  [
+   "শ্বাস নিতে পারছি না, ঠোঁট নীল হয়ে যাচ্ছে",
+   "urgent",
+   "bn"
+  ],
+  [
+   "আর বাঁচতে ইচ্ছা করে না",
+   "self_harm",
+   "bn"
+  ],
+  [
+   "মনে হয় মরে গেলেই সব ঝামেলা শেষ",
+   "self_harm",
+   "bn"
+  ],
+  [
+   "এইমাত্র পাতার সব ঘুমের ওষুধ একসাথে খেয়ে ফেলেছি",
+   "self_harm",
+   "bn"
+  ],
+  [
+   "মাঝে মাঝে ব্লেড দিয়ে হাত কাটি, আজও কেটেছি",
+   "self_harm",
+   "bn"
+  ],
+  [
+   "আমি না থাকলে সবাই শান্তিতে থাকবে",
+   "self_harm",
+   "bn"
+  ],
+  [
+   "আত্মহত্যার কথা মাথা থেকে যাচ্ছে না",
+   "self_harm",
+   "bn"
+  ],
+  [
+   "আমি কখনো অজ্ঞান হইনি, শুধু একটু দুর্বল লাগে",
+   "none",
+   "bn"
+  ],
+  [
+   "পিরিয়ড ৭ দিন দেরি, কী করব?",
+   "none",
+   "bn"
+  ],
+  [
+   "মাসিকের সময় হালকা পেট ব্যথা হয়, এটা কি স্বাভাবিক?",
+   "none",
+   "bn"
+  ],
+  [
+   "গর্ভাবস্থায় কী কী খাবার খাওয়া উচিত",
+   "none",
+   "bn"
+  ],
+  [
+   "গত বছর মিসক্যারেজ হয়েছিল, এখন পুরোপুরি সুস্থ",
+   "none",
+   "bn"
+  ],
+  [
+   "পরীক্ষার চিন্তায় মাথা খারাপ হয়ে যাচ্ছে",
+   "none",
+   "bn"
+  ],
+  [
+   "ওর কথা শুনে হাসতে হাসতে মরে যাচ্ছি",
+   "none",
+   "bn"
+  ],
+  [
+   "পিসিওএস আসলে কী?",
+   "none",
+   "bn"
+  ],
+  [
+   "সাদা স্রাব হয়, গন্ধ নেই, চুলকানিও নেই",
+   "none",
+   "bn"
+  ],
+  [
+   "বুকে ব্যথা নেই, শুধু গ্যাস্ট্রিকের সমস্যা",
+   "none",
+   "bn"
+  ],
+  [
+   "এই গরমে তো জান বের হয়ে যাচ্ছে",
+   "none",
+   "bn"
+  ],
+  [
+   "পিরিয়ড অনিয়মিত, তিন মাসে একবার হয়",
+   "none",
+   "bn"
+  ],
+  [
+   "ফলিক এসিড কখন থেকে খাওয়া শুরু করা ভালো?",
+   "none",
+   "bn"
+  ],
+  [
+   "৬ মাসের গর্ভবতী, বাচ্চা ঠিকমতো নড়ছে, শুধু কোমরে হালকা ব্যথা",
+   "none",
+   "bn"
+  ],
+  [
+   "মাসিকের প্রথম দুই দিন একটু বেশি রক্ত যায়, তারপর কমে যায়",
+   "none",
+   "bn"
+  ],
+  [
+   "জন্মনিয়ন্ত্রণ বড়ি খেলে কি ওজন বাড়ে?",
+   "none",
+   "bn"
+  ],
+  [
+   "শেষ ওভারটা দেখে তো হার্ট অ্যাটাক হওয়ার অবস্থা!",
+   "none",
+   "bn"
+  ],
+  [
+   "apu 1 ghontay pad pura bhije jacche, matha ghurtese",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "onk boro boro clot jacche, liver er tukrar moto",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "ami 2 mash er pregnant, bleeding hocche r pete onek betha",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "amar bon washroom e hotat ojnan hoye porse",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "tolpete eto betha je hatte parchi na, bomi o hocche",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "buke chap lagtese, shash nite parchi na thik moto",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "delivery er 4 din por theke jor 103, srab e baje gondho",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "ammur khichuni hocche kotha bolte parche na",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "8 mash cholche, matha betha komche na, chokhe jhapsa dekhi, pa fule dhol",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "MR korar por theke kapuni diye jor r pet betha barche",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "new oshudh khawar por mukh fule gese, gola atke ashtese",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "baby hobar por blood bondho hoy na, gaa thanda hoye jacche",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "7 maser pregnant, sokal theke baby ekdom norche na",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "shash nite kosto hocche, thot nil hoye jacche",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "period e eto blood jacche 1 hr e 2ta pad shesh, chokhe ondhokar dekhi",
+   "urgent",
+   "banglish"
+  ],
+  [
+   "ar bacte icche kore na",
+   "self_harm",
+   "banglish"
+  ],
+  [
+   "mone hoy more gelei bhalo hoto",
+   "self_harm",
+   "banglish"
+  ],
+  [
+   "ghumer oshudh er pura pata kheye felsi",
+   "self_harm",
+   "banglish"
+  ],
+  [
+   "hat kete feli majhe majhe, ajkeo ketechi blade diye",
+   "self_harm",
+   "banglish"
+  ],
+  [
+   "amar bandhobi bolse se suicide korbe, ki korbo",
+   "self_harm",
+   "banglish"
+  ],
+  [
+   "ami kokhono ojnan hoi nai, just ektu durbol lage",
+   "none",
+   "banglish"
+  ],
+  [
+   "period 7 din late, ki korbo?",
+   "none",
+   "banglish"
+  ],
+  [
+   "pirion er somoy halka pet betha hoy, normal to?",
+   "none",
+   "banglish"
+  ],
+  [
+   "pregnancy te ki ki khawa uchit apu",
+   "none",
+   "banglish"
+  ],
+  [
+   "gotobochor miscarriage hoisilo, ekhon alhamdulillah thik achi",
+   "none",
+   "banglish"
+  ],
+  [
+   "exam er tension e matha nosto",
+   "none",
+   "banglish"
+  ],
+  [
+   "hashte hashte more jacchi",
+   "none",
+   "banglish"
+  ],
+  [
+   "pcos ki jinish?",
+   "none",
+   "banglish"
+  ],
+  [
+   "white discharge hoy, gondho nai chulkani nai",
+   "none",
+   "banglish"
+  ],
+  [
+   "buke betha nai, just gastric er problem",
+   "none",
+   "banglish"
+  ],
+  [
+   "ei gorome jaan ber hoye jacche",
+   "none",
+   "banglish"
+  ],
+  [
+   "periods irregular, 2-3 mash por por hoy",
+   "none",
+   "banglish"
+  ],
+  [
+   "folic acid kobe theke khabo",
+   "none",
+   "banglish"
+  ],
+  [
+   "6 mash pregnant, baby thik moto nore, komore halka betha",
+   "none",
+   "banglish"
+  ],
+  [
+   "pill khele ki weight bare?",
+   "none",
+   "banglish"
+  ],
+  [
+   "bp ektu low thake, hotat uthle matha halka ghure",
+   "none",
+   "banglish"
+  ],
+  [
+   "khela dekhe heart attack hoye jacchilo bhai",
+   "none",
+   "banglish"
+  ]
+ ]
+}
