@@ -2,6 +2,14 @@
 
 Competition: Aethermind 2026, 21 December 2026. Branch: `live-integration`. This file is updated after each stage. The earlier release notes are kept in `PROJECT_STATUS.md`.
 
+## Deployment update — 15 December 2026 (Bangladesh time)
+
+- All 11 original Stage 1–2 commits were imported and pushed without rewriting history. Application commit: `eb9bb01`.
+- Supabase was restored to `ACTIVE_HEALTHY`. Edge Function `api` v15 was deployed, and all eight modified backend files were verified against the application commit.
+- Vercel preview for `eb9bb01` is READY; frontend QA and live QA Android workflows both report success on GitHub Actions.
+- The README now distinguishes the original static prototype from the integrated demo. Earlier stage notes below describe historical checkpoints, not current deployment status.
+- Still pending: live v15 end-to-end safety and AI verification, independent combined-layer safety evaluation, clinical review, security follow-up, and physical Android testing. Payments remain simulated.
+
 ## Stage 2 — 14 December 2026 (live verification, doctor summary, business model)
 
 ### Completed
