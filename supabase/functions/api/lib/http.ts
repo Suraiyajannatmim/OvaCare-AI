@@ -19,7 +19,7 @@ function allowedOrigins(): string[] {
 export function corsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get('origin') || '';
   const list = allowedOrigins();
-  const ok = list.includes(origin) || /^https:\/\/ovacare-ai[a-z0-9-]*\.vercel\.app$/.test(origin);
+  const ok = list.includes(origin) || /^https:\/\/ovacare-ai-bd(?:-[a-z0-9]+)?(?:-git-[a-z0-9-]+)?-suraiyajannatmim\.vercel\.app$|^https:\/\/ovacare-ai-bd\.vercel\.app$/.test(origin);
   return {
     'Access-Control-Allow-Origin': ok ? origin : list[0],
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
