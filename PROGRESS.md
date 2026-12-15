@@ -2,6 +2,33 @@
 
 Competition: Aethermind 2026, 21 December 2026. Branch: `live-integration`. This file is updated after each stage. The earlier release notes are kept in `PROJECT_STATUS.md`.
 
+## Stage 3 — 15 December 2026 (v15 verified live; AI Guide, check-in, robustness)
+
+### Live verification of v15
+- **Deployment:** v15 is byte-identical to `eb9bb01`.
+- **Safety:** all 4 previously failing safety cases are fixed live. The AI triage layer caught 4 of 4 indirect emergencies the rules miss.
+- **Visit summary:** the evidence section works on real verified labs.
+- **Problems found and fixed in `f158292`:** full-width citation brackets, provider token budgets, and triage/answer provider separation.
+- Details: `docs/LIVE_TEST_REPORT.md`.
+
+### Completed
+- **AI Guide redesign:**
+  - compact toolbar, tall chat with bubbles, bilingual starter prompts
+  - trust chips on each answer (safety-screened, number of sources) and an emergency footnote
+  - in the guest demo, real knowledge-base retrieval shows labelled sources
+- **30-second daily check-in:**
+  - one accessible sheet whose values match the database constraints; prefills when editing
+  - check-in bar with streak on Home
+  - saving refreshes the weekly loop and safety-screens the note
+  - heavy bleeding with dizziness escalates to the emergency dialog
+  - new browser test
+- The Home mood widget is renamed "Mood support" to avoid two "check-in" cards.
+
+### Deployment status
+- **GitHub:** `live-integration` = `eb9bb01`. **7 newer local commits** (`1b7065b` … `d118365`) still need pushing.
+- **Edge Function:** v15 (= `eb9bb01`). **The robustness fix `f158292` needs deploying as v16.**
+- **Vercel:** the `live-integration` preview is behind Vercel team login. **The public URL `ovacare-ai-bd.vercel.app` serves `main`, which has none of Stages 1–3.** Before the final, merge `live-integration` into `main` (or promote the preview), then verify the public URL in a private window.
+
 ## Stage 2b — 15 December 2026 (care loop, doctor view, welcome redesign, Android)
 
 ### Completed
