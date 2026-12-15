@@ -276,3 +276,16 @@ body{background:var(--c-bg);color:var(--c-ink)}
 .home-ev-list{margin:4px 0 8px;padding-left:18px;line-height:1.4}.home-ev-list li{margin:4px 0}
 .home-ev-list .home-ev-discuss::marker{color:#b4533f}.home-ev-list .home-ev-attention::marker{color:#c79a3b}
 .home-ev-questions{font-weight:600;color:var(--c-primary-strong);margin:4px 0 10px}
+/* ---------- Weekly summary / adaptive plan ---------- */
+.weekly-card{grid-column:1/-1;margin:16px 0;display:grid;gap:10px}
+.weekly-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.weekly-metric{background:var(--c-lavender-2);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.weekly-metric strong{font-size:1.25rem;font-variant-numeric:tabular-nums;color:var(--c-ink)}
+.weekly-metric small{color:var(--c-muted)}.weekly-delta{font-size:12px;font-weight:600;color:var(--c-primary)}
+.weekly-metric.weekly-warn{background:#fbf1e1}.weekly-metric.weekly-warn strong{color:#7a4b10}
+.weekly-highlights{margin:0;padding-left:18px;line-height:1.5;color:#2f5b40}
+.weekly-subhead{margin:4px 0 0;font-size:1rem}
+.weekly-focus{margin:0;padding-left:20px;display:grid;gap:8px}.weekly-focus li p{margin:2px 0}
+.weekly-focus-1::marker{color:#b4533f;font-weight:700}.weekly-adapt-note{font-weight:600;color:var(--c-primary-strong);margin:0}
+.weekly-disclaimer{font-size:12px}
+@media (max-width:760px){.weekly-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

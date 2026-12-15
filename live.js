@@ -1,5 +1,6 @@
 import {assessSafety,urgentNotice,advisoryNote} from './core/safety-core.js';
 import {buildEvidenceProfile,summarizeForVisit} from './core/cycle-intelligence.js';
+import {weeklySummary} from './core/care-loop.js';
 const URL='https://sghdlolcsnujxwchacoh.supabase.co', KEY="sb_publishable_q8NuJFb3Pl-07bZLQDAuIw_tHMLhTYc";
 
 /* Guest demo is a separate in-memory workspace. It never initializes Supabase
@@ -104,7 +105,7 @@ function createDemoWorkspace(){
  let sequence=0;const newId=()=> 'local-'+(++sequence);
  class Query{
   constructor(table){this.table=table;this.filters=[];this.operation='select';this.one=false;this.offset=0;this.max=1000;this.sort=null}
-  select(){return this}eq(k,v){this.filters.push(r=>r[k]===v);return this}order(k,o={}){this.sort=[k,o.ascending!==false];return this}limit(n){this.max=n;return this}range(a,b){this.offset=a;this.max=b-a+1;return this}single(){this.one=true;return this}maybeSingle(){return this.single()}
+  select(){return this}eq(k,v){this.filters.push(r=>r[k]===v);return this}gte(k,v){this.filters.push(r=>String(r[k]??'')>=String(v));return this}lte(k,v){this.filters.push(r=>String(r[k]??'')<=String(v));return this}order(k,o={}){this.sort=[k,o.ascending!==false];return this}limit(n){this.max=n;return this}range(a,b){this.offset=a;this.max=b-a+1;return this}single(){this.one=true;return this}maybeSingle(){return this.single()}
   insert(v){this.operation='insert';this.value=v;return this}update(v){this.operation='update';this.value=v;return this}upsert(v,o={}){this.operation='upsert';this.value=v;this.keys=(o.onConflict||'id').split(',');return this}delete(){this.operation='delete';return this}
   async run(){
    const rows=data[this.table]||(data[this.table]=[]);let found=rows.filter(r=>this.filters.every(fn=>fn(r)));
@@ -514,25 +515,41 @@ const mealsByDay=[
  ['Oats, fruit and protein','Rice, mixed vegetables and protein','Roasted chola or fruit','Roti, dal and vegetable curry'],
  ['Roti, dal and vegetables','Rice, shak and protein','Fruit or roasted chola','Vegetable khichuri with protein']
 ];
-function careDailyPlan(p,date,daily){
+function careDailyPlan(p,date,daily,adapt={}){
  const safety=careSafety(p),day=new Date(date+'T00:00:00Z').getUTCDay(),foods=mealsByDay[day];
  const protein=p.care_food_style==='mixed'?'fish, egg or dal':p.care_food_style==='vegetarian'?'dal, chickpeas or egg if eaten':'dal, chickpeas or tofu';
  const mealItems=['Breakfast','Lunch','Snack (optional)','Dinner'].map((label,i)=>({code:['breakfast','lunch','snack','dinner'][i],label,description:safety.holdMeals?'Log your own suitable meal according to your clinical needs.':foods[i].replace(/protein/g,protein).replace('plain yogurt if suitable',p.care_food_style==='vegan'?'roasted chola':'plain yogurt if suitable')}));
- const lowEnergy=['low','uneasy'].includes(daily?.mood)||daily?.flow==='heavy'||(daily?.symptoms||[]).some(x=>/pain|cramp|dizz|fatigue/i.test(x));
+ const lowEnergy=adapt.rest_bias||['low','uneasy'].includes(daily?.mood)||daily?.flow==='heavy'||(daily?.symptoms||[]).some(x=>/pain|cramp|dizz|fatigue/i.test(x));
  const activity=safety.holdActivity?[{code:'care_review',label:'Confirm safe activity with your clinician',description:'Follow your existing clinical instructions. No new exercise target is assigned.'}]:lowEnergy?[{code:'rest',label:'Rest or gentle movement if comfortable',description:'No workout target today. Stop if symptoms worsen.'}]:[{code:'movement',label:day===0||day===3?'Gentle movement or an easy walk':'Comfortable walking or familiar activity',description:'An optional 10–15 minute starting activity if you feel well. Adjust to your abilities; stop if you feel unwell.'}];
  const tasks=[{code:'cycle_log',label:'Check in with your cycle',description:'Record bleeding or symptoms if relevant.'},{code:'sleep_routine',label:'Make time for your usual sleep routine',description:'Choose a comfortable wind-down routine.'}];
  if(safety.codes.some(k=>['pcos','endometriosis','ovarian_cyst','ovarian_mass','other'].includes(k)))tasks.push({code:'symptom_log',label:'Review today’s symptoms',description:'Note changes or concerns for your clinician.'});
  if(safety.codes.some(k=>['hypothyroidism','hyperthyroidism','thyroid_unspecified'].includes(k)))tasks.push({code:'thyroid_review',label:'Check your existing thyroid care instructions',description:'Follow your clinician’s medication and monitoring instructions. Do not change the dose.'});
  if(safety.codes.some(k=>['ovarian_cyst','ovarian_mass'].includes(k)))tasks.push({code:'report_review',label:'Check your specialist follow-up plan',description:'Review any existing scan or appointment instructions; no new test is automatically scheduled.'});
- return {safety,mealItems,activity,tasks}
+ const why=f=>'Adapted this week: '+f;
+ if(adapt.add_sleep_task){const t=tasks.find(x=>x.code==='sleep_routine');if(t){t.label='Wind down at a fixed time tonight';t.description='Screens off 30 minutes before bed. '+why('your logged sleep was short.')}}
+ if(adapt.add_med_routine_task)tasks.push({code:'med_routine',label:'Check your medicine reminder time fits your day',description:'Mark doses as you take them. Never change the dose yourself. '+why('several reminders were not marked taken.')});
+ if(adapt.add_visit_prep_task)tasks.push({code:'visit_prep',label:'Add your evidence questions to a visit summary',description:why('your evidence profile has questions for your clinician.')});
+ if(adapt.light_plan){const keep=new Set(['cycle_log','med_routine']);for(let i=tasks.length-1;i>=0;i--)if(!keep.has(tasks[i].code))tasks.splice(i,1);tasks.forEach(t=>{if(!/Adapted/.test(t.description))t.description+=' '+why('a lighter plan helps you keep going.')})}
+ if(adapt.rest_bias&&!safety.holdActivity)activity[0].description+=' '+why('heavy flow, low mood or low energy on several days.');
+ return {safety,mealItems,activity,tasks,adapted:Object.values(adapt).some(Boolean)}
 }
 const careDateRows=async(table,date)=>checked(await db.from(table).select('*').eq('user_id',user.id).eq('log_date',date).limit(500));
 const activeMeds=(rows,date)=>rows.filter(r=>(!r.archived_at||date<new Date(Date.parse(r.archived_at)+21600000).toISOString().slice(0,10))&&r.starts_on<=date&&(!r.ends_on||r.ends_on>=date)).sort((a,b)=>String(a.reminder_time).localeCompare(String(b.reminder_time)));
 const dhakaClock=()=>new Date(Date.now()+21600000).toISOString().slice(11,16);
 function medicationState(row,check,date){const status=check?.status;if(date>today())return 'Upcoming';if(status==='taken'||status==='skipped')return status==='taken'?'Taken':'Skipped (self-reported)';return date<today()?'Not recorded':String(row.reminder_time).slice(0,5)<=dhakaClock()?'Due · not recorded':'Upcoming'}
 async function careReminderRows(){const uid=user.id,all=[];for(let offset=0;offset<10000;offset+=500){const q=db.from('medication_reminders').select('*').eq('user_id',uid).order('created_at',{ascending:false});if(typeof q.range!=='function')return checked(await q.limit(1000));const rows=checked(await q.range(offset,offset+499));all.push(...rows);if(rows.length<500)return all}throw Error('Too many medication schedules to load.');}
+const careRangeRows=async(table,from,to)=>checked(await db.from(table).select('*').eq('user_id',user.id).gte('log_date',from).lte('log_date',to).limit(1000));
+let careWeekCache=null;
+async function careWeek(date,p=null){
+ if(careWeekCache&&careWeekCache.date===date&&careWeekCache.uid===user?.id&&Date.now()-careWeekCache.at<15000)return careWeekCache.week;
+ const from=fromDay(dayNumber(date)-13),[logs,checks,medChecks,meds,periods]=await Promise.all([careRangeRows('daily_logs',from,date),careRangeRows('care_daily_checks',from,date),careRangeRows('medication_checkins',from,date),careReminderRows(),cycleRows('cycle_periods','start_date').catch(()=>[])]);
+ const observations=await own('observations','collection_date').then(r=>r.filter(o=>o.kind==='lab')).catch(()=>[]);
+ let evidence=null;try{evidence=buildEvidenceProfile({periods,logs:await cycleRows('daily_logs','log_date').catch(()=>logs),observations,today:date,profile:{pregnant:p?.care_context==='pregnancy_possible'}})}catch{}
+ const week=weeklySummary({logs:logs.filter(l=>!l.is_demo||demoMode),checks,meds,medChecks,today:date,evidence});
+ careWeekCache={date,uid:user?.id,at:Date.now(),week};return week
+}
 async function careDayData(date){const [checks,meds,medChecks,logs]=await Promise.all([careDateRows('care_daily_checks',date),careReminderRows(),careDateRows('medication_checkins',date),careDateRows('daily_logs',date)]);return {checks,meds,medChecks,daily:logs.find(r=>!r.is_demo)||null}}
-function careDailyProgress(p,date,data){const plan=careDailyPlan(p,date,data.daily),items=[...plan.mealItems.filter(x=>x.code!=='snack'),...plan.activity,...plan.tasks];return {done:items.filter(i=>data.checks.some(c=>c.task_code===i.code&&c.completed)).length,total:items.length,medDue:activeMeds(data.meds,date).filter(m=>medicationState(m,data.medChecks.find(c=>c.reminder_id===m.id),date)==='Due · not recorded').length}}
+function careDailyProgress(p,date,data,adapt={}){const plan=careDailyPlan(p,date,data.daily,adapt),items=[...plan.mealItems.filter(x=>x.code!=='snack'),...plan.activity,...plan.tasks];return {done:items.filter(i=>data.checks.some(c=>c.task_code===i.code&&c.completed)).length,total:items.length,medDue:activeMeds(data.meds,date).filter(m=>medicationState(m,data.medChecks.find(c=>c.reminder_id===m.id),date)==='Due · not recorded').length}}
 function careChecklistCard(title,icon,items,data,date,refresh,description){
  const uid=user.id,box=dashCard(title,icon,E('p',description,'dash-muted'));box.classList.add('daily-plan-card');
  for(const item of items){const existing=data.checks.find(c=>c.task_code===item.code),label=E('label',null,'daily-plan-item'),cb=input('checkbox');cb.checked=existing?.completed===true;cb.disabled=date>today();cb.setAttribute('aria-label',item.label);cb.onchange=async()=>{if(user?.id!==uid)return;const value=cb.checked;cb.disabled=true;try{await save('care_daily_checks',{log_date:date,task_code:item.code,completed:value,updated_at:new Date().toISOString()},'user_id,log_date,task_code');await refresh()}catch(e){cb.checked=!value;notice(e.message||'Could not save task.',true)}finally{cb.disabled=false}};label.append(cb,add(E('span'),E('strong',item.label),E('small',item.description)));box.append(label)}
@@ -581,7 +598,7 @@ function mealAiControls(p,date,plan,refresh,billing){
 
 let planDateSelection=null;
 async function buildDailyCare(p){
- const uid=user.id,date=planDateSelection?.uid===uid?planDateSelection.date:today(),data=await careDayData(date),plan=careDailyPlan(p,date,data.daily),aiPlan=await savedMealPlan(date,p).catch(()=>null),progress=careDailyProgress(p,date,data),section=E('section',null,'daily-care-section');
+ const uid=user.id,date=planDateSelection?.uid===uid?planDateSelection.date:today(),data=await careDayData(date),week=date===today()?await careWeek(date,p).catch(()=>null):null,adapt=week?.adapt||{},plan=careDailyPlan(p,date,data.daily,adapt),aiPlan=await savedMealPlan(date,p).catch(()=>null),progress=careDailyProgress(p,date,data,adapt),section=E('section',null,'daily-care-section');
  const refresh=async()=>{if(user?.id===uid&&document.body.dataset.section==='plan'){const fresh=await buildDailyCare(await getProfile());if(section.isConnected)section.replaceWith(fresh)}};
  const dateInput=input('date',date);dateInput.max=fromDay(dayNumber(today())+6);dateInput.onchange=async()=>{if(!dateInput.value||dateInput.value>dateInput.max){dateInput.value=date;return}planDateSelection={uid,date:dateInput.value};try{await refresh()}catch(e){notice(e.message,true)}};
  const style=select(careFoodChoices,p.care_food_style||'unspecified');style.onchange=async()=>{const prior=p.care_food_style||'unspecified';style.disabled=true;try{checked(await db.from('profiles').update({care_food_style:style.value}).eq('id',uid).select('id').single());await refresh()}catch(e){style.value=prior;notice(e.message,true)}finally{style.disabled=false}};
@@ -594,8 +611,8 @@ async function buildDailyCare(p){
  const nutrition=E('a','Balanced nutrition guidance');nutrition.href='https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/the-eatwell-guide/';nutrition.target='_blank';nutrition.rel='noopener noreferrer';meal.append(nutrition);
  const movement=careChecklistCard('Exercise & movement','move',plan.activity,data,date,refresh,plan.safety.holdActivity?'Your clinical restrictions or uncertain conditions take priority.':'Choose activity only when comfortable; skip if unwell, and follow any clinical restrictions.');
  const task=careChecklistCard('Daily health tasks','check',plan.tasks,data,date,refresh,'Small practical actions based on your selected conditions. Tasks reset by date; history stays saved.');task.append(button('Open cycle & symptom tracker',()=>open('cycle')),button('Manage clinician follow-ups',()=>open('care')));
- section.append(header,add(E('div',null,'daily-plan-grid'),meal,movement,medicationCard(data,date,refresh),task));
- const ticker=setInterval(()=>{if(!section.isConnected||user?.id!==uid){clearInterval(ticker);return}for(const el of section.querySelectorAll('[data-med-id]')){const med=data.meds.find(m=>m.id===el.dataset.medId);if(!med)continue;const state=medicationState(med,data.medChecks.find(c=>c.reminder_id===med.id),date);if(el.textContent!==state)el.textContent=state;el.dataset.due=String(state.startsWith('Due'))}const n=careDailyProgress(p,date,data).medDue;const next=n?n+' medication reminder(s) due and not recorded.':'No medication reminders currently due and unrecorded.';if(dueStatus.textContent!==next)dueStatus.textContent=next},30000);
+ section.append(header);if(week)section.append(weeklyCard(week,true));section.append(add(E('div',null,'daily-plan-grid'),meal,movement,medicationCard(data,date,refresh),task));
+ const ticker=setInterval(()=>{if(!section.isConnected||user?.id!==uid){clearInterval(ticker);return}for(const el of section.querySelectorAll('[data-med-id]')){const med=data.meds.find(m=>m.id===el.dataset.medId);if(!med)continue;const state=medicationState(med,data.medChecks.find(c=>c.reminder_id===med.id),date);if(el.textContent!==state)el.textContent=state;el.dataset.due=String(state.startsWith('Due'))}const n=careDailyProgress(p,date,data,adapt).medDue;const next=n?n+' medication reminder(s) due and not recorded.':'No medication reminders currently due and unrecorded.';if(dueStatus.textContent!==next)dueStatus.textContent=next},30000);
  return section
 }
 
@@ -635,7 +652,7 @@ pages.home=async()=>{
   const planned=tasks.filter(t=>t.status==='planned'&&Number.isFinite(Date.parse(t.due_at))).sort((a,b)=>Date.parse(a.due_at)-Date.parse(b.due_at));
   const overdue=planned.filter(t=>Date.parse(t.due_at)<Date.now()),upcoming=planned.filter(t=>Date.parse(t.due_at)>=Date.now());
   const pending=reports.filter(r=>r.status==='needs_review'),verified=reports.filter(r=>r.status==='verified'),recent=reports.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))[0];
-  const dayData=await careDayData(date).catch(()=>null);const dayProgress=dayData?careDailyProgress(p,date,dayData):null;
+  const dayData=await careDayData(date).catch(()=>null);const week=await careWeek(date,p).catch(()=>null);const dayProgress=dayData?careDailyProgress(p,date,dayData,week?.adapt||{}):null;
   const first=p.display_name.trim().split(/\s+/)[0];
   const root=E('div',null,'dash-root');
   const header=add(E('section',null,'dash-hero'),add(E('div',null,'dash-hero-copy'),E('p',dashDate(date),'dash-eyebrow'),E('h2',tr('Welcome, ')+p.display_name),E('p',tr('Your health, one day at a time.'))),add(E('div',null,'dash-avatar'),E('span',Array.from(first)[0]?.toUpperCase()||'O')));
@@ -680,10 +697,30 @@ pages.home=async()=>{
  const quick=add(E('div',null,'home-quick'),dashAction('Scan a report','Medical records','report','reports'),dashAction('Ask OvaCare','Health education','chat','guide'),dashAction('Find a doctor','By neighborhood','profile','doctors'),dashAction('PCOS screening','Review symptoms','check','assessment'));const visitAction=visitSummaryButton();visitAction.classList.add('home-visit-action');visitAction.setAttribute('aria-label',tr('Doctor Visit Summary'));visitAction.replaceChildren(dashIcon('report'),add(E('span',null,'dash-action-copy'),E('strong',tr('Doctor Visit Summary')),E('small',tr('Bring your health history to your consultation'))),E('span','›','dash-chevron'));
  const more=add(E('details',null,'home-details'),E('summary',tr('More health details')),add(E('div',null,'home-expanded'),profile,wellness,carePlanOverview(p,dayProgress),moodHistory(logs,periods,date,logResult.ok,periodResult.ok),care,reportsCard,concerns,actions));
  const memberStrip=add(E('div',null,'home-membership billing-overview'),E('strong',membership?.plan==='plus'?'OvaCare Plus':membership?'OvaCare Free':'Membership unavailable'),membership?E('small',membership.usage.chat_used+' / '+membership.usage.chat_limit+' AI messages today'):null,button(membership?.plan==='plus'?'Manage subscription':'See plans',()=>open('subscription')));const evCard=homeEvidenceCard(p,logs,periods,periodResult.ok&&logResult.ok);
- root.append(add(E('div',null,'home-priority'),cycleCard,mood,add(E('div',null,'home-side'),nextCare,evCard)),add(E('section',null,'home-tools'),E('h2',tr('Your health tools')),quick,visitAction),memberStrip,more,E('p',tr('Educational support, not a diagnosis.'),'dash-footer'));
+ root.append(add(E('div',null,'home-priority'),cycleCard,mood,add(E('div',null,'home-side'),nextCare,evCard)));if(week)root.append(weeklyCard(week,false));root.append(add(E('section',null,'home-tools'),E('h2',tr('Your health tools')),quick,visitAction),memberStrip,more,E('p',tr('Educational support, not a diagnosis.'),'dash-footer'));
   return root
 };
 
+/* Weekly summary + adaptive focus (core/care-loop.js). compact=false on home links to the plan. */
+function weeklyCard(w,inPlan){
+ const bn=uiLanguage==='bn',L=o=>bn?o.bn:o.en,c=w.current,ch=w.changes,card=dashCard(inPlan?'This week and how your plan adapts':'Your week','chart');card.classList.add('weekly-card');
+ const sign=(v,unit='')=>v==null||v===0?'':(v>0?' ▲ ':' ▼ ')+Math.abs(v)+unit;
+ const moodWord=v=>v==null?'—':v>=4.5?(bn?'খুব ভালো':'Great'):v>=3.5?(bn?'ভালো':'Good'):v>=2.5?(bn?'মোটামুটি':'Okay'):v>=1.5?(bn?'অস্বস্তি':'Uneasy'):(bn?'খারাপ':'Low');
+ const metric=(value,label,delta,tone='')=>add(E('div',null,'weekly-metric'+tone),E('strong',value),E('small',label),delta?E('span',delta,'weekly-delta'):null);
+ card.append(E('p',w.from+' – '+w.to+(bn?' · আগের ৭ দিনের সঙ্গে তুলনা':' · compared with the previous 7 days'),'dash-muted'),add(E('div',null,'weekly-metrics'),
+  metric(c.checkin_days+'/7',bn?'তথ্য দেওয়ার দিন':'Check-in days',sign(ch.checkin_days)),
+  metric(moodWord(c.mood_avg),bn?'গড় মেজাজ':'Average mood',sign(ch.mood_avg)),
+  metric(c.sleep_avg!=null?c.sleep_avg+' h':'—',bn?'গড় ঘুম':'Average sleep',sign(ch.sleep_avg,' h')),
+  metric(c.meds.adherence!=null?c.meds.adherence+'%':(bn?'নেই':'None'),c.meds.adherence!=null?(bn?'ওষুধ নেওয়া (রিমাইন্ডার)':'Medicines taken'):(bn?'ওষুধের রিমাইন্ডার':'Medicine reminders'),sign(ch.adherence,'%'),c.meds.adherence!=null&&c.meds.adherence<80?' weekly-warn':''),
+  metric(c.task_rate+'%',bn?'দৈনিক কাজ':'Daily tasks',sign(ch.task_rate,'%'))));
+ if(c.symptoms.length)card.append(E('p',(bn?'সবচেয়ে বেশি উপসর্গ: ':'Most logged symptoms: ')+c.symptoms.slice(0,3).map(x=>x.name+' ('+x.days+(bn?' দিন':' d')+')').join(' · '),'dash-muted'));
+ if(w.highlights.length)card.append(add(E('ul',null,'weekly-highlights'),...w.highlights.map(h=>E('li',L(h)))));
+ if(w.focus.length){card.append(E('h3',bn?'এ সপ্তাহের মনোযোগ':'Focus for this week','weekly-subhead'));const list=E('ol',null,'weekly-focus');for(const f of w.focus)list.append(add(E('li',null,'weekly-focus-'+f.priority),E('strong',L(f.title)),E('p',L(f.action)),E('small',(bn?'কারণ: ':'Why: ')+f.why,'dash-muted')));card.append(list)}
+ else card.append(E('p',bn?'এ সপ্তাহে বিশেষ কিছু বদলানোর দরকার নেই। চালিয়ে যান!':'Nothing needs adjusting this week. Keep going!','dash-muted'));
+ if(!inPlan){const go=button(bn?'আমার পরিকল্পনা দেখুন':'Open my adapted plan',()=>{planDateSelection=null;open('plan')});go.className='secondary';card.append(go)}
+ else if(Object.values(w.adapt).some(Boolean))card.append(E('p',bn?'আজকের কাজগুলো এই সপ্তাহের তথ্য অনুযায়ী সাজানো হয়েছে ("Adapted this week" দেখুন)।':'Today’s tasks below were adjusted from this week’s data (look for “Adapted this week”).','weekly-adapt-note'));
+ card.append(E('small',L(w.disclaimer),'dash-muted weekly-disclaimer'));return card
+}
 /* Home: compact view of the deterministic PCOS · PMOS evidence profile. Loads lab rows lazily. */
 function homeEvidenceCard(p,logs,periods,ok){
  const bn=uiLanguage==='bn',L=o=>bn?o.bn:o.en,card=dashCard('Evidence profile','chart',E('p',bn?'আপনার তথ্য দেখা হচ্ছে…':'Reading your records…','dash-muted home-ev-loading'));card.classList.add('home-evidence');
