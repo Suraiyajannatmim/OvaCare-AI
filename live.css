@@ -298,3 +298,17 @@ body{background:var(--c-bg);color:var(--c-ink)}
 .clinician-guide{margin:0 0 12px;font-size:14px}.clinician-guide summary{cursor:pointer;font-weight:600;color:var(--c-primary)}
 .clinician-guide ul{margin:6px 0;padding-left:18px;line-height:1.5}
 @media print{.clinician-bar button,.clinician-guide,.visit-share-qr{display:none}}
+/* ---------- Welcome / sign-in ---------- */
+.auth-welcome{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,1fr);gap:28px;max-width:1080px;margin:8px auto 24px;align-items:start}
+.auth-hero{border-radius:20px;padding:32px 30px;background:linear-gradient(160deg,#f6eef3 0%,#efe8f5 100%);border:1px solid #eadbe5}
+.auth-eyebrow{margin:0 0 10px;font-size:12px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--c-primary)}
+.auth-title{margin:0;font-size:clamp(1.7rem,3.2vw,2.5rem);line-height:1.12;letter-spacing:-.02em;color:var(--c-ink);font-weight:750}
+.auth-lede{margin:14px 0 22px;color:#5b5160;font-size:1.02rem;line-height:1.55;max-width:46ch}
+.auth-proof{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.auth-proof li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.auth-proof li>svg,.auth-proof li>span:first-child{width:36px;height:36px;padding:8px;border-radius:10px;background:#fff;color:var(--c-primary);box-shadow:0 1px 0 #e7d9e2}
+.auth-proof strong{display:block;color:var(--c-ink);margin-bottom:2px}.auth-proof span{color:#5b5160;font-size:.93rem;line-height:1.45}
+.auth-welcome .live-card,.auth-welcome>.card{margin:0}
+.link-button{background:none!important;border:0!important;box-shadow:none!important;color:var(--c-primary)!important;padding:6px 0!important;min-height:0!important;font-weight:600;text-decoration:underline;text-underline-offset:3px;display:inline-block;margin-right:16px;width:auto!important}
+@media (max-width:860px){.auth-welcome{grid-template-columns:1fr;gap:16px}.auth-hero{padding:22px 18px}.auth-proof li:nth-child(n+3){display:none}}
+body:not(.live-signed-in) .app-main:has(.auth-welcome){width:min(100%,1120px)}
