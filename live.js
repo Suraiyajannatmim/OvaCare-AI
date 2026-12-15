@@ -1199,7 +1199,7 @@ function syncNativeReminders(){
   if(!uid||settings?.uid!==uid){await nativeBridge.cancelCareReminders();return 0}
   const [tasks,medications]=await Promise.all([own('care_tasks','due_at'),own('medication_reminders')]);
   if(user?.id!==uid||nativeCarePreferences()?.uid!==uid){await nativeBridge.cancelCareReminders();return 0}
-  return nativeBridge.reconcileCare(tasks,medications,{wellness:settings.wellness,language:uiLanguage});
+  return nativeBridge.reconcileCare(tasks,medications,{wellness:settings.wellness,weekly:settings.wellness,language:uiLanguage});
  });
  nativeReminderQueue=active;return active;
 }
