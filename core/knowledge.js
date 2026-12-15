@@ -94,6 +94,8 @@ export function referenceBlock(hits) {
 
 /** Keep only citations the answer actually used; strip invented reference numbers. */
 export function citationsFor(answer, hits) {
+  // Models write references in several bracket styles (gpt-oss uses 【K1】); normalise to [K1].
+  answer = String(answer).replace(/[【［〔(]\s*(K\d+)\s*[】］〕)]/g, '[$1]');
   const used = new Set((String(answer).match(/\[K\d+\]/g) || []).map((x) => x.slice(1, -1)));
   const valid = new Set(hits.map((h) => h.ref));
   const cleaned = String(answer).replace(/\[K(\d+)\]/g, (m, n) => (valid.has('K' + n) ? m : ''));

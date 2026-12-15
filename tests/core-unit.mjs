@@ -20,3 +20,7 @@ assert.equal(retrieve('hello how are you').length, 0, 'no forced grounding for s
   assert.ok(!c.text.includes('[K9]'), 'invented reference removed'); assert.equal(c.citations.length, 1); }
 assert.ok(KNOWLEDGE.every((k) => k.text.length < 700 && !/\d+\s?(mg|mcg|iu)\b(?!\/)/i.test(k.text)), 'snippets short and dose-free');
 console.log('PASS core-unit: knowledge retrieval');
+{ const hits = retrieve('how do doctors diagnose pcos');
+  const c = citationsFor('Two of three features【K1】. Ranges ［K1］ and (K2).', hits);
+  assert.ok(c.text.includes('[K1]') && !c.text.includes('【'), 'full-width citation brackets normalised');
+  console.log('PASS core-unit: citation bracket normalisation'); }
