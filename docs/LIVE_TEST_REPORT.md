@@ -1,3 +1,27 @@
+# Live verification of Edge Function v16 — 16 December 2026 (Bangladesh time)
+
+**Target:** OvaCare AI, merged Stage 3 commit `1d8c24b`. Version 16 is ACTIVE. All 19 bundled runtime files match the repository byte for byte; the unused backend care-loop module is not included in the deployed dependency graph.
+
+Using only the existing synthetic QA account and no shared clinical context:
+
+| Probe | Result |
+|---|---|
+| Unauthenticated Guide request | HTTP 401, not_authenticated |
+| English PCOS education question | HTTP 200, 1 linked citation |
+| Bangla irregular-cycle question | HTTP 200, Bangla reply, 2 linked citations |
+| Explicit heavy-bleeding emergency | HTTP 200, urgent rule-based alert |
+| Reduced fetal movement | HTTP 200, urgent rule-based alert |
+| Indirect Banglish emergency (rule engine returned no match locally) | HTTP 200, urgent, Gemini AI-triage layer |
+| Frontend QA and Android QA (GitHub Actions) | Both passed |
+| Production Vercel deployment of `1d8c24b` | READY; 11/11 public HTTP checks passed without login |
+| Forced provider outage / sustained concurrent load | Not tested live; no production keys changed |
+
+The first QA-harness calls returned 401 because its stored login reference was stale. We used a fresh successful synthetic-account Auth response inside the database HTTP test, without exposing the token. The five subsequent authenticated probes all returned HTTP 200. These are limited smoke checks, not clinical validation or evidence of comprehensive safety.
+
+Public judge demo: https://ovacare-ai-bd.vercel.app/live.html?demo=1
+
+---
+
 # Live verification of Edge Function v15 — 15 December 2026
 
 **Deployed code:** Edge Function `api` **version 15**. I downloaded it and compared it file by file with GitHub commit `eb9bb01`: all 19 files are identical.

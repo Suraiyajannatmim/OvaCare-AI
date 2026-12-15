@@ -2,6 +2,14 @@
 
 Competition: Aethermind 2026, 21 December 2026. Branch: `live-integration`. This file is updated after each stage. The earlier release notes are kept in `PROJECT_STATUS.md`.
 
+## Stage 3 public release — 16 December 2026 (Bangladesh time)
+
+- **GitHub:** nine bundle commits replayed with their original file-tree hashes and source commit IDs recorded in the new commit messages. Merge commit `1d8c24b` preserves all prior remote commits, the existing README and the public release smoke checks. Both `live-integration` and `main` were advanced without force-pushing.
+- **Supabase:** Edge Function `api` v16 ACTIVE. All 19 deployed runtime source files are identical to the merged source; the unreferenced backend copy of the care-loop module is omitted by bundling. No database schema or secret changes were made.
+- **Verification:** GitHub frontend QA and Android QA passed. Local core sync, 474 synthetic emergency/non-emergency classifications, 17 medication-filter cases, care-loop, evidence, citation and reminder tests passed (one advisory classification differs in the holdout set). Live synthetic English and Bangla Guide responses returned linked citations, rule-based emergencies were caught, and Gemini AI triage caught an indirect Banglish emergency missed by the rules. Unauthenticated Guide requests returned HTTP 401.
+- **Public release:** Vercel production deployment of `1d8c24b` READY. All 11 unauthenticated HTTP checks passed on `https://ovacare-ai-bd.vercel.app`; the judge demo is accessible at `/live.html?demo=1`. 
+- **Remaining:** independent clinical validation, physical-device Android testing, forced provider failover, further security review (including leaked-password protection and retiring the QA harness), and real payment integration remain outside these release checks. Payments are simulated.
+
 ## Deployment update — 15 December 2026 (Bangladesh time)
 
 - All 11 original Stage 1–2 commits were imported and pushed without rewriting history. Application commit: `eb9bb01`.
@@ -32,7 +40,7 @@ Competition: Aethermind 2026, 21 December 2026. Branch: `live-integration`. This
   - new browser test
 - The Home mood widget is renamed "Mood support" to avoid two "check-in" cards.
 
-### Deployment status
+### Pre-release deployment status (superseded by 16 December release above)
 - **GitHub:** Stage 3 bundle merged on 16 December, with the release smoke checks and existing README preserved. The nine original Stage 3 commits were imported from bundle head `2841a2d`; the GitHub connector replays their original trees and messages with new commit IDs. The previous remote history is preserved.
 - **Edge Function:** v15 (= `eb9bb01`). **The robustness fix `f158292` needs deploying as v16.**
 - **Vercel:** the `live-integration` preview is behind Vercel team login. **The public URL `ovacare-ai-bd.vercel.app` serves `main`, which has none of Stages 1–3.** Before the final, merge `live-integration` into `main` (or promote the preview), then verify the public URL in a private window.
