@@ -1,6 +1,6 @@
 import {assessSafety,urgentNotice,advisoryNote} from './core/safety-core.js';
 import {buildEvidenceProfile,summarizeForVisit} from './core/cycle-intelligence.js';
-import {weeklySummary} from './core/care-loop.js';
+import {weeklySummary,hasCheckIn} from './core/care-loop.js';
 import {retrieve} from './core/knowledge.js';
 const URL='https://sghdlolcsnujxwchacoh.supabase.co', KEY="sb_publishable_q8NuJFb3Pl-07bZLQDAuIw_tHMLhTYc";
 
@@ -237,7 +237,7 @@ const today=()=>new Date(Date.now()+6*3600000).toISOString().slice(0,10);
 const card=(title,...children)=>add(E('section',null,'card live-card'),E('h2',tr(title)),...children);
 const list=(rows,render)=>{const out=E('div',null,'live-list');if(!rows?.length)out.append(E('p',tr('No records yet.'),'sub'));else rows.forEach(r=>out.append(render(r)));return out};
 const own=async(table,sort='created_at')=>checked(await db.from(table).select('*').eq('user_id',user.id).order(sort,{ascending:false}).limit(100));
-const save=async(table,data,conflict)=>checked(await db.from(table).upsert({...data,user_id:user.id},conflict?{onConflict:conflict}:{}));
+const save=async(table,data,conflict)=>{const result=checked(await db.from(table).upsert({...data,user_id:user.id},conflict?{onConflict:conflict}:{}));if(['daily_logs','care_daily_checks','medication_checkins','medication_reminders','cycle_periods'].includes(table))careWeekCache=null;return result};
 const insert=async(table,data)=>checked(await db.from(table).insert({...data,user_id:user.id}));
 async function api(route,body){if(demoWorkspace)return demoWorkspace.api(route,body);const session=checked(await db.auth.getSession()).session;if(!session||session.user.id!==user?.id)throw Error('Please sign in again.');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),route==='guide'?135000:route==='billing'||route==='visit-summary'?30000:150000);let res;
 try{res=await fetch(URL+'/functions/v1/api/'+route,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal,cache:'no-store'})}catch(e){throw Error(controller.signal.aborted?'The service took too long. Check your connection and refresh the page before retrying an order or other saved action.':'Connection unavailable. Check your internet and try again.')}finally{clearTimeout(timer)}const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error?.message||'Service returned '+res.status);return data}
@@ -452,9 +452,9 @@ let moodGuideDraft=null;
 async function saveMoodPatch(uid,date,patch){
   if(user?.id!==uid)throw Error('Please sign in again.');
   const existing=checked(await db.from('daily_logs').select('id').eq('user_id',uid).eq('log_date',date).maybeSingle());
-  if(existing){checked(await db.from('daily_logs').update(patch).eq('user_id',uid).eq('log_date',date).select('id').single());return}
+  if(existing){checked(await db.from('daily_logs').update(patch).eq('user_id',uid).eq('log_date',date).select('id').single());careWeekCache=null;return}
   const result=await db.from('daily_logs').insert({user_id:uid,log_date:date,...patch});
-  if(result.error?.code==='23505')checked(await db.from('daily_logs').update(patch).eq('user_id',uid).eq('log_date',date).select('id').single());else checked(result)
+  if(result.error?.code==='23505')checked(await db.from('daily_logs').update(patch).eq('user_id',uid).eq('log_date',date).select('id').single());else checked(result);careWeekCache=null
 }
 function moodResponse(daily,uid,date){
   const panel=E('div',null,'mood-response');const support=moodSupport[daily?.mood];if(!support)return panel;
@@ -701,7 +701,7 @@ pages.home=async()=>{
     }finally{for(const m of moodGroup.querySelectorAll('button'))m.disabled=false}});
     b.className='dash-mood';b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(daily?.mood===value));const face=E('span',emoji,'dash-emoji');face.setAttribute('aria-hidden','true');b.replaceChildren(face,E('span',label));moodGroup.append(b)
   }
-  const mood=dashCard('Mood support','heart',E('p',tr('How is your mood right now?'),'dash-muted'),moodGroup,moodStatus,logResult.ok?moodResponse(daily,uid,date):null,button('Log symptoms & wellness',()=>open('cycle')));
+  const mood=dashCard('Mood support','heart',add(E('div',null,'home-mood-controls'),E('p',tr('How is your mood right now?'),'dash-muted'),moodGroup,moodStatus,button('Log symptoms & wellness',()=>open('cycle'))),logResult.ok?moodResponse(daily,uid,date):null);mood.id='home-mood-support';
   const wellness=dashCard('Today’s wellness','water',add(E('div',null,'dash-metrics'),dashMetric('Water',daily?.water_glasses!=null?String(daily.water_glasses):'—','glasses','water'),dashMetric('Sleep',daily?.sleep_hours!=null?String(daily.sleep_hours):'—','hours','moon'),dashMetric('Movement',daily?.activity_minutes!=null?String(daily.activity_minutes):'—','minutes','move')),E('p',logResult.ok?'Only your own entries appear here. A dash means not logged.':'Wellness data unavailable.','dash-muted'),button('Update wellness log',()=>open('cycle')));
   const care=dashCard('Upcoming care','calendar');
   if(!taskResult.ok)care.append(E('p','Follow-up records unavailable.','dash-muted'));else{
@@ -723,14 +723,20 @@ pages.home=async()=>{
   profile.classList.add('dash-profile-card');cycleCard.classList.add('dash-cycle-card');mood.classList.add('dash-mood-card');wellness.classList.add('dash-wellness-card');
   const actions=add(E('section',null,'dash-actions-section'),E('h2','Explore your health'),add(E('div',null,'dash-actions'),dashAction('Ask OvaCare','English · বাংলা · Banglish','chat','guide'),dashAction('Scan a report','Upload and verify results','report','reports'),dashAction('PCOS screening','Understand symptom patterns','heart','assessment'),dashAction('Find a doctor','Search by area & specialty','profile','doctors'),dashAction('Plan follow-up','Appointments and tests','calendar','care'),dashAction('Health analytics','See your recorded trends','chart','analytics'),dashAction('Supplement safety','Review known interactions','heart','supplements')));
   const membership=await getBilling().catch(()=>null);
-  const nextCare=dashCard('Next care','calendar');const dueMeds=dayData?activeMeds(dayData.meds,date).filter(m=>!dayData.medChecks.some(c=>c.reminder_id===m.id&&['taken','skipped'].includes(c.status))):[];
+  const nextCare=dashCard('Next care','calendar');nextCare.classList.add('home-next-care');const dueMeds=dayData?activeMeds(dayData.meds,date).filter(m=>!dayData.medChecks.some(c=>c.reminder_id===m.id&&['taken','skipped'].includes(c.status))):[];
  if(dueMeds.length){nextCare.append(E('strong',dueMeds[0].medication_name),E('p','Reminder · '+String(dueMeds[0].reminder_time).slice(0,5),'dash-muted'),button('Medication reminders',()=>open('plan')))}
  if(planned.length){const t=[...overdue,...upcoming][0];nextCare.append(E('strong',t.title),E('p',new Intl.DateTimeFormat(displayLocale(),{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(t.due_at)),'dash-muted'),button('Follow-up',()=>open('care')))}
  if(!dueMeds.length&&!planned.length)nextCare.append(E('p',!dayData||!taskResult.ok?'Some reminder records could not be loaded.':'No pending care reminders found today.','dash-muted'),button('Plan follow-up',()=>open('care')));
+ if(reportResult.ok&&pending.length){const pendingRow=add(E('div',null,'home-next-report'),E('strong',uiLanguage==='bn'?pending.length+'টি রিপোর্ট যাচাই দরকার':pending.length+(pending.length===1?' report needs review':' reports need review')),E('small',uiLanguage==='bn'?'যাচাই করা ফল আপনার ভিজিট সারাংশে যোগ হবে।':'Confirmed values can inform your visit summary.','dash-muted'),button(uiLanguage==='bn'?'রিপোর্ট যাচাই করুন':'Review pending reports',()=>{reportFilterSelection={uid,status:'needs_review'};return open('reports')}));nextCare.append(pendingRow)}
  const quick=add(E('div',null,'home-quick'),dashAction('Scan a report','Medical records','report','reports'),dashAction('Ask OvaCare','Health education','chat','guide'),dashAction('Find a doctor','By neighborhood','profile','doctors'),dashAction('PCOS screening','Review symptoms','check','assessment'));const visitAction=visitSummaryButton();visitAction.classList.add('home-visit-action');visitAction.setAttribute('aria-label',tr('Doctor Visit Summary'));visitAction.replaceChildren(dashIcon('report'),add(E('span',null,'dash-action-copy'),E('strong',tr('Doctor Visit Summary')),E('small',tr('Bring your health history to your consultation'))),E('span','›','dash-chevron'));
  const more=add(E('details',null,'home-details'),E('summary',tr('More health details')),add(E('div',null,'home-expanded'),profile,wellness,carePlanOverview(p,dayProgress),moodHistory(logs,periods,date,logResult.ok,periodResult.ok),care,reportsCard,concerns,actions));
- const memberStrip=add(E('div',null,'home-membership billing-overview'),E('strong',membership?.plan==='plus'?'OvaCare Plus':membership?'OvaCare Free':'Membership unavailable'),membership?E('small',membership.usage.chat_used+' / '+membership.usage.chat_limit+' AI messages today'):null,button(membership?.plan==='plus'?'Manage subscription':'See plans',()=>open('subscription')));const evCard=homeEvidenceCard(p,logs,periods,periodResult.ok&&logResult.ok);
- root.append(checkInBar(uid,date,daily,logs,()=>open('home')));root.append(add(E('div',null,'home-priority'),cycleCard,mood,add(E('div',null,'home-side'),nextCare,evCard)));if(week)root.append(weeklyCard(week,false));root.append(add(E('section',null,'home-tools'),E('h2',tr('Your health tools')),quick,visitAction),memberStrip,more,E('p',tr('Educational support, not a diagnosis.'),'dash-footer'));
+ const memberStrip=add(E('div',null,'home-membership billing-overview'),E('strong',membership?.plan==='plus'?'OvaCare Plus':membership?'OvaCare Free':'Membership unavailable'),membership?E('small',membership.usage.chat_used+' / '+membership.usage.chat_limit+' AI messages today'):null,button(membership?.plan==='plus'?'Manage subscription':'See plans',()=>open('subscription')));const evCard=homeEvidenceCard(p,logs,periods,periodResult.ok&&logResult.ok,membership?.plan==='plus');
+ const openTodayCheckin=()=>logResult.ok?openCheckIn(uid,date,daily,()=>open('home')):open('home');
+ root.append(checkInBar(uid,date,daily,logs,()=>open('home'),logResult.ok));root.append(add(E('div',null,'home-priority home-care-grid'),cycleCard,evCard,nextCare));
+ root.append(add(E('section',null,'home-tools'),E('h2',tr('Your health tools')),quick,visitAction));
+ if(week)root.append(weeklyCard(week,false,{checkin:openTodayCheckin,mood:()=>{mood.scrollIntoView({block:'start'});moodGroup.querySelector('button')?.focus({preventScroll:true})}}));
+ else root.append(dashCard(uiLanguage==='bn'?'সাপ্তাহিক সারাংশ':'Your week','chart',E('p',uiLanguage==='bn'?'সারাংশ লোড হয়নি। আপনার রেকর্ড অপরিবর্তিত আছে।':'Weekly summary unavailable. Your records are unchanged.','dash-muted'),button('Refresh dashboard',()=>open('home'))));
+ root.append(mood,memberStrip,more,E('p',tr('Educational support, not a diagnosis.'),'dash-footer'));
   return root
 };
 
@@ -742,18 +748,24 @@ function openCheckIn(uid,date,daily,onSaved){
  const flows=[['none',bn?'নেই':'None'],['spotting',bn?'দাগ':'Spotting'],['light',bn?'হালকা':'Light'],['medium',bn?'মাঝারি':'Medium'],['heavy',bn?'বেশি':'Heavy']];
  const energy=[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']];
  const sleep=[[4.5,'<5 h'],[5.5,'5–6 h'],[6.5,'6–7 h'],[7.5,'7–8 h'],[8.5,'8+ h']];
- const water=[[2,'0–2'],[4,'3–5'],[7,'6–8'],[9,'9+']];
- const near=(v,opts)=>v==null?null:opts.reduce((a,b)=>Math.abs(b[0]-v)<Math.abs(a[0]-v)?b:a)[0];
- const syms=['Cramps','Back pain','Headache','Bloating','Fatigue','Acne','Unwanted hair growth','Hair thinning','Dizziness'],chosen=new Set(daily?.symptoms||[]);
+ const water=[[0,'0'],[2,'2'],[4,'4'],[6,'6'],[8,'8'],[10,'10']];
+ const measuredGroup=(name,label,options,current,max,step,hint)=>{const fs=group(name,label,options,current);const exact=input('number');exact.name=name+'_exact';exact.min='0';exact.max=String(max);exact.step=String(step);exact.inputMode=step===1?'numeric':'decimal';exact.value=current==null?'':String(current);exact.setAttribute('aria-label',name==='sleep'?(bn?'ঘুমের ঘণ্টা':'Sleep hours'):(bn?'পানির গ্লাস':'Water glasses'));const row=add(E('label',null,'checkin-measurement'),E('span',hint),exact);fs.append(row);fs.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{if(r.checked)exact.value=r.value}));exact.addEventListener('input',()=>fs.querySelectorAll('input[type=radio]').forEach(r=>{r.checked=exact.value!==''&&Number(r.value)===Number(exact.value)}));return fs};
+ const syms=[...new Set(['Cramps','Back pain','Headache','Bloating','Fatigue','Acne','Unwanted hair growth','Hair thinning','Dizziness',...(daily?.symptoms||[])])],chosen=new Set(daily?.symptoms||[]);
  const symBox=add(E('fieldset',null,'checkin-group'),E('legend',bn?'উপসর্গ (ঐচ্ছিক)':'Symptoms (optional)'));const symRow=E('div',null,'checkin-options checkin-symptoms');
- for(const sname of syms){const id='ci-s-'+sname.replace(/\W/g,''),cb=input('checkbox');cb.id=id;cb.value=sname;cb.checked=chosen.has(sname);const l=E('label',tr(sname));l.htmlFor=id;symRow.append(add(E('span',null,'checkin-option'),cb,l))}symBox.append(symRow);
- const note=E('textarea');note.rows=2;note.maxLength=500;note.placeholder=bn?'কিছু যোগ করতে চান? (ঐচ্ছিক)':'Anything else? (optional)';note.value=daily?.notes||'';
+ for(const [index,sname] of syms.entries()){const id='ci-s-'+index,cb=input('checkbox');cb.id=id;cb.value=sname;cb.checked=chosen.has(sname);const l=E('label',tr(sname));l.htmlFor=id;symRow.append(add(E('span',null,'checkin-option'),cb,l))}symBox.append(symRow);
+ const note=E('textarea');note.rows=2;note.maxLength=2000;note.placeholder=bn?'কিছু যোগ করতে চান? (ঐচ্ছিক)':'Anything else? (optional)';note.value=daily?.notes||'';
  const status=E('p','','checkin-status');status.setAttribute('role','status');
  const save=button(bn?'সংরক্ষণ করুন':'Save check-in',async()=>{
   const val=n=>form.querySelector(`input[name="${n}"]:checked`)?.value;
-  const patch={mood:val('mood')||null,flow:val('flow')||null,energy:val('energy')?Number(val('energy')):null,sleep_hours:val('sleep')?Number(val('sleep')):null,water_glasses:val('water')?Number(val('water')):null,symptoms:[...form.querySelectorAll('.checkin-symptoms input:checked')].map(x=>x.value),notes:note.value.trim()||null};
-  for(const k of Object.keys(patch))if(patch[k]===null&&k!=='notes')delete patch[k];
-  if(!patch.mood&&!patch.flow&&!patch.symptoms.length&&!patch.notes){status.textContent=bn?'অন্তত একটি উত্তর দিন।':'Answer at least one question.';return}
+  if(!form.reportValidity()){status.textContent=bn?'মানটি পরীক্ষা করুন।':'Please check the entered value.';return}
+  const measurement=n=>{const v=form.querySelector(`input[name="${n}_exact"]`).value;return v===''?null:Number(v)};
+  const patch={mood:val('mood')||null,flow:val('flow')||null,energy:val('energy')?Number(val('energy')):null,sleep_hours:measurement('sleep'),water_glasses:measurement('water'),symptoms:[...form.querySelectorAll('.checkin-symptoms input:checked')].map(x=>x.value),notes:note.value.trim()||null};
+  if(patch.symptoms.length>20){status.textContent=bn?'সর্বোচ্চ ২০টি উপসর্গ বেছে নিন।':'Choose up to 20 symptoms.';return}
+  if(!hasCheckIn(patch)&&!hasCheckIn(daily)){status.textContent=bn?'অন্তত একটি উত্তর দিন।':'Answer at least one question.';return}
+  for(const k of ['mood','flow','energy'])if(patch[k]===null)delete patch[k];
+  // Clearing a measurement removes it rather than fabricating a value; preserve unrelated log fields.
+  for(const k of ['sleep_hours','water_glasses'])if(patch[k]===null&&daily?.[k]==null)delete patch[k];
+  if(patch.mood&&patch.mood!==daily?.mood)Object.assign(patch,{mood_context:[],mood_action:null,mood_action_done:false});
   save.disabled=true;status.textContent=bn?'সংরক্ষণ হচ্ছে…':'Saving…';
   try{await saveMoodPatch(uid,date,patch);careWeekCache=null;dlg.close();dlg.remove();
    const kind=patch.notes?localUrgency(patch.notes):null;
@@ -765,50 +777,68 @@ function openCheckIn(uid,date,daily,onSaved){
  const cancel=button(bn?'বাতিল':'Cancel',()=>{dlg.close();dlg.remove()});cancel.type='button';cancel.className='secondary';
  form.append(add(E('header',null,'checkin-head'),E('p',bn?'দৈনিক তথ্য · ৩০ সেকেন্ড':'DAILY CHECK-IN · 30 SECONDS','dash-eyebrow'),E('h2',bn?'আজ কেমন আছেন?':'How is today going?')),
   group('mood',bn?'মেজাজ':'Mood',moods,daily?.mood),group('flow',bn?'রক্তপাত':'Bleeding today',flows,daily?.flow),group('energy',bn?'শক্তি (১ কম – ৫ বেশি)':'Energy (1 low – 5 high)',energy,daily?.energy),
-  group('sleep',bn?'গত রাতের ঘুম':'Sleep last night',sleep,near(daily?.sleep_hours,sleep)),group('water',bn?'পানি (গ্লাস)':'Water (glasses)',water,near(daily?.water_glasses,water)),symBox,
+  measuredGroup('sleep',bn?'গত রাতের ঘুম':'Sleep last night',sleep,daily?.sleep_hours,24,.1,bn?'আনুমানিক বা সঠিক ঘণ্টা':'Estimated or exact hours'),measuredGroup('water',bn?'পানি (গ্লাস)':'Water (glasses)',water,daily?.water_glasses,40,1,bn?'গ্লাসের সংখ্যা':'Number of glasses'),symBox,
   add(E('label',null,'checkin-note'),E('span',bn?'নোট':'Note'),note),status,add(E('div',null,'checkin-actions'),cancel,save),
   E('small',bn?'জরুরি লক্ষণ থাকলে এখনই ৯৯৯-এ কল করুন।':'Severe pain, very heavy bleeding or fainting? Call 999 now.','dash-muted'));
  dlg.append(form);document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove());dlg.showModal();form.querySelector('input')?.focus();
 }
-function checkInBar(uid,date,daily,logs,onSaved){
- const bn=uiLanguage==='bn',done=!!(daily&&(daily.mood||daily.flow||(daily.symptoms||[]).length));
- let streak=0;for(let d=dayNumber(date)-(done?0:1);logs.some(l=>l.log_date===fromDay(d));d--)streak++;
+function checkInBar(uid,date,daily,logs,onSaved,available=true){
+ const bn=uiLanguage==='bn',done=hasCheckIn(daily);
+ if(!available)return add(E('section',null,'checkin-bar is-done'),add(E('div'),E('strong',bn?'আজকের তথ্য লোড হয়নি':'Today’s check-in unavailable'),E('span',bn?'রিফ্রেশ করে আবার চেষ্টা করুন।':'Refresh before editing your records.','dash-muted')),button('Refresh dashboard',()=>open('home')));
+ let streak=0;for(let d=dayNumber(date)-(done?0:1);logs.some(l=>l.log_date===fromDay(d)&&hasCheckIn(l));d--)streak++;
  const btn=button(done?(bn?'আজকের তথ্য বদলান':'Edit today’s check-in'):(bn?'৩০ সেকেন্ডে তথ্য দিন':'Check in — 30 seconds'),()=>openCheckIn(uid,date,daily,onSaved));if(done)btn.className='secondary';
  return add(E('section',null,'checkin-bar'+(done?' is-done':'')),add(E('div'),E('strong',done?(bn?'আজকের তথ্য দেওয়া হয়েছে':'Today’s check-in is done'):(bn?'আজকের তথ্য এখনো দেওয়া হয়নি':'How is today going?')),E('span',streak?(bn?`টানা ${streak} দিন`:`${streak}-day streak`)+(bn?' · প্রতিটি তথ্য আপনার সাপ্তাহিক সারাংশকে আরও নির্ভরযোগ্য করে':' · every check-in makes your weekly summary more reliable'):(bn?'মেজাজ, রক্তপাত, ঘুম ও উপসর্গ — এক পাতায়।':'Mood, bleeding, sleep and symptoms in one sheet.'),'dash-muted')),btn);
 }
 /* Weekly summary + adaptive focus (core/care-loop.js). compact=false on home links to the plan. */
-function weeklyCard(w,inPlan){
+function weeklyCard(w,inPlan,actions={}){
  const bn=uiLanguage==='bn',L=o=>bn?o.bn:o.en,c=w.current,ch=w.changes,card=dashCard(inPlan?'This week and how your plan adapts':'Your week','chart');card.classList.add('weekly-card');
- const sign=(v,unit='')=>v==null||v===0?'':(v>0?' ▲ ':' ▼ ')+Math.abs(v)+unit;
+ const locale=bn?'bn-BD':'en-GB',fmtDate=d=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
+ const sign=(v,unit='')=>v==null||v===0?'':(v>0?'+':'−')+Math.abs(v)+unit+(bn?' আগের সপ্তাহ থেকে':' vs previous week');
  const moodWord=v=>v==null?'—':v>=4.5?(bn?'খুব ভালো':'Great'):v>=3.5?(bn?'ভালো':'Good'):v>=2.5?(bn?'মোটামুটি':'Okay'):v>=1.5?(bn?'অস্বস্তি':'Uneasy'):(bn?'খারাপ':'Low');
- const metric=(value,label,delta,tone='')=>add(E('div',null,'weekly-metric'+tone),E('strong',value),E('small',label),delta?E('span',delta,'weekly-delta'):null);
- card.append(E('p',w.from+' – '+w.to+(bn?' · আগের ৭ দিনের সঙ্গে তুলনা':' · compared with the previous 7 days'),'dash-muted'),add(E('div',null,'weekly-metrics'),
-  metric(c.checkin_days+'/7',bn?'তথ্য দেওয়ার দিন':'Check-in days',sign(ch.checkin_days)),
-  metric(moodWord(c.mood_avg),bn?'গড় মেজাজ':'Average mood',sign(ch.mood_avg)),
-  metric(c.sleep_avg!=null?c.sleep_avg+' h':'—',bn?'গড় ঘুম':'Average sleep',sign(ch.sleep_avg,' h')),
-  metric(c.meds.adherence!=null?c.meds.adherence+'%':(bn?'নেই':'None'),c.meds.adherence!=null?(bn?'ওষুধ নেওয়া (রিমাইন্ডার)':'Medicines taken'):(bn?'ওষুধের রিমাইন্ডার':'Medicine reminders'),sign(ch.adherence,'%'),c.meds.adherence!=null&&c.meds.adherence<80?' weekly-warn':''),
-  metric(c.task_rate+'%',bn?'দৈনিক কাজ':'Daily tasks',sign(ch.task_rate,'%'))));
- if(c.symptoms.length)card.append(E('p',(bn?'সবচেয়ে বেশি উপসর্গ: ':'Most logged symptoms: ')+c.symptoms.slice(0,3).map(x=>x.name+' ('+x.days+(bn?' দিন':' d')+')').join(' · '),'dash-muted'));
+ const metric=(value,label,detail,delta)=>add(E('div',null,'weekly-metric'),E('small',label),E('strong',value),E('small',detail,'weekly-detail'),delta?E('span',delta,'weekly-delta'):null);
+ const days=E('div',null,'weekly-days');days.setAttribute('role','group');days.setAttribute('aria-label',bn?'গত সাত দিনের তথ্য':'Last seven check-in days');
+ for(const day of c.checkin_timeline){const d=new Date(day.date+'T00:00:00Z'),short=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}).format(d),btn=button(short,()=>{if(day.date===today()&&actions.checkin){actions.checkin();return}cycleSelection={uid:user.id,date:day.date};open('cycle')});btn.className='weekly-day'+(day.logged?' is-logged':'')+(day.date===w.to?' is-today':'');btn.setAttribute('aria-label',fmtDate(day.date)+' · '+(day.logged?(bn?'তথ্য আছে':'Logged'):(bn?'তথ্য নেই':'Not logged')));btn.title=btn.getAttribute('aria-label');btn.replaceChildren(E('small',short),E('span',day.logged?'✓':String(d.getUTCDate()),'weekly-day-mark'),E('span',day.logged?(bn?'লিখেছেন':'Logged'):(bn?'নেই':'No log'),'weekly-day-text'));days.append(btn)}
+ const coverage=add(E('div',null,'weekly-coverage'),add(E('div',null,'weekly-coverage-head'),add(E('div'),E('strong',c.checkin_days+'/7 '+(bn?'দিন তথ্য দিয়েছেন':'days checked in')),E('small',fmtDate(w.from)+' – '+fmtDate(w.to),'dash-muted')),E('span',sign(ch.checkin_days,bn?' দিন':' days')||(bn?'আগের সপ্তাহের সমান':'Same as previous week'),'weekly-coverage-change')),days,E('p',bn?'✓ তথ্য আছে · কোনো দিন বেছে নিয়ে আগের তথ্য দেখুন।':'Select a day to review its log. Empty days are not assumed to be symptom-free.','dash-muted'));
+ card.append(coverage,add(E('div',null,'weekly-metrics'),
+  metric(moodWord(c.mood_avg),bn?'গড় মেজাজ':'Average mood',c.mood_days?(bn?c.mood_days+' দিনের তথ্য':c.mood_days+' logged days'):(bn?'তথ্য নেই':'Not logged'),sign(ch.mood_avg)),
+  metric(c.sleep_avg!=null?c.sleep_avg+' h':'—',bn?'গড় ঘুম':'Average sleep',c.sleep_days?(bn?c.sleep_days+' রাতের তথ্য':c.sleep_days+' logged nights'):(bn?'তথ্য নেই':'Not logged'),sign(ch.sleep_avg,' h')),
+  metric(c.meds.scheduled?c.meds.taken+'/'+c.meds.scheduled:'—',bn?'ওষুধের রিমাইন্ডার':'Reminder check-ins',c.meds.scheduled?(bn?c.meds.not_recorded+'টির তথ্য নেই':c.meds.not_recorded+' not recorded'):(bn?'কোনো রিমাইন্ডার নেই':'No scheduled reminders'),null),
+  metric(String(c.tasks_done),bn?'সম্পন্ন কাজ':'Tasks completed',bn?'নিজের চিহ্নিত কাজ':'Self-reported completions',sign(ch.tasks_done))));
+ if(c.symptoms.length){const symptoms=E('div',null,'weekly-symptoms');for(const x of c.symptoms.slice(0,3)){const bar=E('span',null,'weekly-symptom-bar');const fill=E('span');fill.style.width=Math.min(100,x.days/Math.max(1,c.checkin_days)*100)+'%';bar.append(fill);symptoms.append(add(E('div',null,'weekly-symptom'),E('span',tr(x.name)),bar,E('strong',x.days+(bn?' দিন':' d'))))}card.append(E('h3',bn?'লিখে রাখা উপসর্গ':'Most logged symptoms','weekly-subhead'),symptoms,E('p',bn?'এগুলো রিপোর্ট করা দিন, রোগনির্ণয় নয়।':'Counts reflect days with that symptom recorded, not a diagnosis.','dash-muted'))}
  if(w.highlights.length)card.append(add(E('ul',null,'weekly-highlights'),...w.highlights.map(h=>E('li',L(h)))));
- if(w.focus.length){card.append(E('h3',bn?'এ সপ্তাহের মনোযোগ':'Focus for this week','weekly-subhead'));const list=E('ol',null,'weekly-focus');for(const f of w.focus)list.append(add(E('li',null,'weekly-focus-'+f.priority),E('strong',L(f.title)),E('p',L(f.action)),E('small',(bn?'কারণ: ':'Why: ')+f.why,'dash-muted')));card.append(list)}
- else card.append(E('p',bn?'এ সপ্তাহে বিশেষ কিছু বদলানোর দরকার নেই। চালিয়ে যান!':'Nothing needs adjusting this week. Keep going!','dash-muted'));
- if(!inPlan){const go=button(bn?'আমার পরিকল্পনা দেখুন':'Open my adapted plan',()=>{planDateSelection=null;open('plan')});go.className='secondary';card.append(go)}
+ const plan=()=>{planDateSelection=null;open('plan')};
+ const focusActions={
+  heavy_flow:[bn?'রক্তপাতের তথ্য দেখুন':'Review bleeding log',()=>{cycleSelection={uid:user.id,date:today()};open('cycle')}],
+  mood:[bn?'মেজাজ সহায়তা দেখুন':'Open mood support',actions.mood||(()=>open('home'))],
+  adherence:[bn?'রিমাইন্ডার দেখুন':'Review reminders',plan],
+  sleep:[bn?'ঘুমের তথ্য দেখুন':'Review sleep log',()=>{cycleSelection={uid:user.id,date:today()};open('cycle')}],
+  late_period:[bn?'চক্রের রেকর্ড দেখুন':'Review cycle history',()=>{cycleSelection={uid:user.id,date:today()};open('cycle')}],
+  clinician:[bn?'চিকিৎসকের প্রশ্নগুলো দেখুন':'Review doctor questions',async()=>{await open('analytics');document.querySelector('.evidence-discuss')?.scrollIntoView({block:'start'})}],
+  checkins:[bn?'আজকের তথ্য দিন':'Log today’s health',actions.checkin||(()=>open('home'))],
+  smaller_plan:[bn?'সহজ পরিকল্পনা দেখুন':'View lighter plan',plan]
+ };
+ const reason=f=>{if(!bn)return f.why;return ({heavy_flow:c.heavy_days+' দিন বেশি রক্তপাত লিখেছেন',mood:c.low_mood_days+' দিন মন খারাপ বা অস্বস্তি',adherence:c.meds.taken+'/'+c.meds.scheduled+' রিমাইন্ডার নেওয়া হয়েছে চিহ্নিত',sleep:c.sleep_days+' রাতের গড় ঘুম '+c.sleep_avg+' ঘণ্টা',late_period:'চক্রের এভিডেন্স প্রোফাইল',clinician:'চিকিৎসকের সঙ্গে আলোচনার প্রশ্ন প্রস্তুত',checkins:c.checkin_days+' দিন তথ্য দিয়েছেন',smaller_plan:c.tasks_done+'/'+c.tasks_recorded+'টি লিখে রাখা কাজ সম্পন্ন'})[f.id]||'আপনার লিখে রাখা তথ্য'};
+ if(w.focus.length){card.append(E('h3',bn?'এ সপ্তাহে পরবর্তী পদক্ষেপ':'Your next steps','weekly-subhead'));const list=E('div',null,'weekly-focus-grid');for(const f of w.focus){const action=focusActions[f.id];const item=add(E('article',null,'weekly-focus-item priority-'+f.priority),E('strong',L(f.title)),E('p',L(f.action)),E('small',(bn?'কারণ: ':'Why: ')+reason(f),'dash-muted'));if(action){const go=button(action[0],action[1]);go.className='secondary weekly-focus-action';item.append(go)}list.append(item)}card.append(list)}
+ else card.append(E('p',bn?'লিখে রাখা তথ্য থেকে নতুন পদক্ষেপ চিহ্নিত হয়নি।':'No new focus item from your available records this week.','dash-muted'));
+ if(!inPlan){const go=button(bn?'আমার পরিকল্পনা দেখুন':'Open my adapted plan',plan);go.className='secondary weekly-plan-link';card.append(go)}
  else if(Object.values(w.adapt).some(Boolean))card.append(E('p',bn?'আজকের কাজগুলো এই সপ্তাহের তথ্য অনুযায়ী সাজানো হয়েছে ("Adapted this week" দেখুন)।':'Today’s tasks below were adjusted from this week’s data (look for “Adapted this week”).','weekly-adapt-note'));
  card.append(E('small',L(w.disclaimer),'dash-muted weekly-disclaimer'));return card
 }
 /* Home: compact view of the deterministic PCOS · PMOS evidence profile. Loads lab rows lazily. */
-function homeEvidenceCard(p,logs,periods,ok){
+function homeEvidenceCard(p,logs,periods,ok,plus=false){
  const bn=uiLanguage==='bn',L=o=>bn?o.bn:o.en,card=dashCard('Evidence profile','chart',E('p',bn?'আপনার তথ্য দেখা হচ্ছে…':'Reading your records…','dash-muted home-ev-loading'));card.classList.add('home-evidence');
  if(!ok){card.replaceChildren(card.firstChild,E('p','Some records could not be loaded.','dash-muted'));return card}
- (async()=>{let obs=[];try{obs=(await own('observations','collection_date')).filter(o=>o.kind==='lab')}catch{}
+ (async()=>{let obs=[],labAvailable=true;try{obs=(await own('observations','collection_date')).filter(o=>o.kind==='lab')}catch{labAvailable=false}
   const ev=buildEvidenceProfile({periods,logs,observations:obs,today:today(),profile:{pregnant:p?.care_context==='pregnancy_possible'}});
   const top=ev.items.filter(i=>i.level!=='info').slice(0,2),conf={good:bn?'পর্যাপ্ত তথ্য':'Good data',limited:bn?'সীমিত তথ্য':'Limited data',insufficient:bn?'আরও তথ্য দরকার':'Needs more data'}[ev.confidence];
   const body=[add(E('div',null,'home-ev-head'),E('span',conf,'evidence-conf evidence-conf-'+ev.confidence),E('small',ev.cycle.median?((bn?'মধ্যমা চক্র ':'Median cycle ')+ev.cycle.median+(bn?' দিন':' days')):'','dash-muted'))];
   if(top.length)body.push(add(E('ul',null,'home-ev-list'),...top.map(i=>E('li',L(i.title),'home-ev-'+i.level))));
-  else body.push(E('p',ev.items.length?(bn?'এখন আলোচনার মতো কিছু নেই।':'Nothing to discuss right now.'):(bn?'নিয়মিত লিখলে পর্যবেক্ষণ তৈরি হবে।':'Keep logging to build observations.'),'dash-muted'));
+  else body.push(E('p',ev.items.length?(bn?'উপলব্ধ তথ্য থেকে আলোচনার নতুন বিষয় নেই।':'No discussion items identified in the available records.'):(bn?'নিয়মিত লিখলে পর্যবেক্ষণ তৈরি হবে।':'Keep logging to build observations.'),'dash-muted'));
   if(ev.discuss.length)body.push(E('p',(bn?'চিকিৎসকের জন্য ':'')+ev.discuss.length+(bn?'টি প্রশ্ন প্রস্তুত':(ev.discuss.length===1?' question ready for your doctor':' questions ready for your doctor')),'home-ev-questions'));
+  if(!labAvailable)body.push(E('p',bn?'ল্যাবের তথ্য লোড হয়নি; শুধু চক্র ও উপসর্গ দেখা হচ্ছে।':'Lab records unavailable; showing cycle and symptom evidence only.','dash-muted'));
   const go=button(bn?'এভিডেন্স প্রোফাইল দেখুন':'Open evidence profile',()=>open('analytics'));go.className='secondary';
-  card.querySelector('.home-ev-loading')?.replaceWith(...body,go);
+  if(ev.discuss.length&&plus){const visit=button(bn?'ভিজিট সারাংশ তৈরি করুন':'Prepare visit summary',()=>open('visit'));visit.className='secondary';body.push(go,visit)}else body.push(go);
+  card.querySelector('.home-ev-loading')?.replaceWith(...body);
  })();
  return card
 }
@@ -1442,12 +1472,17 @@ async function reviewReport(report,scanResult=null){
   for(const o of obs)results.append(observationRow(o));right.append(results);
   const lang=select([['en','English'],['bn','বাংলা'],['banglish','Banglish']],uiLanguage),out=E('div',null,'report-explanation-output');
   const explain=card('Understand your report',E('p','Educational explanation of your confirmed results, with questions for your clinician.','dash-muted'),field('Explanation language',lang),E('p',demoMode?'This shows a simulated explanation.':'Free includes a basic reference explanation. Plus can send your confirmed values to Gemini or Groq when you choose Analyze report.','dash-muted'),button('Analyze report',async()=>{await insert('consents',{consent_type:'ai_report_processing',granted:true});const r=await api('explain',{version_id:vid,language:lang.value,consent:true});if(epoch===n&&r.interpretation?.content)displayInterpretation(out,r.interpretation,obs);else if(!r.interpretation?.content)throw Error('No explanation available.')}),out);
-  right.append(explain,card('Next steps',E('p','Review the results with your healthcare professional. OvaCare will not diagnose or change medicines from these values.','dash-muted'),button('See verified health timeline',()=>open('timeline')),button('Plan clinician follow-up',()=>open('care'))));return
+  right.append(explain,card('Next steps',E('p','Review the results with your healthcare professional. OvaCare will not diagnose or change medicines from these values.','dash-muted'),button('See verified health timeline',()=>open('timeline')),button(uiLanguage==='bn'?'চিকিৎসকের প্রশ্নগুলো দেখুন':'Review doctor questions',async()=>{await open('analytics');document.querySelector('.evidence-discuss')?.scrollIntoView({block:'start'})}),button('Plan clinician follow-up',()=>open('care'))));return
  }
  const values=checked(await db.from('extracted_values').select('*').eq('report_version_id',vid).eq('user_id',uid).order('sort_order'));
  if(epoch!==n||user?.id!==uid)return;
  const valid=values.filter(v=>v.user_status!=='rejected');
  const review=card('Extracted results',E('p',tr('Compare each reading with the original, then confirm the results to unlock the explanation.'),'dash-muted'));
+ const uncertainCount=valid.filter(v=>(v.uncertain||v.evidence_found===false)&&!['corrected','added'].includes(v.user_status)).length;
+ const checkedCount=valid.filter(v=>['confirmed','corrected','added'].includes(v.user_status)).length;
+ const bn=uiLanguage==='bn';review.append(add(E('div',null,'report-review-progress'),add(E('div'),E('strong',String(valid.length)),E('small',bn?'ফল পাওয়া গেছে':'Readings found')),add(E('div'),E('strong',String(checkedCount)),E('small',bn?'নিশ্চিত / সম্পাদিত':'Confirmed or edited')),add(E('div',null,uncertainCount?'review-progress-warn':''),E('strong',String(uncertainCount)),E('small',bn?'অনিশ্চিত ফল':'Uncertain readings'))));
+ if(uncertainCount)review.append(E('p',bn?'অনিশ্চিত ফলগুলো আগে মূল রিপোর্টের সঙ্গে মিলিয়ে সংশোধন বা বাদ দিন।':'Start with the highlighted uncertain readings; compare with the original before confirming.','report-review-hint'));
+
  right.append(review);
  const reload=async()=>{const fresh=checked(await db.from('reports').select('*').eq('id',report.id).eq('user_id',uid).single());if(epoch===n&&user?.id===uid)await reviewReport(fresh)};
  function boundsOf(ref){const m=String(ref||'').trim().match(/^([-+]?\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*([-+]?\d+(?:\.\d+)?)$/i);return m&&+m[1]<=+m[2]?{ref_low:+m[1],ref_high:+m[2]}:{ref_low:null,ref_high:null}}
@@ -1469,8 +1504,9 @@ async function reviewReport(report,scanResult=null){
  if(!demoMode)left.append(retry,localReadPanel(downloadOriginal));
  }catch(e){if(epoch===n)root.append(card('Could not open report',E('p',e.message),button('Return to reports',()=>open('reports'))))}
 }
+let reportFilterSelection=null;
 pages.reports=async()=>{
- releaseReportPreview();const uid=user.id,reports=(await own('reports')).filter(r=>!r.is_demo),root=E('div',null,'report-workspace');
+ releaseReportPreview();const uid=user.id,reports=(await own('reports')).filter(r=>!r.is_demo),root=E('div',null,'report-workspace');const initialFilter=reportFilterSelection?.uid===uid?reportFilterSelection.status:'all';reportFilterSelection=null;
  const counts=add(E('div',null,'report-counts report-overview-counts'),...[[reports.length,'My reports'],[reports.filter(r=>r.status==='needs_review').length,'Need review'],[reports.filter(r=>r.status==='verified').length,'Confirmed']].map(([v,l])=>add(E('div'),E('strong',String(v)),E('small',l))));
  root.append(add(E('header',null,'report-heading'),add(E('div'),E('p',tr('YOUR MEDICAL RECORDS'),'dash-eyebrow'),E('h2',tr('Report scanner')),E('p',tr('Upload, check and understand your medical reports.'),'dash-muted')),visitSummaryButton()),reportSteps(0),counts);
  const file=input('file'),title=input('text','','Optional: e.g. CBC – December'),category=select(reportCategories,'other');file.accept=REPORT_TYPES.join(',');title.maxLength=120;
@@ -1501,10 +1537,13 @@ pages.reports=async()=>{
  scanButton=button('Upload & Scan',()=>upload(true));manualButton=button('Upload for manual entry',()=>upload(false));manualButton.className='secondary';
  const uploadCard=card('Scan a new report',picker,info,preview,field('Report title',title),field('Report category',category),E('p','By choosing Upload & Scan, you allow Gemini or Groq to transcribe this document. An explanation is available after you confirm the results. Choose manual entry to save without AI processing.','dash-muted'),add(E('div',null,'report-upload-actions'),scanButton,manualButton),progress,E('p','Use fictional or de-identified documents in this competition preview. Written ultrasound reports are supported; raw sonograms are not interpreted.','dash-muted'));
  uploadCard.classList.add('report-upload-card');
- const search=input('search','','Search report title'),filter=select([['all','All statuses'],['needs_review','Needs review'],['verified','Confirmed'],['uploaded','Uploaded'],['failed','Scan unsuccessful'],['extracting','Reading']],'all'),records=E('div',null,'report-list');
- const library=card('My report library',search,field('Filter reports',filter),records);
- function renderLibrary(){const query=search.value.trim().toLowerCase();const rows=reports.filter(r=>(filter.value==='all'||r.status===filter.value)&&(!query||String(r.title).toLowerCase().includes(query)));records.replaceChildren();if(!rows.length){records.append(E('p',reports.length?'No matching reports.':'No reports yet. Upload a document to get started.','dash-muted'));return}for(const r of rows){const openButton=button('Open report',()=>reviewReport(r));openButton.className='secondary';records.append(add(E('div',null,'report-library-row'),dashIcon('report'),add(E('div',null,'report-library-copy'),E('strong',r.title),E('p',[reportCategories.find(([k])=>k===r.category)?.[1],r.collection_date?dashDate(r.collection_date):r.report_date?dashDate(r.report_date):null].filter(Boolean).join(' · '),'dash-muted'),reportChip(r.status)),openButton))}}
- search.oninput=renderLibrary;filter.onchange=renderLibrary;renderLibrary();const sample=reports.find(r=>r.status==='needs_review')||reports[0];root.append(add(E('div',null,'report-review-grid'),demoMode?card('Try a sample report',E('p','Guest demo uses fictional results and prewritten explanations. Personal file uploads and live AI processing are disabled.','dash-muted'),sample?button('Open sample report',()=>reviewReport(sample,null,true)):null):uploadCard,library));return root
+ const search=input('search','','Search report title'),filter=select([['all','All statuses'],['needs_review','Needs review'],['verified','Confirmed'],['uploaded','Uploaded'],['failed','Scan unsuccessful'],['extracting','Reading']],initialFilter),records=E('div',null,'report-list');search.setAttribute('aria-label',tr('Search report title'));
+ const filterSummary=E('p','','dash-muted report-filter-summary');filterSummary.setAttribute('role','status');const library=card('My report library',search,field('Filter reports',filter),filterSummary,records);library.id='report-library';
+ function renderLibrary(){const query=search.value.trim().toLowerCase();const rows=reports.filter(r=>(filter.value==='all'||r.status===filter.value)&&(!query||String(r.title).toLowerCase().includes(query)));records.replaceChildren();filterSummary.textContent=uiLanguage==='bn'?rows.length+' / '+reports.length+'টি রিপোর্ট':rows.length+' of '+reports.length+' reports';if(!rows.length){records.append(E('p',reports.length?'No matching reports.':'No reports yet. Upload a document to get started.','dash-muted'));return}for(const r of rows){const openButton=button('Open report',()=>reviewReport(r));openButton.className='secondary';records.append(add(E('div',null,'report-library-row'),dashIcon('report'),add(E('div',null,'report-library-copy'),E('strong',r.title),E('p',[reportCategories.find(([k])=>k===r.category)?.[1],r.collection_date?dashDate(r.collection_date):r.report_date?dashDate(r.report_date):null].filter(Boolean).join(' · '),'dash-muted'),reportChip(r.status)),openButton))}}
+ search.oninput=renderLibrary;filter.onchange=renderLibrary;renderLibrary();
+ const pendingCount=reports.filter(r=>r.status==='needs_review').length;
+ if(pendingCount){const bn=uiLanguage==='bn',review=button(bn?'যাচাই করা বাকি রিপোর্ট দেখুন':'Show reports needing review',()=>{filter.value='needs_review';search.value='';renderLibrary();library.scrollIntoView({block:'start'});filter.focus({preventScroll:true})});review.className='secondary';root.append(add(E('section',null,'report-review-queue'),add(E('div'),E('strong',bn?pendingCount+'টি রিপোর্ট যাচাই করা বাকি':pendingCount+(pendingCount===1?' report is awaiting your review':' reports are awaiting your review')),E('p',bn?'মূল রিপোর্টের সঙ্গে ফল মিলিয়ে নিন; তারপর ব্যাখ্যা ও টাইমলাইনে যোগ করা যাবে।':'Compare readings with the original before adding them to your verified timeline.','dash-muted')),review))}
+ const sample=reports.find(r=>r.status==='needs_review')||reports[0];root.append(add(E('div',null,'report-review-grid'),demoMode?card('Try a sample report',E('p','Guest demo uses fictional results and prewritten explanations. Personal file uploads and live AI processing are disabled.','dash-muted'),sample?button('Open sample report',()=>reviewReport(sample,null,true)):null):uploadCard,library));return root
 };
 
 const analyticsMean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;

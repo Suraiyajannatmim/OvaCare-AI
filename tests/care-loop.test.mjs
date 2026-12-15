@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { weeklySummary } from '../core/care-loop.js';
+import { weeklySummary, hasCheckIn } from '../core/care-loop.js';
 const day = (n) => new Date(Date.parse('2026-12-14') - n * 86400000).toISOString().slice(0, 10);
 const med = { id: 'm1', medication_name: 'Synthetic tablet', starts_on: day(30), ends_on: null, archived_at: null };
 
@@ -35,4 +35,27 @@ assert.equal(w.current.meds.adherence, null); assert.ok(w.focus.some((f) => f.id
 // 5. Evidence-driven focus (late period first)
 w = weeklySummary({ logs: [], checks: [], meds: [], medChecks: [], today: day(0), evidence: { items: [{ id: 'cycle.late' }], discuss: [{}, {}] } });
 assert.equal(w.focus[0].id, 'late_period'); assert.ok(w.focus.some((f) => f.id === 'clinician'));
-console.log('PASS care-loop: 5 scenarios');
+// 6. Empty/weight-only rows are not daily check-ins; genuine zero measurements are.
+assert.equal(hasCheckIn({log_date:day(0),weight_kg:62,symptoms:[]}),false);
+assert.equal(hasCheckIn({sleep_hours:0}),true);
+assert.equal(hasCheckIn({water_glasses:0}),true);
+assert.equal(hasCheckIn({notes:'  '}),false);
+w=weeklySummary({logs:[{log_date:day(0),water_glasses:0,sleep_hours:0},{log_date:day(1),water_glasses:4,sleep_hours:8},{log_date:day(2),water_glasses:null,sleep_hours:null,weight_kg:62}],checks:[],meds:[],medChecks:[],today:day(0)});
+assert.equal(w.current.checkin_days,2);assert.equal(w.current.water_avg,2);assert.equal(w.current.sleep_avg,4);
+assert.equal(w.current.sleep_days,2);assert.equal(w.current.checkin_timeline.length,7);assert.equal(w.current.checkin_timeline.filter(d=>d.logged).length,2);
+assert.equal(w.current.task_rate,null);
+assert.equal(w.changes.tasks_done,0);
+
+// 7. Archived reminder stops counting on its Bangladesh-local archive date.
+w=weeklySummary({logs:[],checks:[],meds:[{...med,archived_at:day(2)+'T20:00:00Z'}],medChecks:[],today:day(0)});
+assert.equal(w.current.meds.scheduled,5); // archive local date is day(1), days 6–2 counted
+
+// 8. Safety-related priorities are sorted before the cap; a low-priority item cannot hide one.
+w=weeklySummary({logs:[0,1,2].map(i=>({log_date:day(i),mood:'low',flow:i<2?'heavy':'none',sleep_hours:5})),checks:[],meds:[med],medChecks:[],today:day(0),evidence:{items:[{id:'cycle.late'}],discuss:[{}]}});
+assert.deepEqual(w.focus.map(f=>f.id),['heavy_flow','mood','late_period']);
+
+// 9. Actual task counts are comparable; don't treat an unlogged task as a failed task.
+w=weeklySummary({logs:[],checks:[{log_date:day(0),task_code:'cycle_log',completed:true},{log_date:day(1),task_code:'sleep_routine',completed:false},{log_date:day(7),task_code:'cycle_log',completed:true}],meds:[],medChecks:[],today:day(0)});
+assert.equal(w.current.tasks_done,1);assert.equal(w.current.task_rate,50);assert.equal(w.changes.tasks_done,0);
+assert.ok(!w.focus.some(f=>f.id==='smaller_plan'));
+console.log('PASS care-loop: 9 scenarios');

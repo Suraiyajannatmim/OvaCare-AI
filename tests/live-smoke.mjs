@@ -136,6 +136,13 @@ try{
   await page.getByRole('heading',{name:'My health concerns',exact:true}).waitFor();
   await page.getByText('1 verified',{exact:true}).waitFor();
   await page.getByText('1 need review',{exact:true}).waitFor();
+  await click('Review pending reports');
+  await page.getByRole('heading',{name:'My report library'}).waitFor();
+  assert.equal(await page.getByLabel('Filter reports').inputValue(),'needs_review','Home links directly to the pending report queue');
+  assert.equal(await page.locator('.report-library-row').count(),1);
+  await page.locator('.report-library-row').getByRole('button',{name:'Open report'}).click();
+  await page.locator('.report-review-progress').waitFor();
+  await click('Overview');
   await click('Good');
   await page.getByText('Today’s mood saved.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Good',exact:true,pressed:true}).waitFor();
