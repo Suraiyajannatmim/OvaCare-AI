@@ -2,6 +2,30 @@
 
 Competition: Aethermind 2026, 21 December 2026. Branch: `live-integration`. This file is updated after each stage. The earlier release notes are kept in `PROJECT_STATUS.md`.
 
+## Stage 2b — 15 December 2026 (care loop, doctor view, welcome redesign, Android)
+
+### Completed
+- **Weekly care loop** (`core/care-loop.js`, 5 unit scenarios):
+  - this week vs last week: check-ins, mood, sleep, activity, symptoms and task completion
+  - per-medicine reminder adherence, counting scheduled days only
+  - up to 3 prioritised focus items, each with its rule
+- **Adaptive daily plan**: lighter plan, rest bias, and sleep, medicine-routine and visit-prep tasks. Every adapted task is labelled "Adapted this week" with the reason. Doses are never changed. A "Your week" card appears on Home and on the Care plan.
+- **Doctor-facing**:
+  - QR code for the expiring share link (vendored MIT library, works offline and on Android)
+  - clinician view with a read-only header, live expiry countdown, how-to-read guidance and print
+  - new browser test `tests/live-clinician-view.mjs`
+- **Welcome and sign-in redesign**: value proposition with four proof points, a clear button hierarchy and a prominent demo entry. Two panels on desktop, stacked on mobile.
+- **Android**:
+  - Sunday 19:30 weekly-summary notification with generic lock-screen text
+  - the mobile build ships `core/` and `vendor/`
+- **Demo script for judges**: `docs/DEMO_SCRIPT.md`.
+- **CI** now runs the care-loop, native-reminder and clinician-view tests.
+
+### Still blocked
+- **GitHub push.** As of 15 Dec 00:10 BDT, `live-integration` on GitHub is still `d1b578b`; commit `eb9bb01` was never pushed. Until the push lands:
+  - Vercel can't redeploy.
+  - The Edge Function stays on v14, which still has the confirmed safety bugs.
+
 ## Stage 2 — 14 December 2026 (live verification, doctor summary, business model)
 
 ### Completed
