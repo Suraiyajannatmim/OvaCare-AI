@@ -312,3 +312,37 @@ body{background:var(--c-bg);color:var(--c-ink)}
 .link-button{background:none!important;border:0!important;box-shadow:none!important;color:var(--c-primary)!important;padding:6px 0!important;min-height:0!important;font-weight:600;text-decoration:underline;text-underline-offset:3px;display:inline-block;margin-right:16px;width:auto!important}
 @media (max-width:860px){.auth-welcome{grid-template-columns:1fr;gap:16px}.auth-hero{padding:22px 18px}.auth-proof li:nth-child(n+3){display:none}}
 body:not(.live-signed-in) .app-main:has(.auth-welcome){width:min(100%,1120px)}
+/* ---------- AI Guide (premium chat layout) ---------- */
+.guide-shell{display:grid;gap:12px;padding:16px 18px}
+.guide-topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.guide-shell .guide-toolbar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;flex:1}
+.guide-shell .guide-toolbar label{flex:0 1 220px;margin:0}.guide-shell .guide-toolbar select{min-height:40px}
+.guide-usage{margin:0;font-size:12px;font-weight:600;color:var(--c-primary-strong);background:var(--c-lavender);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.guide-shell .guide-chat-log{min-height:min(52vh,520px);max-height:62vh;overflow:auto;padding:14px;border-radius:14px;background:#fbf9fb;border:1px solid var(--c-line);display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.guide-shell .live-message{max-width:min(760px,92%);border-radius:16px;padding:12px 14px;animation:guide-in .25s ease-out both}
+.guide-shell .live-message.user{align-self:flex-end;background:var(--c-primary);color:#fff;border-bottom-right-radius:4px}
+.guide-shell .live-message.user strong{color:#f3dcea}.guide-shell .live-message.user p{color:#fff;margin:2px 0 0}
+.guide-shell .live-message.guide-assistant{align-self:flex-start;background:#fff;border:1px solid var(--c-line);border-bottom-left-radius:4px}
+@keyframes guide-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.guide-empty{margin:auto;text-align:center;max-width:560px;display:grid;gap:8px;padding:16px 0}
+.guide-empty strong{font-size:1.15rem;color:var(--c-ink)}.guide-empty p{margin:0}
+.guide-starters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.guide-chip-button{background:#fff!important;color:var(--c-primary-strong)!important;border:1px solid #dccbd6!important;border-radius:999px!important;padding:8px 14px!important;min-height:0!important;font-weight:600;font-size:13px;width:auto!important}
+.guide-chip-button:hover{background:var(--c-lavender)!important}
+.guide-trust{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.guide-chip{font-size:11px;font-weight:650;letter-spacing:.02em;padding:3px 9px;border-radius:999px;background:var(--c-lavender-2);color:var(--c-primary-strong)}
+.guide-chip-safe{background:#e7f2ec;color:#265b3c}.guide-chip-demo{background:#f4efe6;color:#6d5524}
+.guide-shell .guide-composer{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.guide-shell .guide-composer label{margin:0}.guide-shell .guide-composer textarea{min-height:56px;max-height:180px;border-radius:14px}
+.guide-shell .guide-send{min-height:48px;padding:0 22px}
+.guide-shell .guide-composer [role=status]{grid-column:1/-1;margin:0}
+.guide-footnote{margin:0;font-size:12px;color:#7a4b10;background:#fbf1e1;border-radius:10px;padding:8px 12px}
+@media (max-width:640px){.guide-shell{padding:12px}.guide-shell .guide-toolbar label{flex:1 1 140px}.guide-shell .guide-chat-log{min-height:48vh;max-height:56vh;padding:10px}.guide-shell .live-message{max-width:96%}}
+@media (prefers-reduced-motion:reduce){.guide-shell .live-message{animation:none}}
+@media (max-width:640px){
+ .guide-topbar{gap:8px}.guide-shell .guide-toolbar{gap:8px}
+ .guide-shell .guide-toolbar label{flex:1 1 calc(50% - 4px)}.guide-shell .guide-toolbar label>span,.guide-shell .guide-toolbar label>strong{font-size:12px}
+ .guide-shell .guide-toolbar>button{width:auto!important;min-height:36px!important;padding:6px 12px!important;font-size:13px}
+ .guide-usage{font-size:11px;padding:5px 10px}
+ .guide-shell .guide-chat-log{min-height:44vh}
+}
