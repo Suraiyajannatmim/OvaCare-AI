@@ -8,7 +8,56 @@ Competition: Aethermind 2026, 21 December 2026. Branch: `live-integration`. This
 - Supabase was restored to `ACTIVE_HEALTHY`. Edge Function `api` v15 was deployed, and all eight modified backend files were verified against the application commit.
 - Vercel preview for `eb9bb01` is READY; frontend QA and live QA Android workflows both report success on GitHub Actions.
 - The README now distinguishes the original static prototype from the integrated demo. Earlier stage notes below describe historical checkpoints, not current deployment status.
-- Still pending: live v15 end-to-end safety and AI verification, independent combined-layer safety evaluation, clinical review, security follow-up, and physical Android testing. Payments remain simulated.
+- At this checkpoint, live v15 verification was still pending; see Stage 3 below for the later results. Independent combined-layer safety evaluation, clinical review, security follow-up, and physical Android testing remain pending. Payments remain simulated.
+
+## Stage 3 — 15 December 2026 (v15 verified live; AI Guide, check-in, robustness)
+
+### Live verification of v15
+- **Deployment:** v15 is byte-identical to `eb9bb01`.
+- **Safety:** all 4 previously failing safety cases are fixed live. The AI triage layer caught 4 of 4 indirect emergencies the rules miss.
+- **Visit summary:** the evidence section works on real verified labs.
+- **Problems found and fixed in `f158292`:** full-width citation brackets, provider token budgets, and triage/answer provider separation.
+- Details: `docs/LIVE_TEST_REPORT.md`.
+
+### Completed
+- **AI Guide redesign:**
+  - compact toolbar, tall chat with bubbles, bilingual starter prompts
+  - trust chips on each answer (safety-screened, number of sources) and an emergency footnote
+  - in the guest demo, real knowledge-base retrieval shows labelled sources
+- **30-second daily check-in:**
+  - one accessible sheet whose values match the database constraints; prefills when editing
+  - check-in bar with streak on Home
+  - saving refreshes the weekly loop and safety-screens the note
+  - heavy bleeding with dizziness escalates to the emergency dialog
+  - new browser test
+- The Home mood widget is renamed "Mood support" to avoid two "check-in" cards.
+
+### Deployment status
+- **GitHub:** Stage 3 bundle merged on 16 December, with the release smoke checks and existing README preserved. The nine original Stage 3 commits were imported from bundle head `2841a2d`; the GitHub connector replays their original trees and messages with new commit IDs. The previous remote history is preserved.
+- **Edge Function:** v15 (= `eb9bb01`). **The robustness fix `f158292` needs deploying as v16.**
+- **Vercel:** the `live-integration` preview is behind Vercel team login. **The public URL `ovacare-ai-bd.vercel.app` serves `main`, which has none of Stages 1–3.** Before the final, merge `live-integration` into `main` (or promote the preview), then verify the public URL in a private window.
+
+## Stage 2b — 15 December 2026 (care loop, doctor view, welcome redesign, Android)
+
+### Completed
+- **Weekly care loop** (`core/care-loop.js`, 5 unit scenarios):
+  - this week vs last week: check-ins, mood, sleep, activity, symptoms and task completion
+  - per-medicine reminder adherence, counting scheduled days only
+  - up to 3 prioritised focus items, each with its rule
+- **Adaptive daily plan**: lighter plan, rest bias, and sleep, medicine-routine and visit-prep tasks. Every adapted task is labelled "Adapted this week" with the reason. Doses are never changed. A "Your week" card appears on Home and on the Care plan.
+- **Doctor-facing**:
+  - QR code for the expiring share link (vendored MIT library, works offline and on Android)
+  - clinician view with a read-only header, live expiry countdown, how-to-read guidance and print
+  - new browser test `tests/live-clinician-view.mjs`
+- **Welcome and sign-in redesign**: value proposition with four proof points, a clear button hierarchy and a prominent demo entry. Two panels on desktop, stacked on mobile.
+- **Android**:
+  - Sunday 19:30 weekly-summary notification with generic lock-screen text
+  - the mobile build ships `core/` and `vendor/`
+- **Demo script for judges**: `docs/DEMO_SCRIPT.md`.
+- **CI** now runs the care-loop, native-reminder and clinician-view tests.
+
+### Historical blocker (resolved by Stage 3)
+- The earlier GitHub push and v15 deployment had not yet completed at the Stage 2b checkpoint.
 
 ## Stage 2 — 14 December 2026 (live verification, doctor summary, business model)
 

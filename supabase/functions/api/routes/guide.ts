@@ -166,18 +166,23 @@ export async function handle(req: Request): Promise<Response> {
 
     const sel = await selectModels();
     // Ordered failover: Groq (fast) → Gemini. Each provider has a bounded timeout.
-    const providers: Provider[] = [];
-    if (sel.groq.chat) providers.push({ id: `groq:${sel.groq.chat}`, call: (m, o) => groqChat(sel.groq.chat!, m, { temperature: o.temperature, maxTokens: o.maxTokens, timeoutMs: o.timeoutMs, retries: 0, json: o.json }) });
-    if (sel.gemini.model) providers.push({ id: `gemini:${sel.gemini.model}`, call: (m, o) => {
+    // Per-provider budgets: reasoning/thinking tokens count against the output limit, and Bangla
+    // needs more tokens per word, so small budgets can return an empty answer.
+    const groqP: Provider | null = sel.groq.chat ? { id: `groq:${sel.groq.chat}`, call: (m, o) => groqChat(sel.groq.chat!, m, { temperature: o.temperature, maxTokens: o.maxTokens < 100 ? 400 : Math.max(o.maxTokens, 2400), timeoutMs: o.timeoutMs, retries: 0, json: o.json }) } : null;
+    const geminiP: Provider | null = sel.gemini.model ? { id: `gemini:${sel.gemini.model}`, call: (m, o) => {
       const sys = m.filter((x) => x.role === 'system').map((x) => x.content).join('\n\n');
       const convo = m.filter((x) => x.role !== 'system').map((x) => `${x.role === 'user' ? 'User' : 'Assistant'}: ${x.content}`).join('\n\n');
-      return geminiGenerate(sel.gemini.model!, { system: sys, parts: [{ text: `${convo}\n\nAssistant:` }], temperature: o.temperature, maxTokens: Math.max(o.maxTokens, 64), timeoutMs: o.timeoutMs, retries: 0 });
-    } });
+      return geminiGenerate(sel.gemini.model!, { system: sys, parts: [{ text: `${convo}\n\nAssistant:` }], json: o.json, temperature: o.temperature, maxTokens: o.maxTokens < 100 ? 512 : Math.max(o.maxTokens, 3072), timeoutMs: o.timeoutMs, retries: 0 });
+    } } : null;
+    // Answer: Groq first (fast) → Gemini. Triage: Gemini first → Groq, so the two parallel calls
+    // land on different providers' rate limits.
+    const providers = [groqP, geminiP].filter(Boolean) as Provider[];
+    const triageProviders = [geminiP, groqP].filter(Boolean) as Provider[];
     // Second safety layer runs in parallel with the answer: model-based triage of the message only
     // (no health context is sent to it). Rules already returned no emergency.
     const [gen, tri] = await Promise.all([
       generate(providers, messages, { temperature: 0.4, maxTokens: 1200, timeoutMs: 40000 }),
-      triage(providers, message).catch(() => undefined),
+      triage(triageProviders, message).catch(() => undefined),
     ]);
     if (tri?.kind) {
       if (userMsgId) await db.from('ai_messages').update({ safety_flag: 'urgent' }).eq('id', userMsgId);
