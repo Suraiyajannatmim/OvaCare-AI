@@ -1,6 +1,6 @@
 # Help Center, guided tour, manuals and walkthrough video — 19 December 2026
 
-Prepared on `live-integration` from `b977cbf` for the Aethermind 2026 final (21 December 2026). This is a local release: nothing has been pushed, merged or deployed, and no database, Supabase function or subscription rule was changed.
+Prepared on `live-integration` from `b977cbf` for the Aethermind 2026 final (21 December 2026). The supplied local release has since been imported into both `main` and `live-integration` and deployed to [public production](https://ovacare-ai-bd.vercel.app/live.html?demo=1#help) on 19 December 2026. No database, Supabase function or subscription rule was changed. Frontend and Android GitHub Actions passed; live playback, captions, PDFs and the tour were checked. The original 1080p video is reconstructed by the Vercel build and verified byte-for-byte (see import note below).
 
 ## What changed
 
@@ -22,7 +22,7 @@ Prepared on `live-integration` from `b977cbf` for the Aethermind 2026 final (21 
 - `help/OvaCare-User-Manual-EN.pdf` (42 pages) and `help/OvaCare-User-Manual-BN.pdf` (41 pages): annotated real screenshots in the matching interface language, the 12 features, example journeys, FAQ, troubleshooting, safety limits, clickable links and a QR code.
 - `docs/video/` and `docs/manual/`: reproducible generation pipelines, the narration script and the SRT.
 
-## Deployment requirements
+## Deployment requirements for future builds
 1. Deploy the static frontend as usual. The changed and new files are `live.js`, `live.css`, `live-help.js`, `live-sw.js`, `README.md` and the `help/` folder (about 38 MB; the largest file is the 25 MB MP4). No environment variables, migrations or Edge Function deployments are needed.
 2. The service-worker cache is bumped to `ovacare-live-shell-v8` and precaches `live-help.js`. Returning users get the new shell after their next online load.
 3. Android: rebuild with `mobile/build-web.mjs`. It now copies `live-help.js` so the precache installs. The native app links Help media to `https://ovacare-ai-bd.vercel.app/help/…`, so `help/` must be deployed to that domain. Web builds use relative paths and also work on preview URLs.

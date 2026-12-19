@@ -87,24 +87,24 @@ See [AI architecture](docs/AI_ARCHITECTURE.md) for the detailed design.
 
 ## Verification and deployment
 
-**19 December Help release:** see the [release overview](docs/HELP_RELEASE.md), [local verification report](docs/TESTING_REPORT_2026-12-19.md), and [release-candidate browser QA](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50492953204). The previous v16 live backend verification is in [the live test report](docs/LIVE_TEST_REPORT.md); this release does not change the backend.
-
-Historical status as checked on 15 December 2026 (Bangladesh time), for application commit `eb9bb01`:
+**Current competition release — 19 December 2026 (Bangladesh time):** the Help and onboarding release is deployed to the public production site on top of API v16. Both `main` and `live-integration` contain the imported Help release. The public demo requires no login.
 
 | Check | Result |
 |---|---|
-| Vercel integrated preview | READY |
-| Supabase Edge Function | API v15, ACTIVE; all eight changed backend files matched the application commit |
-| GitHub Actions frontend QA | Success |
-| GitHub Actions live QA Android | Success |
-| Historical live v14 report test | 8/8 values correct on one synthetic text report |
-| Historical live v14 account isolation | 16/16 checks passed |
+| Public Vercel production | Ready; 11/11 unauthenticated HTTP checks passed |
+| Help and media | Live Help and first-run tour checked in browser; both PDFs, captions and original MP4 byte-identical to release assets; 1080p video playback and byte-range seeking verified |
+| Frontend QA | Passed, including 120 navigation checks across desktop/mobile and English/Bangla ([run](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50492953204)) |
+| Android CI build | Passed ([run](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50492953258)); physical-device testing pending |
+| Supabase API v16 (16 Dec) | 19/19 deployed runtime files match the Stage 3 release; live synthetic EN/BN citations and urgent screening probes passed |
+| Historical v14 report test | 8/8 values correct on one synthetic text report |
+| Historical v14 account isolation | 16/16 checks passed |
 | Medication filter | 17/17 synthetic cases |
-| Second blind rules evaluation, first run | 70.5% recall; 92.5% precision; 93.1% specificity |
-| Provider outage testing | Mocked outages tested; live forced outage pending |
-| Physical Android testing | Pending |
+| Second blind rules evaluation, first run | 70.5% recall; 92.5% precision; 93.1% specificity; later tuned regression results are not independent |
+| Provider failover | Mocked outages tested; forced live outage pending |
 
-The two blind datasets used different cases; their first-run scores are not a controlled before-and-after comparison. Later perfect scores followed tuning on those datasets and are regression results, not independent estimates. Combined rules-plus-AI screening has not been independently measured on live unseen cases. None of these tests establish clinical validation. The live v14 results do not by themselves verify v15 end to end.
+See the [Help release](docs/HELP_RELEASE.md), [19 December testing report](docs/TESTING_REPORT_2026-12-19.md) and [v16 live backend report](docs/LIVE_TEST_REPORT.md). The Help release did not change the backend. These are engineering checks on synthetic examples and fixtures, not clinical validation, a guarantee of safety or a representative estimate of clinical performance. Independent evaluation of the combined safety layers remains pending.
+
+**Presenting on 21 December?** Use the [three-minute judge demo and rehearsal checklist](docs/DEMO_SCRIPT.md) and keep the downloaded walkthrough and manuals as backups.
 
 ## Business model and impact
 
@@ -142,7 +142,7 @@ docs/                           Architecture, evaluation and business model
 
 ## Safety, privacy and release gates
 
-The system is educational and non-diagnostic. Medical report values must be confirmed by the patient. The AI is instructed and filtered to avoid treatment changes and medication instructions; these controls are imperfect. The signed-in application processes sensitive information under consent and access-control rules, unlike the original static prototype. Clinical content review, live v15 regression tests, wider unseen safety evaluation, security follow-up, and physical Android camera, notifications and sharing checks remain release gates. Use synthetic data for judging.
+The system is educational and non-diagnostic. Medical report values must be confirmed by the patient. The AI is instructed and filtered to avoid treatment changes and medication instructions; these controls are imperfect. The signed-in application processes sensitive information under consent and access-control rules, unlike the original static prototype. Clinical content review, wider unseen safety evaluation of the combined layers, security follow-up, and physical Android camera, notifications and sharing checks remain release gates. Use synthetic data for judging.
 
 ## Documentation
 
@@ -150,10 +150,10 @@ The system is educational and non-diagnostic. Medical report values must be conf
 - [Earlier release status](PROJECT_STATUS.md)
 - [AI and safety architecture](docs/AI_ARCHITECTURE.md)
 - [Safety evaluation and limitations](docs/SAFETY_EVALUATION.md)
-- [Live backend test report (v14)](docs/LIVE_TEST_REPORT.md)
+- [Live backend test report (v16, with historical v14–15 results)](docs/LIVE_TEST_REPORT.md)
 - [Business model](docs/BUSINESS_MODEL.md)
 - [User manual — English (PDF)](help/OvaCare-User-Manual-EN.pdf) · [বাংলা (PDF)](help/OvaCare-User-Manual-BN.pdf)
-- [Walkthrough video](help/ovacare-walkthrough.mp4) and its [reproducible pipeline](docs/video/README.md)
+- [Walkthrough video](https://ovacare-ai-bd.vercel.app/help/ovacare-walkthrough.mp4) and its [reproducible pipeline](docs/video/README.md)
 - [Help Center, tour and manuals release (19 Dec 2026)](docs/HELP_RELEASE.md)
 
 ## Development history and AI usage disclosure

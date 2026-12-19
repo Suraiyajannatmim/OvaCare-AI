@@ -1,23 +1,47 @@
-# OvaCare AI — 3-minute judge demo
+# OvaCare AI — final-round judge demo
 
-**Setup:** open `https://ovacare-ai-bd.vercel.app/live.html` and press **Try Demo — no account needed**. Everything shown is fictional and runs in the browser. For the signed-in section, use a prepared synthetic account. Never use real patient data on stage.
+**Team PandaBloom · Aethermind 2026 · 21 December · 3 minutes**
 
-| Time | Show | Say (one line each) | Judging criterion |
+Tell a single story: a fictional patient tracks symptoms, understands verified evidence, gets guidance, and prepares for a clinician visit. Avoid opening all 12 features one by one.
+
+## Rehearse before going on stage
+
+- Open the [public judge demo](https://ovacare-ai-bd.vercel.app/live.html?demo=1) in a fresh tab. No account is needed. Complete or skip the optional first-run tour so the dashboard is ready.
+- For the premium PDF demonstration, enable Plus using the explicitly **simulated** checkout in that demo session. Do not reload afterward (guest Plus may reset). Preselect the desired report-summary sections and rehearse the consent and Generate steps. Guest mode does not create real share links.
+- Keep the public [Help Center](https://ovacare-ai-bd.vercel.app/live.html?demo=1#help), [walkthrough MP4](https://ovacare-ai-bd.vercel.app/help/ovacare-walkthrough.mp4), [English PDF](https://ovacare-ai-bd.vercel.app/help/OvaCare-User-Manual-EN.pdf) and [Bangla PDF](https://ovacare-ai-bd.vercel.app/help/OvaCare-User-Manual-BN.pdf) available. Download the video and PDFs in advance for a connection-independent backup.
+- Check the laptop projector, text size, internet and backup hotspot. If demonstrating actual provider-backed AI separately, use a prepared synthetic signed-in account and do not display its password or any private records.
+- Do not click the emergency call link during a demonstration. Show the alert and close it.
+- Listen to the walkthrough narration throughout once; it is synthetic. Confirm it is suitable before playing it for judges.
+
+## Three-minute sequence
+
+| Time | Show | Say | Judging criterion |
 |---|---|---|---|
-| 0:00 | Welcome screen | "Women in Bangladesh pay most health costs out of pocket and wait years for a PCOS diagnosis. OvaCare turns everyday tracking into evidence a doctor can use." | Problem, SDG 3/5 |
-| 0:20 | Home → **Evidence profile** card → **Open evidence profile** | "No black box. Five logged cycles, all outside 21–35 days, and a 98-day gap. Each observation cites the 2023 international PCOS guideline. Tap 'Why am I seeing this?'" | AI innovation (deterministic + cited) |
-| 0:50 | **AI Guide**: type `তলপেটে প্রচণ্ড ব্যথা` | "Safety runs before any AI: Bangla, English or Banglish emergencies go straight to 999. Blind-tested; the numbers are in our safety report." | Working product, safety |
-| 1:05 | AI Guide: type `My period fits my usual pattern` | "No false alarm. Negation and context are handled." | Working product |
-| 1:15 | **Reports** → sample report → verification screen | "AI reads the report, but nothing counts until the patient confirms each value. That's our verify-first rule." | AI innovation, trust |
-| 1:35 | **Visit Summary** → tick *Guideline-based observations* → Generate | "One page for a 7-minute consultation: cycle statistics, confirmed labs, trends, missing tests, and her own questions first. Signed-in users share it with an expiring QR link." | Working product, doctor value |
-| 2:05 | **Care plan** → *This week and how your plan adapts* | "It adapts every week: low task completion gives a lighter plan, heavy flow shifts to rest. Every adaptation says why. Medicines are never changed." | Retention |
-| 2:25 | **Subscription** | "Free covers safety, tracking and the evidence profile. Plus is ৳199 a month for depth. We measured AI cost from live usage: about ৳45 a month for a heavy Plus user. Clinics and diagnostic centres are the B2B channel." | Business model |
-| 2:45 | Switch to **বাংলা** | "Built Bangla-first, works on low-cost Android, and runs offline for safety." | Accessibility, SDG |
+| 0:00–0:20 | Home | “OvaCare connects menstrual and hormonal health tracking, understandable evidence and clinician-visit preparation in one bilingual experience.” | Problem, SDG 3.7 |
+| 0:20–0:40 | Daily check-in → weekly overview | “A short check-in captures symptoms, mood, sleep and other daily signals. The weekly care loop uses these records to adjust suggested tasks with a stated reason.” | Retention, usefulness |
+| 0:40–1:05 | Evidence profile → one observation and next steps | “The profile uses transparent, cited rules to organize cycle patterns, symptoms and confirmed reports. It suggests questions for a clinician, not a diagnosis.” | Explainability, AI innovation |
+| 1:05–1:30 | Reports → sample report → review or verified range bar | “AI can extract information, but values do not enter the verified evidence until the patient confirms them. The range bar uses the reference range printed on that report.” | Trust, report intelligence |
+| 1:30–1:55 | AI Guide → normal question and sources; then a tested Bangla red-flag example | “This guest answer is prewritten and clearly labelled; signed-in mode uses live providers. Both modes have rule-based safety screening; signed-in mode adds AI triage. The emergency screen demonstrates escalation, not guaranteed detection.” | Multilingual, safeguards |
+| 1:55–2:25 | Visit Summary → select information, consent, generate | “A doctor-ready PDF brings selected cycle records, verified labs, trends and personal questions together. Real signed-in summaries can also be shared through an expiring, revocable link.” | Care continuity, privacy |
+| 2:25–2:45 | Help → optional guided tour, bilingual manuals, walkthrough | “We acted on usability feedback: the tour and searchable bilingual help let first-time users learn the features at their own pace.” | User experience, iteration |
+| 2:45–3:00 | Home or Subscription; switch language if time permits | “Essential tracking and safety stay free. Plus is proposed at ৳199/month; checkout is simulated, and institutional partnerships are planned, not active.” | Business model, accessibility |
 
-## Backup answers
+If the timer is tight, skip opening Subscription and state the pricing while leaving the Help page visible. Reserve the full 3:33 walkthrough as a backup or a separate requested video, not part of the three-minute live pitch.
 
-- **"Is the AI diagnosing?"** No. Observations are deterministic thresholds from published guidelines, shown with their source. The AI explains; it never diagnoses or prescribes.
-- **"How accurate is the safety check?"** Independent blind synthetic sets were written by agents who never saw the rules. First run: 70.5% recall. That is why a second, AI-based triage layer exists. All numbers are in `docs/SAFETY_EVALUATION.md`. The sets are not clinically validated.
-- **"What does it cost to run?"** About ৳0.19–0.24 per AI Guide message and about ৳0.4–0.7 per report, measured. See `docs/BUSINESS_MODEL.md`.
-- **"Is payment real?"** No. It is a clearly labelled simulated checkout. Payments are planned through bKash and Nagad.
-- **"Data privacy?"** Every table has row-level security; 16 live cross-account tests pass. The AI sees only categories the user consents to. Share links expire and can be revoked.
+## Backup answers — be precise about what has been verified
+
+- **Does it diagnose or prescribe?** No. It is designed for education, records and care navigation; clinical decisions remain with qualified professionals. Guardrails are imperfect and clinical review remains pending.
+- **Live AI or hard-coded?** The public guest session intentionally uses fictional records, prewritten example answers and real local retrieval. The signed-in API uses Groq and Gemini, with linked sources, consent-scoped context, and provider failover logic. Live synthetic English and Bangla responses and safety probes passed on v16 on 16 December.
+- **How accurate is it?** The second blind synthetic rules set initially measured 70.5% recall, 92.5% precision and 93.1% specificity. Later tuning on stored sets is regression testing, not independent clinical accuracy. An additional AI safety layer caught an indirect Banglish example missed by the rules in a live synthetic v16 smoke test. No combined-layer clinical sensitivity or guarantee is established.
+- **Report accuracy?** 8/8 values were correctly extracted from one synthetic text report in the earlier live v14 test, with verification enforced. That is not an estimate of population-level OCR accuracy.
+- **Privacy?** In earlier live synthetic tests, all 16 tested cross-account and anonymous isolation checks passed. The signed-in app uses scoped data access, consent, and expiring revocable sharing. A broader independent security review, including Auth hardening and retirement of the QA harness, remains pending.
+- **Business model?** Free includes essentials; Plus is proposed at ৳199/month or ৳1,999/year. The cost model estimated about ৳0.19–0.24 per AI Guide message, and roughly ৳45/month for an assumed heavy Plus user. At the maximum fair-use cap, estimated AI cost alone can exceed the monthly price, so cost management and actual usage validation matter. No real payments or signed partnerships are claimed.
+- **Mobile/offline?** Web/PWA and Capacitor Android builds exist. The guest demo and local rule-based safeguards can work from a previously cached shell. Live AI and synced records require connectivity. Android CI passed; physical-device verification is still pending.
+- **Evidence of readiness?** The 19 December frontend CI includes 120 navigation checks spanning both languages and desktop/mobile viewports. Public HTTP checks passed 11/11; live video and both manuals were verified. Engineering tests are not clinical efficacy or actual user-impact metrics.
+
+## Fallback order
+
+1. Use the public guest demo if the signed-in AI provider is slow.
+2. If internet is unavailable, use the previously loaded guest demo if available.
+3. If the site or projector fails, use the downloaded walkthrough and manual. Explain honestly which interactions are a recorded demo.
+4. For technical evidence, open [AI architecture](AI_ARCHITECTURE.md), [safety evaluation](SAFETY_EVALUATION.md), [live backend results](LIVE_TEST_REPORT.md) and [release QA](TESTING_REPORT_2026-12-19.md). Do not improvise claims of clinical validation, real payment processing or active partners.
