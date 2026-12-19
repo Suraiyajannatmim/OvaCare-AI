@@ -4,3 +4,4 @@
 /guest-visit-summary.pdf
 safety-report.json
 node_modules/
+__pycache__/

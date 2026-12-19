@@ -1747,7 +1747,8 @@ pages.supplements=async()=>{
    results.append(intro);
    for(const r of [...warnings,...notes]){const source=safetySources[r.source],a=E('a',source[0]);a.href=source[1];a.target='_blank';a.rel='noopener noreferrer';const c=dashCard(r.title,'report',E('p',r.note?'General safety information':'Potential interaction · needs review',r.note?'supp-info':'supp-warning'),E('p',r.detail),E('strong','What to do'),E('p',r.action),a);c.classList.add('supp-result');results.append(c)}
    status.textContent='Screening complete. '+warnings.length+' interaction warning(s), '+notes.length+' safety note(s).';
- });
+   requestAnimationFrame(()=>intro.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+ });check.className='button supp-check';
  const form=dashCard('Check medicines & supplements','heart',E('p','Select each active ingredient from the label, including ingredients in multivitamins and combination medicines. This check runs on your device; the selected items are not sent to Gemini/Groq.','dash-muted'),field('Find ingredient',search),choices,field('Unlisted brand or product',unknown),check,status);
  root.append(add(E('header',null,'report-heading'),add(E('div'),E('p','MEDICATION & SUPPLEMENT SAFETY','dash-eyebrow'),E('h2',tr('Safety checker')),E('p','Review known interaction cautions before adding supplements.','dash-muted'))),add(E('div',null,'supp-safety-grid'),form,existing),results,E('p','For severe bleeding, trouble breathing, fainting or suspected overdose, seek urgent medical care. Do not start, stop or adjust prescribed medication based on this tool.','dash-muted'));return root
 };
