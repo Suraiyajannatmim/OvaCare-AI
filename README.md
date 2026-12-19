@@ -19,6 +19,10 @@
 
 > Research and competition MVP. OvaCare supports health education and care navigation; it does not diagnose, prescribe or replace a clinician. Use fictional records in demonstrations. The public competition demo requires no account; development previews may require Vercel authorization.
 
+## Trained on-device multilingual tool finder
+
+Help Center now suggests relevant existing tools from English, Bangla and Banglish navigation requests using a locally trained multinomial logistic-regression classifier (no API call). On 90 same-author synthetic held-out examples, raw top-1 was 82/90 (91.1%) versus 55/90 (61.1%) for a fixed exact-keyword baseline; 55/57 displayed suggestions were correct and 33 questions received no suggestion. This is a navigation benchmark, not clinical performance. [Dataset, model, reproduction and limitations](docs/TOOL_INTENT_MODEL.md).
+
 ## Evidence reliability and reproducible evaluation
 
 The final-round reliability layer audits past cycle estimates without future-data leakage, compares with two simple baselines, reports abstentions, and cross-checks report provenance before analytics. Ten synthetic sequences: 49 opportunities, 35 issued and 14 withheld; matched mean absolute errors of 2.97, 3.31 and 2.97 days (OvaCare, fixed 28 days, last interval). This is engineering validation on artificial data, not clinical accuracy. [Method, limitations and reproduction](docs/EVIDENCE_RELIABILITY.md) · [Passing frontend QA](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50542153367).
