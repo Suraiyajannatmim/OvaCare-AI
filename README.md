@@ -21,7 +21,7 @@
 
 ## Evidence reliability and reproducible evaluation
 
-The final-round reliability layer audits past cycle estimates without future-data leakage, compares with two simple baselines, reports abstentions, and cross-checks report provenance before analytics. Ten synthetic sequences: 49 opportunities, 35 issued and 14 withheld; matched mean absolute errors of 2.97, 3.31 and 2.97 days (OvaCare, fixed 28 days, last interval). This is engineering validation on artificial data, not clinical accuracy. [Method, limitations and reproduction](docs/EVIDENCE_RELIABILITY.md).
+The final-round reliability layer audits past cycle estimates without future-data leakage, compares with two simple baselines, reports abstentions, and cross-checks report provenance before analytics. Ten synthetic sequences: 49 opportunities, 35 issued and 14 withheld; matched mean absolute errors of 2.97, 3.31 and 2.97 days (OvaCare, fixed 28 days, last interval). This is engineering validation on artificial data, not clinical accuracy. [Method, limitations and reproduction](docs/EVIDENCE_RELIABILITY.md) · [Passing frontend QA](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50542153367).
 
 ## Final round — 21 December 2026
 

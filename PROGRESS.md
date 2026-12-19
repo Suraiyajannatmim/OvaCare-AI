@@ -6,7 +6,7 @@ Competition: Aethermind 2026, 21 December 2026. Branches: `main` (public product
 
 - Reusable estimate rule, chronological self-backtest, matched baseline comparisons, explicit abstention and current-verification cross-checks in Home, analytics and weekly care. New bilingual reliability panel and offline shell update.
 - Ten synthetic sequences: 49 opportunities, 35 issued, 14 withheld; mean absolute errors 2.97 / 3.31 / 2.97 days (rolling average / 28-day / last interval) on matched cases. No clinical claims. Seven stale/unverified sentinels excluded.
-- Node tests passed. Browser release gate pending CI; no Supabase changes. See [reliability evaluation](docs/EVIDENCE_RELIABILITY.md).
+- Node tests and [GitHub browser CI](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50542153367) passed at `045ebcc` (including 120 section/navigation checks); no Supabase changes. See [reliability evaluation](docs/EVIDENCE_RELIABILITY.md).
 
 ## Final-round documentation and readiness — 20 December 2026 (Bangladesh time)
 
