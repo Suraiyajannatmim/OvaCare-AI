@@ -1,6 +1,8 @@
 # OvaCare AI — final-round judge demo
 
-**Team PandaBloom · Aethermind 2026 · 21 December · 3 minutes**
+**Team PandaBloom · Aethermind 2026 · 21 December · 3-minute backup rehearsal**
+
+The official final slot is longer: use the [full 20-minute runbook](FINAL_ROUND.md) for the 8-minute live demo, 5-minute business pitch, 5-minute Q&A and 2-minute transition. This condensed sequence is only for quick practice or a shortened demo requested by the panel.
 
 Tell a single story: a fictional patient tracks symptoms, understands verified evidence, gets guidance, and prepares for a clinician visit. Avoid opening all 12 features one by one.
 

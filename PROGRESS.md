@@ -1,6 +1,14 @@
 # OvaCare AI — development progress
 
-Competition: Aethermind 2026, 21 December 2026. Branch: `live-integration`. This file is updated after each stage. The earlier release notes are kept in `PROJECT_STATUS.md`.
+Competition: Aethermind 2026, 21 December 2026. Branches: `main` (public production) and `live-integration` (integration). This file is updated after each stage. The earlier release notes are kept in `PROJECT_STATUS.md`.
+
+## Final-round documentation and readiness — 20 December 2026 (Bangladesh time)
+
+- Organized the public README around the competition entry link, current product walkthrough, connected care workflow, verified engineering evidence and clearly identified remaining limitations.
+- Added [the final-round runbook](docs/FINAL_ROUND.md): full 20-minute slot, timed live demo, business pitch, defensible cost scenario, Q&A, preflight checklist and offline fallback. Retained the three-minute script as a shortened practice option.
+- Read-only baseline check: both GitHub branch heads pointed to `43b758a`; Vercel production was READY for that same audited application commit. [Frontend QA](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50503541736) and [Android QA](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50503541820) completed successfully for that baseline.
+- Documentation-only update. No code, database schema, secrets, safety rules, backend deployment, subscription logic or media changes; no new clinical validation. The existing backend remains API v16 as recorded in the live test report. Recheck signed-in English and Bangla answers on a synthetic account before the panel.
+- Product freeze is recommended before the final; preserve the public demo, video and existing manuals. No original commits were rewritten.
 
 ## Final audit fixes — 19 December 2026 (Bangladesh time)
 

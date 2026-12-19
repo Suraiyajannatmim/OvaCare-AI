@@ -19,6 +19,23 @@
 
 > Research and competition MVP. OvaCare supports health education and care navigation; it does not diagnose, prescribe or replace a clinician. Use fictional records in demonstrations. The public competition demo requires no account; development previews may require Vercel authorization.
 
+## Final round — 21 December 2026
+
+**Judges: [launch the public guest demo](https://ovacare-ai-bd.vercel.app/live.html?demo=1).** No account is required. Use the fictional data already provided; the Help Center includes a guided tour for first-time visitors.
+
+| Evaluation | Time |
+|---|---:|
+| Live product demonstration | 8 min |
+| Business model and market pitch | 5 min |
+| Judges’ questions | 5 min |
+| Panel transition | 2 min |
+
+Start with [the final-round runbook](docs/FINAL_ROUND.md) for the full presentation sequence, evidence, pricing, fallback plan and limitations. The [three-minute demo](docs/DEMO_SCRIPT.md) remains an optional shortened rehearsal. The [official rulebook](https://media.aethermind.bracucc.org/Aethermind%202026%20Official%20Rulebook.pdf) governs the final; follow any updated instructions from the organizers.
+
+[![OvaCare AI product walkthrough — fictional demo interface](help/ovacare-walkthrough-poster.jpg)](https://ovacare-ai-bd.vercel.app/help/ovacare-walkthrough.mp4)
+
+*Captioned walkthrough, 3:33. The video shows an earlier guest Guide response; the current guest Guide retrieves matching, team-written knowledge-base summaries. Both are clearly labelled as not live AI.*
+
 ## Problem and solution
 
 Women in Bangladesh often face fragmented reproductive-health information, difficult medical terminology and limited access to specialist care. OvaCare brings report understanding, cycle tracking, multilingual guidance and appointment preparation into one connected experience. The intended audience includes women aged 18–35, especially users who prefer Bangla or Banglish and those outside major cities.
@@ -33,13 +50,15 @@ Women in Bangladesh often face fragmented reproductive-health information, diffi
 
 ## Integrated application
 
+**Care loop:** daily check-in and cycle records → Evidence Profile → patient-confirmed reports → cited guidance → a clinician-ready visit summary. The core workflow remains useful without a live AI response.
+
 | Area | Implementation |
 |---|---|
 | Home and health analytics | Cycle overview, evidence profile, symptoms and care preparation |
 | Accounts and privacy | Supabase Auth, owner-scoped database access, consent controls |
 | Medical reports | Private uploads, AI extraction, human verification, explanation and history |
 | AI Guide | Live provider-backed answers for signed-in users, citation links, safety filtering |
-| Tracking | Cycle records, wellness logs, medication and follow-up schedules |
+| Tracking | Cycle records, 30-second daily check-ins, weekly insights, wellness logs, medication and follow-up schedules |
 | Doctor preparation | Directory, educational guidance, consented summary and sharing |
 | Mobile | Installable web app and Capacitor Android project; native reminders and PDF sharing implemented, device checks pending |
 | Subscription | Interactive demo checkout and simulated Plus access; no real payments |
@@ -48,17 +67,7 @@ Women in Bangladesh often face fragmented reproductive-health information, diffi
 
 The original static HTML pages remain as design prototypes. The integrated application is served through `live.html` with `live.js` and `live.css`. The production root and `/index.html` are configured to temporarily redirect to the integrated app. The legacy prototype pages remain for design reference. Use the explicit competition demo link above for direct guest access.
 
-### Prototype design references
-
-The following screenshots illustrate the original design direction, not necessarily the latest integrated build.
-
-| Dashboard | Cycle tracker |
-|---|---|
-| ![Original dashboard](docs/screenshots/home-desktop.png) | ![Original cycle tracker](docs/screenshots/cycle-desktop.png) |
-
-| Report review | AI Guide |
-|---|---|
-| ![Original report review](docs/screenshots/report-verify-desktop.png) | ![Original AI Guide](docs/screenshots/ai-guide-desktop.png) |
+**Design archive:** the [original prototype screenshots](docs/screenshots/) are historical design references, not the current integrated product. Use the current walkthrough and public demo above.
 
 ## Architecture
 
@@ -87,14 +96,14 @@ See [AI architecture](docs/AI_ARCHITECTURE.md) for the detailed design.
 
 ## Verification and deployment
 
-**Current competition release — 19 December 2026 (Bangladesh time):** the Help and onboarding release is deployed to the public production site on top of API v16. Both `main` and `live-integration` contain the imported Help release. The public demo requires no login.
+**Competition application baseline — 19 December 2026 (Bangladesh time):** Vercel production is READY at audited application commit [`43b758a`](https://github.com/Suraiyajannatmim/OvaCare-AI/commit/43b758a74d296a7ab0f36d0e9872670491385d9e), based on the Help release and API v16. Both branches contained that baseline when checked on 20 December. The final-round documentation update does not change the application, safety core, backend or media. The public guest demo requires no login.
 
 | Check | Result |
 |---|---|
 | Public Vercel production | Ready; 11/11 unauthenticated HTTP checks passed |
 | Help and media | Live Help and first-run tour checked in browser; both PDFs, captions and original MP4 byte-identical to release assets; 1080p video playback and byte-range seeking verified |
-| Frontend QA | Passed, including 120 navigation checks across desktop/mobile and English/Bangla ([run](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50492953204)) |
-| Android CI build | Passed ([run](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50492953258)); physical-device testing pending |
+| Frontend QA | Passed, including 120 navigation checks across desktop/mobile and English/Bangla ([audited build QA](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50503541736)) |
+| Android CI build | Passed ([audited build Android QA](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50503541820)); physical-device testing pending |
 | Supabase API v16 (16 Dec) | 19/19 deployed runtime files match the Stage 3 release; live synthetic EN/BN citations and urgent screening probes passed |
 | Historical v14 report test | 8/8 values correct on one synthetic text report |
 | Historical v14 account isolation | 16/16 checks passed |
@@ -106,7 +115,7 @@ See the [Help release](docs/HELP_RELEASE.md), [19 December testing report](docs/
 
 **Final audit fixes:** see [audit fixes and remaining limitations](docs/AUDIT_FIXES_2026-12-19.md). Guest Guide responses now retrieve topic-specific educational summaries or decline unsupported questions, with no live provider call. The earlier video and manuals depict the previous canned answer in one scene; the Help Center marks this difference. The backend and safety core are unchanged.
 
-**Presenting on 21 December?** Use the [three-minute judge demo and rehearsal checklist](docs/DEMO_SCRIPT.md) and keep the downloaded walkthrough and manuals as backups.
+**Before judging:** rehearse the [full 20-minute slot](docs/FINAL_ROUND.md), verify a synthetic signed-in AI response, prepare a sample Visit Summary, and download the walkthrough and manuals for offline playback. The 19 December CI and previous live smoke checks are engineering evidence, not clinical validation.
 
 ## Business model and impact
 
@@ -116,7 +125,7 @@ OvaCare aligns with SDG 3.7 by improving access to reproductive-health informati
 
 ## Run locally
 
-From the repository root on `live-integration`:
+From the repository root on `main` (or `live-integration`):
 
 ```bash
 node scripts/materialize-help-video.mjs
@@ -148,6 +157,8 @@ The system is educational and non-diagnostic. Medical report values must be conf
 
 ## Documentation
 
+- [Final-round runbook, demo, pitch and Q&A](docs/FINAL_ROUND.md)
+- [Three-minute backup demo](docs/DEMO_SCRIPT.md)
 - [Development progress](PROGRESS.md)
 - [Earlier release status](PROJECT_STATUS.md)
 - [AI and safety architecture](docs/AI_ARCHITECTURE.md)
