@@ -1,0 +1,172 @@
+1
+00:00:00,600 --> 00:00:05,853
+For many women in Bangladesh, menstrual and hormonal health is hard to manage.
+
+2
+00:00:05,873 --> 00:00:11,716
+Period dates sit in scattered notes, lab reports are full of unfamiliar terms,
+
+3
+00:00:11,736 --> 00:00:16,370
+and conditions like PCOS can take years to be recognised.
+
+4
+00:00:16,920 --> 00:00:23,329
+OvaCare AI brings all of this together in one connected companion, in English and Bangla.
+
+5
+00:00:23,349 --> 00:00:27,352
+Let's follow Ayesha, a fictional user, through her first weeks.
+
+6
+00:00:27,951 --> 00:00:32,047
+Ayesha creates an account with her email and a short health profile.
+
+7
+00:00:32,067 --> 00:00:35,104
+Her dashboard shows a 30-second daily check-in,
+
+8
+00:00:35,124 --> 00:00:39,197
+her cycle day, an evidence profile and her next care task.
+
+9
+00:00:39,217 --> 00:00:45,022
+A one-minute guided tour shows new users where to start, and help is always one tap away.
+
+10
+00:00:45,772 --> 00:00:52,764
+Curious about her irregular periods, she answers a short, guideline-informed PCOS screening.
+
+11
+00:00:52,784 --> 00:00:56,464
+OvaCare never gives a diagnosis or a risk score.
+
+12
+00:00:56,484 --> 00:01:04,543
+Instead, her evidence profile compares her own cycle records with the 2023 international PCOS guideline,
+
+13
+00:01:04,563 --> 00:01:10,662
+explains why each observation appears, and turns it into clear next steps.
+
+14
+00:01:11,412 --> 00:01:15,256
+Daily tracking stays simple, on desktop or on her phone.
+
+15
+00:01:15,276 --> 00:01:20,790
+She taps a date to log flow, symptoms and mood, and every choice saves automatically.
+
+16
+00:01:20,810 --> 00:01:23,887
+The quick check-in keeps her weekly summary honest:
+
+17
+00:01:23,907 --> 00:01:27,475
+days without a log are never treated as symptom-free.
+
+18
+00:01:28,225 --> 00:01:32,946
+When a new blood report arrives, OvaCare reads the values with AI.
+
+19
+00:01:32,966 --> 00:01:35,657
+But nothing enters her record until she checks
+
+20
+00:01:35,677 --> 00:01:38,806
+each value against the original and confirms it.
+
+21
+00:01:38,826 --> 00:01:43,204
+Each result is then compared with the range printed on her own report,
+
+22
+00:01:43,224 --> 00:01:48,350
+explained in plain language, and charted over time on her verified timeline.
+
+23
+00:01:49,100 --> 00:01:52,553
+She can ask questions in English, Bangla or Banglish.
+
+24
+00:01:52,573 --> 00:01:57,993
+Answers are grounded in reviewed sources and show where they come from. In this demo,
+
+25
+00:01:58,013 --> 00:02:00,873
+the reply is a clearly labelled example.
+
+26
+00:02:00,893 --> 00:02:05,205
+And safety always comes first: if she describes severe pain,
+
+27
+00:02:05,225 --> 00:02:11,206
+OvaCare immediately tells her to call 999 instead of waiting for a chat reply.
+
+28
+00:02:11,956 --> 00:02:15,630
+Her care plan turns all of this into small daily tasks,
+
+29
+00:02:15,650 --> 00:02:19,577
+affordable Bangladeshi meal ideas and gentle movement.
+
+30
+00:02:19,597 --> 00:02:22,930
+Each week it adapts to her check-ins and explains why,
+
+31
+00:02:22,950 --> 00:02:26,032
+without ever changing a prescribed medicine.
+
+32
+00:02:26,781 --> 00:02:32,969
+When it's time for care, the doctor finder searches all 64 districts by area and concern.
+
+33
+00:02:32,989 --> 00:02:35,873
+She saves a follow-up reminder for her appointment,
+
+34
+00:02:35,893 --> 00:02:40,343
+and checks a supplement for known interaction cautions before taking it.
+
+35
+00:02:41,094 --> 00:02:45,221
+Before her consultation, she generates a Doctor Visit Summary.
+
+36
+00:02:45,241 --> 00:02:52,588
+She chooses exactly what to include: cycle statistics, confirmed lab trends and her own questions,
+
+37
+00:02:52,608 --> 00:02:57,618
+ready as a bilingual PDF or an expiring, revocable share link.
+
+38
+00:02:58,368 --> 00:03:02,651
+Core tracking, safety guidance and the evidence profile are free.
+
+39
+00:03:02,671 --> 00:03:08,709
+OvaCare Plus, proposed at 199 taka a month, adds deeper report explanations,
+
+40
+00:03:08,729 --> 00:03:15,616
+more AI support and downloadable summaries. Checkout in this preview is simulated.
+
+41
+00:03:16,217 --> 00:03:19,351
+OvaCare AI helps women understand their bodies,
+
+42
+00:03:19,371 --> 00:03:24,100
+prepare for better conversations with clinicians, and act earlier.
+
+43
+00:03:24,120 --> 00:03:30,942
+Built by Team PandaBloom. Try it at ovacare-ai-bd.vercel.app.
+

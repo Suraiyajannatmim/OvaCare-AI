@@ -5,3 +5,6 @@
 safety-report.json
 node_modules/
 __pycache__/
+
+# Reconstructed unchanged from help-source/walkthrough/part-*
+/help/ovacare-walkthrough.mp4
