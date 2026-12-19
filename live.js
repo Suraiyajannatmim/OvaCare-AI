@@ -5,6 +5,62 @@ import {retrieve} from './core/knowledge.js';
 import {helpCenter,openHelpDialog,startTour,closeTour,shouldAutoStartTour,tourIsOpen,helpIcon} from './live-help.js';
 const URL='https://sghdlolcsnujxwchacoh.supabase.co', KEY="sb_publishable_q8NuJFb3Pl-07bZLQDAuIw_tHMLhTYc";
 
+/* Guest AI Guide answers. The public demo never calls an AI provider: it shows the closest
+   matching summaries from OvaCare's curated knowledge base (core/knowledge.js) with their
+   sources, or says plainly that it has no matching summary. Safety screening runs first in the
+   page (localUrgency); this only adds the same advisory note the live path uses. */
+const DEMO_GUIDE_EXPAND=[
+ [/হিমোগ্লোবিন|রক্তস্বল্পতা|রক্তশূন্যতা|haemoglobin|hemoglobin|roktoshunnota|roktoshollota/i,'hemoglobin anemia'],
+ [/বেশি রক্ত|অনেক রক্ত|অতিরিক্ত রক্ত|রক্তপাত|beshi rokto|onek rokto|beshi blood|onek blood|rokto beshi|blood beshi/i,'heavy bleeding flow soaking'],
+ [/ব্যথা|ব্যাথা|betha|batha|byatha|byotha/i,'pain'],
+ [/মাসিক|পিরিয়ড|ঋতুস্রাব|mashik|masik|mashiker/i,'period'],
+ [/অনিয়মিত|oniyomito|oniomito|oniyomit/i,'irregular'],
+ [/থাইরয়েড|থাইরয়েড/i,'thyroid'],
+ [/ভিটামিন ডি|ভিটামিন-ডি/i,'vitamin'],
+ [/ডায়াবেটিস|ডায়াবেটিস|সুগার|ডায়াবেটিক|diabetes|blood sugar/i,'diabetes glucose'],
+ [/ওজন|ojon/i,'weight'],
+ [/খাবার|খাদ্য|khabar|khadda/i,'food'],
+ [/ব্যায়াম|হাঁটা|byayam|bayam|beyam/i,'exercise'],
+ [/দুশ্চিন্তা|উদ্বেগ|বিষণ্ণ|মন খারাপ|mon kharap|dushchinta|uddeg/i,'anxiety stress'],
+ [/ওষুধ|ঔষধ|oshudh|osudh|oushodh/i,'medicine'],
+ [/ব্রণ|brono/i,'acne'],
+ [/অবাঞ্ছিত লোম|মুখে লোম|লোম|lom/i,'hair'],
+ [/গর্ভ|প্রেগন্যান্ট|gorbho|pregnant|pregnancy/i,'pregnancy'],
+ [/পিসিওএস|পিসিওডি|pcod/i,'pcos'],
+];
+// Generic words that otherwise create false matches (e.g. "কী", "test", "under").
+const DEMO_GUIDE_GENERIC=new Set('কী কি কেন কিভাবে কীভাবে হয় হলে হচ্ছে হয়েছে কম বেশি খুব অনেক সময় যায় আমার আমি আমাকে করব করবো করে করা এটা এটি কোন কোনো না তো আছে test tests show shows under who after before best tell please help know want need much many should cannot get reason onek beshi kom hoy keno kivabe somoy khub jay ache korbo kori'.split(' '));
+const DEMO_GUIDE_MIN=3;
+function demoGuideAnswer(message,language){
+ const raw=String(message||'').normalize('NFC');
+ const words=raw.split(/[^\p{L}\p{M}\p{N}-]+/u).filter(w=>w&&!DEMO_GUIDE_GENERIC.has(w.toLowerCase()));
+ const extra=DEMO_GUIDE_EXPAND.filter(([re])=>re.test(raw)).map(([,t])=>t);
+ // General summaries (for example PCOS food advice) do not apply to pregnancy. For pregnancy
+ // questions the topic is matched without the pregnancy words, and only pregnancy-relevant
+ // entries may answer; otherwise the demo says it has no matching summary.
+ const PREG=/pregnan\S*|গর্ভ\S*|প্রেগন্যান্ট\S*|gorbho\S*|gorvo\S*/gi;
+ const pregnancy=PREG.test(raw);PREG.lastIndex=0;
+ const query=[...words,...extra].join(' ');
+ const topicQuery=pregnancy?query.replace(PREG,' ').replace(/\bpregnancy\b/g,' '):query;
+ const hits=topicQuery.trim()?retrieve(topicQuery,3,DEMO_GUIDE_MIN):[];
+ const eligible=pregnancy?hits.filter(h=>['ectopic','preeclampsia','anaemia','medicines'].includes(h.id)):hits;
+ const lead=eligible[0]?.score||0;
+ const used=eligible.filter((h,i)=>i===0||(i<2&&h.score>=Math.max(DEMO_GUIDE_MIN,lead*0.6))).map((h,i)=>({...h,ref:'K'+(i+1)}));
+ const lang=['bn','banglish'].includes(language)?language:'en';
+ const T={
+  en:{head:'**Guest demo answer — from OvaCare’s knowledge base, not live AI**',intro:'Closest matching summaries for your question:',note:'These summaries were written by the OvaCare team from the cited sources and are still awaiting clinician review. The guest demo does not analyse your personal situation. Educational information, not a diagnosis. For sudden or severe symptoms, call 999.',
+      none:'**Guest demo — no matching summary found**',noneBody:'The guest demo answers only from OvaCare’s curated knowledge base, and it has no summary that matches this question closely enough, so no answer or sources are shown. Topics it covers include periods and cycle length, heavy or painful periods, PCOS and PMOS, hemoglobin and anaemia, thyroid, vitamin D, blood sugar, food and activity, mood, pregnancy warning signs and medicines. Signed-in accounts use the live AI Guide. For sudden or severe symptoms, call 999.'},
+  bn:{head:'**গেস্ট ডেমোর উত্তর — OvaCare-এর জ্ঞানভান্ডার থেকে, লাইভ এআই নয়**',intro:'আপনার প্রশ্নের সঙ্গে সবচেয়ে মিল থাকা সারাংশ (সারাংশগুলো এখনো ইংরেজিতে):',note:'এই সারাংশগুলো উল্লেখিত উৎস থেকে OvaCare টিম লিখেছে; চিকিৎসকের পর্যালোচনা এখনো বাকি। গেস্ট ডেমো আপনার ব্যক্তিগত অবস্থা বিশ্লেষণ করে না। শিক্ষামূলক তথ্য, রোগনির্ণয় নয়। হঠাৎ বা তীব্র উপসর্গে ৯৯৯-এ কল করুন।',
+      none:'**গেস্ট ডেমো — মিল থাকা কোনো সারাংশ পাওয়া যায়নি**',noneBody:'গেস্ট ডেমো শুধু OvaCare-এর জ্ঞানভান্ডার থেকে উত্তর দেয়, আর এই প্রশ্নের সঙ্গে যথেষ্ট মিল থাকা কোনো সারাংশ সেখানে নেই, তাই কোনো উত্তর বা উৎস দেখানো হচ্ছে না। যেসব বিষয় আছে: মাসিক ও চক্রের দৈর্ঘ্য, অতিরিক্ত রক্তপাত বা ব্যথা, PCOS ও PMOS, হিমোগ্লোবিন ও রক্তস্বল্পতা, থাইরয়েড, ভিটামিন ডি, রক্তে শর্করা, খাবার ও ব্যায়াম, মন ও মেজাজ, গর্ভাবস্থার সতর্কসংকেত এবং ওষুধ। সাইন-ইন করা অ্যাকাউন্টে লাইভ এআই গাইড ব্যবহার হয়। হঠাৎ বা তীব্র উপসর্গে ৯৯৯-এ কল করুন।'},
+  banglish:{head:'**Guest demo uttor — OvaCare-er knowledge base theke, live AI na**',intro:'Apnar proshner sathe shobcheye mil thaka summary (summary gulo ekhono English-e):',note:'Ei summary gulo cited source theke OvaCare team likheche; doctor review ekhono baki. Guest demo apnar personal obostha analyse kore na. Shikkhamulok tottho, rognirnoy na. Hothat ba tibro lokkhon hole 999-e call korun.',
+      none:'**Guest demo — mil thaka kono summary pawa jayni**',noneBody:'Guest demo shudhu OvaCare-er knowledge base theke uttor dey, ar ei proshner sathe jothesto mil thaka kono summary nei, tai kono uttor ba source dekhano hocche na. Je bishoy gulo ache: mashik o cycle length, beshi bleeding ba betha, PCOS o PMOS, hemoglobin o anaemia, thyroid, vitamin D, blood sugar, khabar o exercise, mood, pregnancy-r sotorko lokkhon ebong oshudh. Sign-in kora account-e live AI Guide use hoy. Hothat ba tibro lokkhon hole 999-e call korun.'},
+ }[lang];
+ const advisory=assessSafety(raw).advisory?'\n\n**'+advisoryNote(lang)+'**':'';
+ if(!used.length)return {content:T.none+'\n\n'+T.noneBody+advisory,citations:[]};
+ const body=used.map(h=>h.text+' ['+h.ref+']').join('\n\n');
+ return {content:T.head+'\n\n'+T.intro+'\n\n'+body+advisory+'\n\n'+T.note,citations:used.map(h=>({ref:h.ref,id:h.id,title:h.source.title,url:h.source.url}))};
+}
+
 /* Guest demo is a separate in-memory workspace. It never initializes Supabase
    auth, reads actual accounts, or sends sample actions to the backend. */
 // UI locale is a non-sensitive device preference. Medical values, names and saved data are never translated.
@@ -45,6 +101,18 @@ const additionalBangla=Object.freeze({
  "source":"উৎস",
  "sources":"উৎস",
  "Demo answer is prewritten":"ডেমো উত্তর আগে থেকে লেখা",
+ "Guest demo · not live AI":"গেস্ট ডেমো · লাইভ এআই নয়",
+ "Everything in Free":"Free-এর সবকিছু",
+ "Detailed AI report interpretation":"বিস্তারিত এআই রিপোর্ট ব্যাখ্যা",
+ "Personalized AI meals":"ব্যক্তিগত এআই খাবার পরিকল্পনা",
+ "90-day analytics and lab comparison":"৯০ দিনের বিশ্লেষণ ও ল্যাব তুলনা",
+ "Downloadable progress and doctor visit summaries":"ডাউনলোডযোগ্য অগ্রগতি ও চিকিৎসকের জন্য স্বাস্থ্যসারাংশ",
+ "Basic PCOS symptom screening":"প্রাথমিক PCOS উপসর্গ স্ক্রিনিং",
+ "PCOS · PMOS evidence profile":"PCOS · PMOS এভিডেন্স প্রোফাইল",
+ "Cycle, mood and symptom tracking":"মাসিক, মেজাজ ও উপসর্গ ট্র্যাকিং",
+ "Area-based doctor finder":"এলাকাভিত্তিক চিকিৎসক খোঁজা",
+ "Basic report and wellness guidance":"প্রাথমিক রিপোর্ট ও সুস্থতা নির্দেশনা",
+ "Safety alerts and access to personal records":"নিরাপত্তা সতর্কতা ও ব্যক্তিগত রেকর্ডে প্রবেশাধিকার",
  "Is my cycle regular?":"আমার মাসিক কি নিয়মিত?",
  "What do my latest lab results mean?":"আমার সর্বশেষ ল্যাব ফলের মানে কী?",
  "Affordable PCOS-friendly Bangladeshi meals":"সাশ্রয়ী PCOS-উপযোগী বাংলাদেশি খাবার",
@@ -214,7 +282,7 @@ function createDemoWorkspace(){
    }
    if(route==='guide'){
     const id=b.conversation_id||newId();if(!data.ai_conversations.some(c=>c.id===id))data.ai_conversations.push(row(id,{title:'Sample educational chat'}));
-    const msg={role:'assistant',content:b.language==='bn'?'**ডেমো উত্তর (সিমুলেটেড)**\n\nএটি আগে থেকে তৈরি শিক্ষামূলক উদাহরণ, আপনার প্রশ্নের চিকিৎসাগত বিশ্লেষণ নয়।\n\n- মাসিক ও উপসর্গ লিখে রাখার সুবিধা দেখুন।\n- রিপোর্টে অস্বাভাবিক মান থাকলে চিকিৎসকের সঙ্গে আলোচনা করুন।':'**Sample response — simulated**\n\nThis is a prewritten example, not an AI analysis of your question.\n\n| Feature | Example |\n| --- | --- |\n| Cycle tracker | Record bleeding and symptoms |\n| Care plan | Review daily wellness habits |\n\nFor sudden severe symptoms or emergencies, seek urgent medical care. Do not use this guest demo for medical decisions.',context_used:[]};
+    const answer=demoGuideAnswer(b.message,b.language);const msg={role:'assistant',content:answer.content,citations:answer.citations,context_used:[]};
     // Do not store visitor-entered health questions even in demo history.
     data.ai_messages.push(row(newId(),{conversation_id:id,...msg}));membership.usage.chat_used=Math.min(membership.usage.chat_limit,membership.usage.chat_used+1);return {conversation_id:id,message:msg,context_used:[]}
    }
@@ -1058,12 +1126,12 @@ pages.guide=async()=>{
  const log=E('div',null,'live-chat guide-chat-log');log.setAttribute('aria-live','polite');
  const hint=E('p','','dash-muted');hint.setAttribute('role','status');
  const shareBox=E('div',null,'guide-context-list'),checks=new Map();let running=false;
- function addMessage(item){const message=add(E('div',null,'live-message '+(item.role==='user'?'user':'guide-assistant')),E('strong',item.role==='user'?'You':item.safety_flag==='urgent'?'Urgent-care guidance':'OvaCare'),item.role==='user'?E('p',item.content||''):guideMarkdown(item.content));if(item.safety_flag==='urgent')message.classList.add('guide-urgent');if(Array.isArray(item.citations)&&item.citations.length){const list=E('ol',null,'guide-citations');for(const c of item.citations.slice(0,5)){let u=null;try{u=new globalThis.URL(c.url)}catch{}const li=E('li');if(u&&u.protocol==='https:'&&/(^|\.)(who\.int|doi\.org|mchri\.org\.au|monash\.edu|nhs\.uk|aafp\.org)$/.test(u.hostname)){const a=E('a',String(c.title||u.hostname).slice(0,160));a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';li.append(E('span','['+String(c.ref||'')+'] '),a)}else li.textContent=String(c.title||'').slice(0,160);list.append(li)}message.append(add(E('details',null,'guide-sources'),E('summary',(item.demo_retrieved?tr('Sources retrieved for this question'):tr('Sources'))+' ('+item.citations.length+')'),list))}if(item.role!=='user'&&item.safety_flag!=='urgent'){const trust=add(E('div',null,'guide-trust'),E('span',tr('Safety-screened'),'guide-chip guide-chip-safe'));if(item.citations?.length)trust.append(E('span',item.citations.length+' '+tr(item.citations.length===1?'source':'sources'),'guide-chip'));if(item.demo_retrieved)trust.append(E('span',tr('Demo answer is prewritten'),'guide-chip guide-chip-demo'));message.append(trust)}const used=Array.isArray(item.context_used)?item.context_used:[];if(used.length)message.append(E('p','Context used: '+used.map(k=>guideContextOptions.find(x=>x[0]===k)?.[1]||k).join(' · '),'guide-used-context'));log.append(message)}
+ function addMessage(item){const message=add(E('div',null,'live-message '+(item.role==='user'?'user':'guide-assistant')),E('strong',item.role==='user'?'You':item.safety_flag==='urgent'?'Urgent-care guidance':'OvaCare'),item.role==='user'?E('p',item.content||''):guideMarkdown(item.content));if(item.safety_flag==='urgent')message.classList.add('guide-urgent');if(Array.isArray(item.citations)&&item.citations.length){const list=E('ol',null,'guide-citations');for(const c of item.citations.slice(0,5)){let u=null;try{u=new globalThis.URL(c.url)}catch{}const li=E('li');if(u&&u.protocol==='https:'&&/(^|\.)(who\.int|doi\.org|mchri\.org\.au|monash\.edu|nhs\.uk|aafp\.org)$/.test(u.hostname)){const a=E('a',String(c.title||u.hostname).slice(0,160));a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';li.append(E('span','['+String(c.ref||'')+'] '),a)}else li.textContent=String(c.title||'').slice(0,160);list.append(li)}message.append(add(E('details',null,'guide-sources'),E('summary',(item.demo_retrieved?tr('Sources retrieved for this question'):tr('Sources'))+' ('+item.citations.length+')'),list))}if(item.role!=='user'&&item.safety_flag!=='urgent'){const trust=add(E('div',null,'guide-trust'),E('span',tr('Safety-screened'),'guide-chip guide-chip-safe'));if(item.citations?.length)trust.append(E('span',item.citations.length+' '+tr(item.citations.length===1?'source':'sources'),'guide-chip'));if(item.demo_retrieved)trust.append(E('span',tr('Guest demo · not live AI'),'guide-chip guide-chip-demo'));message.append(trust)}const used=Array.isArray(item.context_used)?item.context_used:[];if(used.length)message.append(E('p','Context used: '+used.map(k=>guideContextOptions.find(x=>x[0]===k)?.[1]||k).join(' · '),'guide-used-context'));log.append(message)}
  function draw(){log.replaceChildren();if(!state.messages.length){const chips=E('div',null,'guide-starters');for(const q of [tr('Is my cycle regular?'),tr('What do my latest lab results mean?'),tr('Affordable PCOS-friendly Bangladeshi meals'),tr('Prepare questions for my doctor'),'মাসিক অনিয়মিত কেন হয়?']){const chip=button(q,()=>{if(!state.historyOnly&&!running){msg.value=q;state.draft=q;msg.focus()}});chip.className='guide-chip-button';chips.append(chip)}if(personalStarters.length){const mine=add(E('div',null,'guide-personal'),E('p',uiLanguage==='bn'?'আপনার প্রোফাইল অনুযায়ী প্রস্তাব':'Suggested for your profile','guide-personal-label'));for(const q of personalStarters){const chip=button(q,()=>{if(!state.historyOnly&&!running){msg.value=q;state.draft=q;msg.focus()}});chip.className='guide-chip-button guide-chip-personal';mine.append(chip)}chips.prepend(mine)}log.append(add(E('div',null,'guide-empty'),E('strong',tr('What would you like to understand today?')),E('p',tr('Answers are grounded in reviewed sources and every message is safety-screened first. Educational support, not a diagnosis.'),'dash-muted'),chips))}else for(const item of state.messages)addMessage(item);log.scrollTop=log.scrollHeight}
  function syncControls(){const chosen=Object.values(state.share).filter(Boolean).length;context.querySelector('summary').textContent='Data shared: '+(chosen?chosen+' categories':'none');for(const [k,c] of checks){c.checked=state.share[k]===true;c.disabled=running||state.historyOnly}msg.disabled=running||state.historyOnly;lang.disabled=running||state.historyOnly;run.disabled=running||state.historyOnly;historyPick.disabled=running;newChat.disabled=running;hint.textContent=state.historyOnly?'Saved conversation · read only. Start a new conversation to ask more.':Object.values(state.share).some(Boolean)?'Selected records will be shared with the configured AI providers when you send.':'General guidance only · no saved health records shared.'}
  function reset(clearShare=true){conversation=null;state.messages=[];state.historyOnly=false;state.draft='';if(clearShare)state.share={};msg.value='';historyPick.value='';draw();syncControls()}
  for(const [key,title,description] of guideContextOptions){const cb=input('checkbox');cb.setAttribute('aria-label',title);checks.set(key,cb);cb.checked=state.share[key]===true;cb.onchange=()=>{const value=cb.checked;if(conversation||state.messages.length){state.messages=[];conversation=null;historyPick.value='';draw();notice('A new chat was started for your changed sharing choices. Previous chats remain in history.')}state.share[key]=value;syncControls()};shareBox.append(add(E('label',null,'guide-context-item'),cb,add(E('span'),E('strong',title),E('small',description))))}
- const context=add(E('details',null,'guide-sharing'),E('summary',tr('Data shared: none')),card('Personalize your answers',E('p',demoMode?'Guest demo shows a prewritten response. Nothing is sent to an AI provider. Do not enter personal health details.':'Choose which saved records OvaCare may send to Gemini or Groq for this chat. All options are off by default. Your typed messages are always sent when you choose Send.','dash-muted'),shareBox,E('p','Name, email, phone number and raw documents are not included in these selected context blocks. Older messages may contain information you typed or previously shared. Changing sharing choices starts a new chat.','dash-muted')));
+ const context=add(E('details',null,'guide-sharing'),E('summary',tr('Data shared: none')),card('Personalize your answers',E('p',demoMode?'Guest demo answers come from matching summaries in OvaCare’s knowledge base, not live AI. Nothing is sent to an AI provider. Do not enter personal health details.':'Choose which saved records OvaCare may send to Gemini or Groq for this chat. All options are off by default. Your typed messages are always sent when you choose Send.','dash-muted'),shareBox,E('p','Name, email, phone number and raw documents are not included in these selected context blocks. Older messages may contain information you typed or previously shared. Changing sharing choices starts a new chat.','dash-muted')));
  const historyPick=select([['','Choose a previous chat'],...history.map(h=>[h.id,h.title||'Previous conversation'])],'');
  historyPick.onchange=async()=>{if(running)return;const id=historyPick.value;if(!id){reset();return}try{const rows=checked(await db.from('ai_messages').select('role,content,context_used,safety_flag,created_at').eq('user_id',uid).eq('conversation_id',id).order('created_at',{ascending:true}).limit(100));if(user?.id!==uid)return;conversation=null;state.messages=rows;state.share={};state.historyOnly=true;state.draft='';msg.value='';draw();syncControls()}catch(e){notice(e.message,true)}};
  const newChat=button('New conversation',()=>reset());newChat.className='secondary';
@@ -1073,7 +1141,7 @@ pages.guide=async()=>{
   if(user?.id!==uid)return;
   const result=await api('guide',{message:m,language:state.lang,conversation_id:conversation,share});
   if(user?.id!==uid||guideDraftState!==state)return;
-  conversation=result.conversation_id||null;const demoCites=demoMode&&!result.message?.citations?.length&&result.message?.safety_flag!=='urgent'?retrieve(m,3).map(h=>({ref:h.ref,title:h.source.title,url:h.source.url})):null;state.messages.push({...result.message,...(demoCites?.length?{citations:demoCites,demo_retrieved:true}:{}),role:'assistant',content:result.message?.content||'No response returned.',context_used:result.context_used||result.message?.context_used||[]});
+  conversation=result.conversation_id||null;const demoAnswer=demoMode&&result.message?.safety_flag!=='urgent';state.messages.push({...result.message,...(demoAnswer?{demo_retrieved:true}:{}),role:'assistant',content:result.message?.content||'No response returned.',context_used:result.context_used||result.message?.context_used||[]});
   if(conversation&&!Array.from(historyPick.options).some(o=>o.value===conversation)){const option=E('option',m.slice(0,60));option.value=conversation;historyPick.append(option)}
   draw();if(result.message?.safety_flag==='urgent')showEmergency(result.message.content,state.lang,result.message?.safety_kind||'urgent');notice('Response received.');getBilling().then(m=>{if(user?.id===uid)usage.textContent=m.usage.chat_used+' / '+m.usage.chat_limit+' AI Guide messages used today'}).catch(()=>{});
  }catch(e){if(user?.id===uid){state.messages=state.messages.filter(x=>x!==item);state.draft=m;msg.value=m;draw();notice('Could not get an answer. Your question is still in the message box. Tap Send to retry. For urgent symptoms, seek care now.',true)}}finally{running=false;syncControls()}});
@@ -1781,7 +1849,7 @@ pages.subscription=async()=>{
   const paid=kind==='plus',active=state.plan===kind,box=E('section',null,'card billing-price-card'+(paid?' billing-plus':''));
   box.append(add(E('div',null,'billing-inline'),E('h3',paid?'OvaCare Plus':'OvaCare Free'),E('span',tr(active?'Current plan':paid?'Personalized care':'Essential care'),active?'billing-plan-label':'dash-muted')),E('p',paid?'Deeper insights and more AI support.':'Your everyday health tools, always available.','dash-muted'),add(E('div',null,'billing-price'),E('strong',moneyBDT(paid?price[cycle]:0)),E('span',paid&&cycle==='yearly'?'/year':'/month')));
   if(paid&&cycle==='yearly'){const saving=price.monthly*12-price.yearly;box.append(E('p',saving>0?'Save '+Math.round(saving/(price.monthly*12)*100)+'% · '+moneyBDT(saving)+' less than 12 monthly plans.':'Yearly billing.','dash-muted'))}
-  const list=E('ul',null,'billing-feature-list');for(const text of paid?['Everything in Free',state.usage.plus_chat_limit+' AI Guide messages/day','Detailed AI report interpretation','Personalized AI meals','90-day analytics and lab comparison','Downloadable progress and doctor visit summaries']:['Basic PCOS risk screening','PCOS · PMOS evidence profile','Cycle, mood and symptom tracking','Area-based doctor finder',state.usage.free_chat_limit+' AI Guide messages/day','Basic report and wellness guidance','Safety alerts and access to personal records'])list.append(E('li',text));box.append(list);
+  const list=E('ul',null,'billing-feature-list');const msgs=n=>uiLanguage==='bn'?n+'টি এআই গাইড বার্তা/দিন':n+' AI Guide messages/day';for(const text of paid?[tr('Everything in Free'),msgs(state.usage.plus_chat_limit),tr('Detailed AI report interpretation'),tr('Personalized AI meals'),tr('90-day analytics and lab comparison'),tr('Downloadable progress and doctor visit summaries')]:[tr('Basic PCOS symptom screening'),tr('PCOS · PMOS evidence profile'),tr('Cycle, mood and symptom tracking'),tr('Area-based doctor finder'),msgs(state.usage.free_chat_limit),tr('Basic report and wellness guidance'),tr('Safety alerts and access to personal records')])list.append(E('li',text));box.append(list);
   if(active){const b=button(paid?'Manage current plan':'Current plan',()=>management.scrollIntoView({behavior:'smooth'}));b.className='secondary';if(!paid){b.onclick=null;b.disabled=true}box.append(b)}
   else if(paid){const b=button('Upgrade to Plus',async()=>{if(user?.id!==uid)return;status.textContent='Preparing your order…';try{const order=(await api('billing',{action:'checkout',cycle})).result;renderCheckout(order);status.textContent='Review your order below.'}catch(e){status.textContent=e.message;notice(e.message,true)}});b.disabled=!state.demo_enabled;box.append(b);if(!state.demo_enabled)box.append(E('p','Sandbox checkout is disabled here.','dash-muted'))}
   else box.append(E('p','Free resumes at expiry; your records remain available.','dash-muted'));return box

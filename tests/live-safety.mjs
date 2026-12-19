@@ -36,7 +36,7 @@ try{
  }
  await box.fill('What foods help with PCOS?');await page.getByRole('button',{name:'Send',exact:true}).click();
  const trust=page.locator('.guide-trust').last();await trust.waitFor();
- assert.match(await trust.innerText(),/Safety-screened/);assert.match(await trust.innerText(),/Demo answer is prewritten/);
+ assert.match(await trust.innerText(),/Safety-screened/);assert.match(await trust.innerText(),/Guest demo · not live AI/);
  assert.ok(await page.locator('.guide-sources').last().locator('summary').innerText().then(t=>/Sources retrieved for this question \(\d\)/.test(t)),'demo shows deterministic retrieval, labelled');
  assert.deepEqual(errors,[]);
  console.log(`PASS: guest AI Guide safety dialog for ${cases.length} cases (6 red-flag, 2 reported false positives) + trust chips and labelled demo retrieval.`);

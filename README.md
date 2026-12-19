@@ -43,10 +43,10 @@ Women in Bangladesh often face fragmented reproductive-health information, diffi
 | Doctor preparation | Directory, educational guidance, consented summary and sharing |
 | Mobile | Installable web app and Capacitor Android project; native reminders and PDF sharing implemented, device checks pending |
 | Subscription | Interactive demo checkout and simulated Plus access; no real payments |
-| Guest mode | Synthetic records for demonstrations; not equivalent to live authenticated AI |
+| Guest mode | Synthetic records and locally retrieved knowledge-base summaries with linked sources; not live AI |
 | Help and onboarding | Searchable Help & user guide, 1-minute guided tour (English/Bangla, desktop/mobile), 3½-minute walkthrough video with captions, English and Bangla PDF manuals |
 
-The original static HTML pages remain as design prototypes. The integrated application is served through `live.html` with `live.js` and `live.css`. The two experiences are not identical; the competition link above opens the integrated demo.
+The original static HTML pages remain as design prototypes. The integrated application is served through `live.html` with `live.js` and `live.css`. The production root and `/index.html` are configured to temporarily redirect to the integrated app. The legacy prototype pages remain for design reference. Use the explicit competition demo link above for direct guest access.
 
 ### Prototype design references
 
@@ -103,6 +103,8 @@ See [AI architecture](docs/AI_ARCHITECTURE.md) for the detailed design.
 | Provider failover | Mocked outages tested; forced live outage pending |
 
 See the [Help release](docs/HELP_RELEASE.md), [19 December testing report](docs/TESTING_REPORT_2026-12-19.md) and [v16 live backend report](docs/LIVE_TEST_REPORT.md). The Help release did not change the backend. These are engineering checks on synthetic examples and fixtures, not clinical validation, a guarantee of safety or a representative estimate of clinical performance. Independent evaluation of the combined safety layers remains pending.
+
+**Final audit fixes:** see [audit fixes and remaining limitations](docs/AUDIT_FIXES_2026-12-19.md). Guest Guide responses now retrieve topic-specific educational summaries or decline unsupported questions, with no live provider call. The earlier video and manuals depict the previous canned answer in one scene; the Help Center marks this difference. The backend and safety core are unchanged.
 
 **Presenting on 21 December?** Use the [three-minute judge demo and rehearsal checklist](docs/DEMO_SCRIPT.md) and keep the downloaded walkthrough and manuals as backups.
 

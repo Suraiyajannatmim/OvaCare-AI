@@ -32,7 +32,7 @@ Prepared on `live-integration` from `b977cbf` for the Aethermind 2026 final (21 
 ## Remaining limitations
 - Tour completion is a device preference stored in `localStorage`. It is not synced to the account, and private browsing may show the tour again.
 - The narration is synthetic (Kokoro open-weight TTS, English only). Its pronunciation was checked through phoneme output, and its levels, silences and loudness were measured. **A person should still listen to the whole video before the final.** To use a human voice, replace the WAV files and re-run `audio.py` and `render.py`.
-- The video and manuals show the guest demo and a mocked sign-up form. AI answers shown there are the demo’s labelled, prewritten examples, not live Groq or Gemini output. Doctor Finder screens show the app’s public directory listings.
+- The video and manuals show the guest demo and a mocked sign-up form. AI answers shown there are the demo’s earlier labelled, prewritten examples, not live Groq or Gemini output. Since the 19 December audit fixes, the guest demo shows knowledge-base summaries instead, so the video and manual screenshots of that one answer are now outdated (see `docs/AUDIT_FIXES_2026-12-19.md`). Doctor Finder screens show the app’s public directory listings.
 - The Bangla interface still contains some English strings (for example lab result labels and some cycle-card labels), and these appear in Bangla manual screenshots. The Bangla help, tour and manual text should be reviewed by a native speaker.
 - Medical content still needs clinical review, and the existing release gates in `PROJECT_STATUS.md` still apply.
 - The video and manuals reflect the 19 December build. Re-run the pipelines after visible UI changes.

@@ -22,6 +22,7 @@ jobs:
           node tests/core-unit.mjs
           node tests/cycle-intelligence.test.mjs
           node tests/care-loop.test.mjs
+          node tests/guide-demo-eval.mjs
           node --test tests/native-reminders.test.mjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
@@ -38,6 +39,7 @@ jobs:
           node tests/live-checkin.mjs
           node tests/live-help.mjs
           node tests/live-sections.mjs
+          node tests/live-guide-demo.mjs
 
       - name: Upload dashboard screenshots
         if: always()

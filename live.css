@@ -629,3 +629,7 @@ body.tour-active{overflow:hidden}
 @media(max-width:400px){.supp-choices{grid-template-columns:1fr}}
 .dash-card .button.supp-check{background:var(--c-primary)!important;color:#fff!important;border:0!important;border-radius:12px!important;text-decoration:none!important;font-weight:650;box-shadow:0 2px 8px #75415f33}
 .dash-card .button.supp-check:hover{background:var(--c-primary-strong)!important}
+/* Accessibility: WCAG AA contrast and non-colour link cues (19 Dec audit). Colour and underline only; no layout change. */
+.report-step{color:#71657a}
+.guide-personal-label,.help-number{color:var(--c-primary)}
+.help-muted a,.help-footer a{text-decoration:underline;text-underline-offset:2px}

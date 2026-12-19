@@ -2,6 +2,13 @@
 
 Competition: Aethermind 2026, 21 December 2026. Branch: `live-integration`. This file is updated after each stage. The earlier release notes are kept in `PROJECT_STATUS.md`.
 
+## Final audit fixes — 19 December 2026 (Bangladesh time)
+
+- Imported the independently reviewed patch based on `f89377a`: production root redirect, question-specific guest Guide summaries and citations (no live AI), Bangla subscription feature labels, small accessibility fixes, and offline shell v9.
+- Added 46 fixed-question retrieval evaluation cases and desktop/mobile Guide browser regression tests. The guest Guide declines unsupported questions; retrieved summaries are English with localized framing and await clinician review.
+- No changes to `core/`, `supabase/` or backend API v16. Existing safety limitations remain; see [audit fixes and limitations](docs/AUDIT_FIXES_2026-12-19.md).
+- Help now explicitly notes that the existing video and manual AI Guide screenshots depict the earlier guest demo.
+
 ## Help and onboarding public release — 19 December 2026 (Bangladesh time)
 
 - Imported all six Help and onboarding source commits plus an integration fix, preserving the existing branch history. The full-quality 1080p walkthrough is reconstructed from five Git-tracked parts and verified against the original SHA-256; no video bytes were changed.

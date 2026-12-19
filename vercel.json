@@ -1,4 +1,8 @@
 {
   "buildCommand": "node scripts/materialize-help-video.mjs",
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "redirects": [
+    { "source": "/", "destination": "/live.html", "permanent": false },
+    { "source": "/index.html", "destination": "/live.html", "permanent": false }
+  ]
 }
