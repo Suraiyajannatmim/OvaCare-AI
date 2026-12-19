@@ -2,7 +2,7 @@ import {mkdir,readFile,writeFile,copyFile,rm} from 'node:fs/promises';
 import {build} from 'esbuild';
 const root=new URL('../',import.meta.url), dest=new URL('./www/',import.meta.url);
 await rm(dest,{recursive:true,force:true});await mkdir(dest,{recursive:true});
-for(const f of ['styles.css','live.css','favicon.svg','live-icon-180.png','live-icon-192.png','live-icon-512.png','live.webmanifest','live-install.js','live-sw.js'])await copyFile(new URL(f,root),new URL(f,dest));
+for(const f of ['styles.css','live.css','favicon.svg','live-icon-180.png','live-icon-192.png','live-icon-512.png','live.webmanifest','live-install.js','live-sw.js','live-help.js'])await copyFile(new URL(f,root),new URL(f,dest));
 // The service worker pre-caches core/*.js, so ship the folder as well as the bundled copy.
 for(const dir of ['core/','vendor/']){await mkdir(new URL(dir,dest),{recursive:true});for(const f of (await import('node:fs')).readdirSync(new URL(dir,root)))if(/\.m?js$/.test(f))await copyFile(new URL(dir+f,root),new URL(dir+f,dest))}
 const html=(await readFile(new URL('live.html',root),'utf8')).replace('<a class="secondary" href="index.html">Original design preview</a>','');
