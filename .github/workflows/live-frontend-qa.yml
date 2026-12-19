@@ -36,6 +36,7 @@ jobs:
           node tests/live-clinician-view.mjs
           node tests/live-checkin.mjs
           node tests/live-help.mjs
+          node tests/live-sections.mjs
 
       - name: Upload dashboard screenshots
         if: always()
