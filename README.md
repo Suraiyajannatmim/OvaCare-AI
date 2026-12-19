@@ -41,6 +41,7 @@ Women in Bangladesh often face fragmented reproductive-health information, diffi
 | Mobile | Installable web app and Capacitor Android project; native reminders and PDF sharing implemented, device checks pending |
 | Subscription | Interactive demo checkout and simulated Plus access; no real payments |
 | Guest mode | Synthetic records for demonstrations; not equivalent to live authenticated AI |
+| Help and onboarding | Searchable Help & user guide, 1-minute guided tour (English/Bangla, desktop/mobile), 3½-minute walkthrough video with captions, English and Bangla PDF manuals |
 
 The original static HTML pages remain as design prototypes. The integrated application is served through `live.html` with `live.js` and `live.css`. The two experiences are not identical; the competition link above opens the integrated demo.
 
@@ -120,6 +121,8 @@ Open `http://localhost:8000/live.html?demo=1` for the synthetic guest experience
 
 ```text
 live.html / live.js / live.css   Integrated web application
+live-help.js                    Help Center and guided tour
+help/                           Walkthrough video, captions and PDF manuals
 live-sw.js / live.webmanifest   Installable web shell
 core/                           Shared safety, evidence and retrieval logic
 supabase/functions/api/         Edge Function and API routes
@@ -143,6 +146,9 @@ The system is educational and non-diagnostic. Medical report values must be conf
 - [Safety evaluation and limitations](docs/SAFETY_EVALUATION.md)
 - [Live backend test report (v14)](docs/LIVE_TEST_REPORT.md)
 - [Business model](docs/BUSINESS_MODEL.md)
+- [User manual — English (PDF)](help/OvaCare-User-Manual-EN.pdf) · [বাংলা (PDF)](help/OvaCare-User-Manual-BN.pdf)
+- [Walkthrough video](help/ovacare-walkthrough.mp4) and its [reproducible pipeline](docs/video/README.md)
+- [Help Center, tour and manuals release (19 Dec 2026)](docs/HELP_RELEASE.md)
 
 ## Development history and AI usage disclosure
 
