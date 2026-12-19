@@ -1,7 +1,9 @@
 import {chromium} from 'playwright';
+// The first-run guided tour is covered by tests/live-help.mjs; these suites start as returning users.
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:360,height:800},serviceWorkers:'block'});
+await context.addInitScript(()=>{try{localStorage.setItem('ovacare-tour-v1','done')}catch{}});
 const page=await context.newPage(),errors=[],external=[];
 page.on('pageerror',e=>errors.push(e.message));
 await context.route('**/*',route=>{

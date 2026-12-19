@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+// The first-run guided tour is covered by tests/live-help.mjs; these suites start as returning users.
 import {chromium} from 'playwright';
 
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?
  {executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}: {})});
 try{
  const context=await browser.newContext({viewport:{width:390,height:844}});
+await context.addInitScript(()=>{try{localStorage.setItem('ovacare-tour-v1','done')}catch{}});
  await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  const page=await context.newPage();
  const root=process.env.OVACARE_TEST_ORIGIN||'http://127.0.0.1:8080';

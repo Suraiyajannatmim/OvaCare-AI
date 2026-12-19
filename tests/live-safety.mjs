@@ -1,9 +1,11 @@
+// The first-run guided tour is covered by tests/live-help.mjs; these suites start as returning users.
 // End-to-end: the guest AI Guide must interrupt with the emergency / crisis dialog for red-flag
 // messages (EN, BN, Banglish) and must NOT interrupt for the reported false-positive phrases.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+await context.addInitScript(()=>{try{localStorage.setItem('ovacare-tour-v1','done')}catch{}});
 const page=await context.newPage(),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());

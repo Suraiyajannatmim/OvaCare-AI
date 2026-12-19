@@ -9,7 +9,7 @@ const html=(await readFile(new URL('live.html',root),'utf8')).replace('<a class=
 await writeFile(new URL('index.html',dest),html);await writeFile(new URL('live.html',dest),html);
 let src=(await readFile(new URL('live.js',root),'utf8')).replace('https://esm.sh/@supabase/supabase-js@2.49.4','@supabase/supabase-js');
 // Shared core modules live at the repo root; this build runs from mobile/.
-src=src.replace(/from '\.\/core\//g,"from '../core/").replace(/import\('\.\/vendor\//g,"import('../vendor/");
+src=src.replace("from './live-help.js'","from '../live-help.js'").replace(/from '\.\/core\//g,"from '../core/").replace(/import\('\.\/vendor\//g,"import('../vendor/");
 const enableNativeAuth=process.env.OVACARE_NATIVE_AUTH==='1';
 const bridge=`import {Capacitor} from '@capacitor/core';
 import {App} from '@capacitor/app';

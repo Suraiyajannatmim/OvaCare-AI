@@ -1,3 +1,4 @@
+// The first-run guided tour is covered by tests/live-help.mjs; these suites start as returning users.
 // Clinician opens a patient's expiring share link: read-only view, guidance, evidence section, expiry.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -6,6 +7,7 @@ const starts=['2025-12-01','2026-02-20','2026-06-10','2026-08-01','2026-10-15'].
 const evidence=summarizeForVisit(buildEvidenceProfile({periods:starts,logs:[],observations:[],today:'2026-12-01'}),[['Generic?','?']]);
 const summary={to:'2026-12-01',from:'2026-11-02',days:30,language:'en',selected:['cycles','evidence'],periods:starts.slice(-4).map(p=>({start:p.start_date,end:null})),intervals:[111,52,75],symptoms:[],labs:[],medications:[],omitted:{symptoms:0,labs:0,medications:0},questions:evidence.questions,evidence};
 const token='ab'.repeat(32),browser=await chromium.launch({headless:true}),context=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'}),page=await context.newPage(),errors=[];
+await context.addInitScript(()=>{try{localStorage.setItem('ovacare-tour-v1','done')}catch{}});
 page.on('pageerror',e=>errors.push(e.message));
 let reads=0;
 await context.route('**/*',async route=>{const u=new URL(route.request().url());

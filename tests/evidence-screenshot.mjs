@@ -1,5 +1,7 @@
 import {chromium} from 'playwright';
-const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:Number(process.argv[2]||390),height:900},serviceWorkers:'block'});const p=await ctx.newPage();
+// The first-run guided tour is covered by tests/live-help.mjs; these suites start as returning users.
+const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:Number(process.argv[2]||390),height:900},serviceWorkers:'block'});
+await ctx.addInitScript(()=>{try{localStorage.setItem('ovacare-tour-v1','done')}catch{}});const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
 await p.goto('http://127.0.0.1:8080/live.html');
