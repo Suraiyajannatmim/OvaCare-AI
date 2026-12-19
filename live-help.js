@@ -2,6 +2,8 @@
 // Self-contained: no network calls, no health data. The only stored value is a
 // non-sensitive device flag recording that the tour was finished or skipped.
 
+import { suggestTool } from './navigation/tool-intent.js';
+
 export const TOUR_KEY = 'ovacare-tour-v1';
 const HELP_VERSION = '2026-12-19';
 
@@ -62,6 +64,8 @@ const UI = {
     lede: 'Everything you need to get started with OvaCare, in one place. Search, watch the walkthrough or take the short guided tour.',
     search: 'Search help',
     searchPlaceholder: 'Search, e.g. “report”, “period” or “Bangla”',
+    toolHint: 'Describe what you want to do in English, বাংলা or Banglish. Suggestions run on this device, not medical advice.',
+    toolSuggestion: 'Suggested tool · local trained model',
     results: n => (n === 1 ? '1 result' : n + ' results'),
     noResults: 'No matching help topics. Try “report”, “period”, “doctor” or “Bangla”.',
     watch: 'Watch the walkthrough',
@@ -110,6 +114,8 @@ const UI = {
     lede: 'OvaCare শুরু করতে যা দরকার, সব এক জায়গায়। খুঁজুন, ভিডিও দেখুন অথবা ছোট গাইডেড ট্যুরটি নিন।',
     search: 'সহায়তা খুঁজুন',
     searchPlaceholder: 'খুঁজুন, যেমন “রিপোর্ট”, “মাসিক” বা “ডাক্তার”',
+    toolHint: 'ইংরেজি, বাংলা বা Banglish-এ কী করতে চান লিখুন। পরামর্শটি এই ডিভাইসেই তৈরি হয়; এটি চিকিৎসা পরামর্শ নয়।',
+    toolSuggestion: 'প্রস্তাবিত টুল · স্থানীয় প্রশিক্ষিত মডেল',
     results: n => n + 'টি ফল',
     noResults: 'মিলে এমন কোনো বিষয় পাওয়া যায়নি। “রিপোর্ট”, “মাসিক”, “ডাক্তার” বা “ভাষা” লিখে দেখুন।',
     watch: 'ভিডিও গাইড দেখুন',
@@ -516,12 +522,15 @@ export function helpCenter({ lang = 'en', open, onStartTour, assetBase = '', sig
   // Header and search
   const searchInput = el('input', { type: 'search', id: 'help-search', placeholder: t.searchPlaceholder, autocomplete: 'off', 'aria-describedby': 'help-search-status' });
   const status = el('p', { id: 'help-search-status', class: 'help-search-status', role: 'status', 'aria-live': 'polite' });
+  const canSuggest = Boolean(signedIn && open);
+  const suggestion = el('div', { class: 'help-ml-suggestion', hidden: true, 'aria-live': 'polite' });
   root.append(el('header', { class: 'help-hero' },
     el('p', { class: 'help-eyebrow', text: t.eyebrow }),
     el(inDialog ? 'h2' : 'h2', { class: 'help-title', text: t.title }),
     el('p', { class: 'help-lede', text: t.lede }),
     el('label', { class: 'help-search', for: 'help-search' }, helpIcon('search'), el('span', { class: 'visually-hidden', text: t.search }), searchInput),
-    status));
+    canSuggest ? el('p', { class: 'help-ml-hint', text: t.toolHint }) : null,
+    suggestion, status));
   if (demo) root.append(el('p', { class: 'help-demo-note', text: t.demoNote }));
 
   // Quick start cards
@@ -619,8 +628,18 @@ export function helpCenter({ lang = 'en', open, onStartTour, assetBase = '', sig
     for (const g of root.querySelectorAll('.help-category')) g.hidden = Boolean(q) && !groupsWithHits.has(g);
     for (const s of [faq, trouble]) s.hidden = Boolean(q) && !groupsWithHits.has(s);
     features.querySelector('.help-muted').hidden = Boolean(q);
-    empty.hidden = !q || count > 0;
-    status.textContent = q ? t.results(count) : '';
+    const route = canSuggest ? suggestTool(q) : null;
+    const feature = FEATURES.find(f => f.id === route);
+    suggestion.hidden = !feature;
+    suggestion.replaceChildren();
+    if (feature) {
+      const c = feature[lang] || feature.en;
+      const link = el('button', { type: 'button', class: 'secondary', 'data-tool-route': feature.section, text: t.openFeature(c.short) });
+      link.onclick = () => open(feature.section);
+      suggestion.append(helpIcon(feature.icon, 'help-feature-icon'), el('div', { class: 'help-ml-copy' }, el('small', { text: t.toolSuggestion }), el('strong', { text: c.name })), link);
+    }
+    empty.hidden = !q || count > 0 || Boolean(feature);
+    status.textContent = q && (!feature || count > 0) ? t.results(count) : '';
   });
   return root;
 }

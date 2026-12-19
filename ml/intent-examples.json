@@ -1,0 +1,724 @@
+{
+  "home": {
+    "train": {
+      "en": [
+        "open my dashboard",
+        "where is today's check in",
+        "take me to the home screen",
+        "see today's overview",
+        "how do I see my daily checkin streak",
+        "show my welcome page"
+      ],
+      "bn": [
+        "হোম পেজ খুলুন",
+        "আজকের চেক ইন কোথায়",
+        "ড্যাশবোর্ড দেখতে চাই",
+        "আজকের সারাংশ দেখাও",
+        "প্রথম পাতায় যেতে চাই",
+        "দৈনিক চেকইন স্ট্রিক কোথায়"
+      ],
+      "banglish": [
+        "amar dashboard khulo",
+        "ajker check in kothay",
+        "home page e jabo",
+        "ajker overview dekhaw",
+        "daily check in streak dekhbo",
+        "prothom page kothay"
+      ]
+    },
+    "validation": {
+      "en": [
+        "where can I see my home overview"
+      ],
+      "bn": [
+        "আজকের ড্যাশবোর্ড দেখব"
+      ],
+      "banglish": [
+        "home screen e phire jai"
+      ]
+    },
+    "test": {
+      "en": [
+        "show the main dashboard please",
+        "how can I get back to my overview"
+      ],
+      "bn": [
+        "প্রথম স্ক্রিনে ফিরে যাব কীভাবে",
+        "আজকের হোম সারাংশ খুলে দাও"
+      ],
+      "banglish": [
+        "dashboard e ferot jete chai",
+        "ajker home overview koi"
+      ]
+    }
+  },
+  "cycle": {
+    "train": {
+      "en": [
+        "log my period start date",
+        "where do I record menstrual bleeding",
+        "open my cycle calendar",
+        "record cramps and mood today",
+        "edit the last period dates",
+        "track my menstrual cycle"
+      ],
+      "bn": [
+        "মাসিক শুরুর তারিখ লিখব",
+        "পিরিয়ডের ক্যালেন্ডার খুলুন",
+        "রক্তপাতের তথ্য যোগ করব",
+        "মাসিকের তারিখ বদলাব",
+        "উপসর্গ ও মনের অবস্থা লিখব",
+        "মাসিক ট্র্যাক করতে চাই"
+      ],
+      "banglish": [
+        "period er date log korbo",
+        "mashik calendar dekhaw",
+        "bleeding record korbo kothay",
+        "period shurur tarikh dibo",
+        "symptom ar mood log korbo",
+        "masik tracker khulo"
+      ]
+    },
+    "validation": {
+      "en": [
+        "where can I save a period end date"
+      ],
+      "bn": [
+        "মাসিকের ক্যালেন্ডারে তথ্য দেব"
+      ],
+      "banglish": [
+        "period tracker e date dite chai"
+      ]
+    },
+    "test": {
+      "en": [
+        "add yesterday as my period start",
+        "where can I record spotting on the calendar"
+      ],
+      "bn": [
+        "পিরিয়ড শেষের তারিখ দিতে চাই",
+        "মাসিকের দিনগুলো ক্যালেন্ডারে রাখব"
+      ],
+      "banglish": [
+        "mashiker tarikh save kothay",
+        "calendar e spotting dibo"
+      ]
+    }
+  },
+  "analytics": {
+    "train": {
+      "en": [
+        "show my health analytics",
+        "look at my cycle variation chart",
+        "view my wellness trends",
+        "open evidence profile",
+        "compare my cycle lengths",
+        "see my health graphs for thirty days"
+      ],
+      "bn": [
+        "স্বাস্থ্য বিশ্লেষণ দেখব",
+        "চক্রের দৈর্ঘ্যের চার্ট দেখাও",
+        "সুস্থতার ট্রেন্ড দেখতে চাই",
+        "এভিডেন্স প্রোফাইল খুলুন",
+        "মাসিকের ব্যবধান তুলনা করব",
+        "স্বাস্থ্য তথ্যের গ্রাফ দেখতে চাই"
+      ],
+      "banglish": [
+        "health analytics khulo",
+        "cycle variation chart dekhbo",
+        "wellness trends dekhaw",
+        "evidence profile koi",
+        "cycle length compare korbo",
+        "health graph dekhte chai"
+      ]
+    },
+    "validation": {
+      "en": [
+        "open my cycle statistics dashboard"
+      ],
+      "bn": [
+        "স্বাস্থ্যের গ্রাফ ও বিশ্লেষণ"
+      ],
+      "banglish": [
+        "evidence profile ta dekhaw"
+      ]
+    },
+    "test": {
+      "en": [
+        "where are the graphs of my cycle intervals",
+        "show the evidence reliability screen"
+      ],
+      "bn": [
+        "চক্রের পার্থক্যের গ্রাফ কোথায়",
+        "এভিডেন্স প্রোফাইলের বিশ্লেষণ খুলব"
+      ],
+      "banglish": [
+        "evidence reliability kothay",
+        "cycle trend graph ta dekhi"
+      ]
+    }
+  },
+  "assessment": {
+    "train": {
+      "en": [
+        "open my PCOS symptom screening",
+        "take the health assessment questionnaire",
+        "where is the PCOS checklist",
+        "fill out the screening form",
+        "review my PCOS symptoms questionnaire",
+        "start a symptom assessment"
+      ],
+      "bn": [
+        "PCOS উপসর্গ স্ক্রিনিং খুলব",
+        "স্বাস্থ্য মূল্যায়নের প্রশ্নাবলী পূরণ করব",
+        "পিসিওএস চেকলিস্ট কোথায়",
+        "স্ক্রিনিং ফর্ম পূরণ করতে চাই",
+        "PCOS মূল্যায়ন শুরু করব",
+        "উপসর্গের প্রশ্নাবলী দেখাও"
+      ],
+      "banglish": [
+        "pcos screening khulo",
+        "health assessment form fill korbo",
+        "pcos checklist kothay",
+        "symptom questionnaire dite chai",
+        "screening form ta dekhaw",
+        "pcos assessment start korbo"
+      ]
+    },
+    "validation": {
+      "en": [
+        "where is the symptom screening questionnaire"
+      ],
+      "bn": [
+        "উপসর্গ মূল্যায়ন ফর্ম খুলুন"
+      ],
+      "banglish": [
+        "pcos screening er question gula koi"
+      ]
+    },
+    "test": {
+      "en": [
+        "I want to complete the PCOS screening checklist",
+        "show the health assessment questions"
+      ],
+      "bn": [
+        "পিসিওএস মূল্যায়নের প্রশ্নগুলো কোথায়",
+        "উপসর্গ স্ক্রিনিং করতে চাই"
+      ],
+      "banglish": [
+        "PCOS symptom check form ta chai",
+        "assessment questionnaire fillup korbo"
+      ]
+    }
+  },
+  "reports": {
+    "train": {
+      "en": [
+        "upload a medical report PDF",
+        "scan my laboratory report photo",
+        "where do I correct extracted values",
+        "verify transcription from my blood test",
+        "add a new lab document",
+        "open report scanner"
+      ],
+      "bn": [
+        "মেডিকেল রিপোর্ট আপলোড করব",
+        "ল্যাব রিপোর্টের ছবি স্ক্যান করব",
+        "রিপোর্টে ভুল মান সংশোধন করব",
+        "রিপোর্টের ফল যাচাই করতে চাই",
+        "নতুন রক্ত পরীক্ষার রিপোর্ট যোগ করব",
+        "রিপোর্ট স্ক্যানার খুলুন"
+      ],
+      "banglish": [
+        "medical report upload korbo",
+        "lab report photo scan korbo",
+        "report er value correction kothay",
+        "blood test report verify korbo",
+        "notun report add korbo",
+        "report scanner khulo"
+      ]
+    },
+    "validation": {
+      "en": [
+        "where can I upload my test result image"
+      ],
+      "bn": [
+        "ল্যাব রিপোর্ট পিডিএফ আপলোড করতে চাই"
+      ],
+      "banglish": [
+        "report er chobi upload dibo"
+      ]
+    },
+    "test": {
+      "en": [
+        "add a scanned lab report and check its values",
+        "where do I upload my ultrasound document"
+      ],
+      "bn": [
+        "রিপোর্ট থেকে পড়া মান ঠিক করতে চাই",
+        "পরীক্ষার রিপোর্টের ছবি যোগ করব"
+      ],
+      "banglish": [
+        "ultrasound report upload kothay",
+        "scanner er report value thik korbo"
+      ]
+    }
+  },
+  "timeline": {
+    "train": {
+      "en": [
+        "open my verified lab timeline",
+        "see previous confirmed hemoglobin results",
+        "compare older and newer lab measurements",
+        "show the history of verified blood tests",
+        "where are my confirmed laboratory values over time",
+        "look at past test results timeline"
+      ],
+      "bn": [
+        "নিশ্চিত ল্যাব ফলের ইতিহাস খুলুন",
+        "পুরনো নিশ্চিত হিমোগ্লোবিন ফল দেখব",
+        "আগের ও নতুন পরীক্ষার মান তুলনা করব",
+        "যাচাই করা রিপোর্টের টাইমলাইন দেখাও",
+        "নিশ্চিত পরীক্ষার ফলের ইতিহাস কোথায়",
+        "পুরনো ল্যাব ফল দেখব"
+      ],
+      "banglish": [
+        "verified lab timeline khulo",
+        "ager confirmed hemoglobin result dekhbo",
+        "purono ar notun lab compare korbo",
+        "verified report history dekhaw",
+        "confirmed lab value history koi",
+        "test result timeline chai"
+      ]
+    },
+    "validation": {
+      "en": [
+        "show my verified test history"
+      ],
+      "bn": [
+        "যাচাই করা ল্যাব ফলের টাইমলাইন"
+      ],
+      "banglish": [
+        "verified blood test er history chai"
+      ]
+    },
+    "test": {
+      "en": [
+        "view old confirmed blood results in chronological order",
+        "open the verified timeline to compare test values"
+      ],
+      "bn": [
+        "আগের নিশ্চিত ল্যাব ফলগুলো তুলনা করব",
+        "যাচাই করা ফলাফলের ইতিহাস দেখতে চাই"
+      ],
+      "banglish": [
+        "confirmed result gulor old history dekhaw",
+        "verified timeline e lab compare korbo"
+      ]
+    }
+  },
+  "guide": {
+    "train": {
+      "en": [
+        "open the AI guide chat",
+        "ask OvaCare a health education question",
+        "where can I chat with the AI",
+        "start a new guide conversation",
+        "ask a health question with sources",
+        "change the AI chat language"
+      ],
+      "bn": [
+        "এআই সহায়তা চ্যাট খুলব",
+        "স্বাস্থ্য নিয়ে OvaCare কে প্রশ্ন করব",
+        "এআই চ্যাট কোথায়",
+        "নতুন কথোপকথন শুরু করব",
+        "উৎসসহ স্বাস্থ্য প্রশ্ন করতে চাই",
+        "এআই চ্যাটের ভাষা বদলাব"
+      ],
+      "banglish": [
+        "ai guide chat khulo",
+        "ovacare ke health question korbo",
+        "AI chat kothay",
+        "notun conversation start korbo",
+        "source shoho question korbo",
+        "chat language change korbo"
+      ]
+    },
+    "validation": {
+      "en": [
+        "where can I ask the AI guide something"
+      ],
+      "bn": [
+        "স্বাস্থ্য প্রশ্নের জন্য চ্যাট খুলুন"
+      ],
+      "banglish": [
+        "AI te proshno korte chai"
+      ]
+    },
+    "test": {
+      "en": [
+        "take me to the health chat interface",
+        "how do I start an AI guide conversation"
+      ],
+      "bn": [
+        "নতুন এআই কথোপকথন খুলতে চাই",
+        "OvaCare এর চ্যাটে প্রশ্ন করব"
+      ],
+      "banglish": [
+        "health AI chat e jabo",
+        "guide e notun chat khulbo"
+      ]
+    }
+  },
+  "plan": {
+    "train": {
+      "en": [
+        "open my daily care plan",
+        "see today's care tasks",
+        "set a medication reminder",
+        "check off my daily routine tasks",
+        "show the meal and movement plan",
+        "where is my medicine reminder schedule"
+      ],
+      "bn": [
+        "আজকের যত্ন পরিকল্পনা খুলুন",
+        "দৈনিক কাজের তালিকা দেখব",
+        "ওষুধের রিমাইন্ডার সেট করব",
+        "আজকের কাজ সম্পন্ন চিহ্ন দেব",
+        "খাবার ও ব্যায়ামের পরিকল্পনা দেখব",
+        "ওষুধের সময়সূচি কোথায়"
+      ],
+      "banglish": [
+        "daily care plan khulo",
+        "ajker task list dekhbo",
+        "medicine reminder set korbo",
+        "daily routine task done korbo",
+        "meal ar exercise plan chai",
+        "oshudh reminder schedule koi"
+      ]
+    },
+    "validation": {
+      "en": [
+        "where can I mark my care plan task completed"
+      ],
+      "bn": [
+        "ওষুধের রিমাইন্ডার তৈরি করতে চাই"
+      ],
+      "banglish": [
+        "ajker care task gula koi"
+      ]
+    },
+    "test": {
+      "en": [
+        "show the checklist for today's routine",
+        "where do I change a medicine reminder time"
+      ],
+      "bn": [
+        "দৈনিক যত্নের কাজগুলো দেখাও",
+        "ওষুধ মনে করিয়ে দেওয়ার সময় বদলাব"
+      ],
+      "banglish": [
+        "medicine reminder time edit korbo",
+        "daily routine checklist dekhaw"
+      ]
+    }
+  },
+  "doctors": {
+    "train": {
+      "en": [
+        "find a gynecologist near Uttara",
+        "where is the doctor directory",
+        "search for a specialist in Dhaka",
+        "find a female doctor by area",
+        "open doctor finder",
+        "look up an endocrinologist chamber"
+      ],
+      "bn": [
+        "উত্তরায় গাইনোকোলজিস্ট খুঁজব",
+        "চিকিৎসকের তালিকা কোথায়",
+        "ঢাকায় বিশেষজ্ঞ খুঁজতে চাই",
+        "এলাকা অনুযায়ী মহিলা ডাক্তার খুঁজব",
+        "চিকিৎসক খোঁজার অপশন খুলুন",
+        "এন্ডোক্রাইনোলজিস্টের চেম্বার দেখব"
+      ],
+      "banglish": [
+        "uttara te gynecologist khujbo",
+        "doctor directory koi",
+        "dhaka te specialist khujbo",
+        "female doctor area diye find korbo",
+        "doctor finder khulo",
+        "endocrinologist chamber dekhbo"
+      ]
+    },
+    "validation": {
+      "en": [
+        "search for a gynecology doctor by neighborhood"
+      ],
+      "bn": [
+        "এলাকায় গাইনি ডাক্তার খুঁজতে চাই"
+      ],
+      "banglish": [
+        "dhanmondi te gynae doctor khujbo"
+      ]
+    },
+    "test": {
+      "en": [
+        "find a women's health specialist in my district",
+        "show the directory of gynecology chambers"
+      ],
+      "bn": [
+        "আমার জেলায় মহিলা চিকিৎসক খুঁজব",
+        "গাইনি বিশেষজ্ঞের চেম্বারের তালিকা দেখাও"
+      ],
+      "banglish": [
+        "area wise specialist doctor list chai",
+        "gynae chamber kothay pabo"
+      ]
+    }
+  },
+  "care": {
+    "train": {
+      "en": [
+        "schedule a follow-up appointment",
+        "add my next clinic visit date",
+        "set a reminder for repeat lab test",
+        "show upcoming follow-ups",
+        "record a planned doctor appointment",
+        "mark a follow-up complete"
+      ],
+      "bn": [
+        "ফলোআপ অ্যাপয়েন্টমেন্ট লিখব",
+        "পরের ক্লিনিক ভিজিটের তারিখ দেব",
+        "আবার পরীক্ষা করার রিমাইন্ডার রাখব",
+        "আসন্ন ফলোআপ দেখাও",
+        "ডাক্তারের অ্যাপয়েন্টমেন্ট ঠিক সময়ে রাখব",
+        "ফলোআপ সম্পন্ন চিহ্ন দেব"
+      ],
+      "banglish": [
+        "follow up appointment set korbo",
+        "next clinic visit date dibo",
+        "repeat lab test reminder chai",
+        "upcoming followup dekhaw",
+        "doctor appointment record korbo",
+        "followup complete mark korbo"
+      ]
+    },
+    "validation": {
+      "en": [
+        "where can I schedule a lab follow-up"
+      ],
+      "bn": [
+        "পরের ফলোআপের তারিখ যোগ করব"
+      ],
+      "banglish": [
+        "follow up er date save kothay"
+      ]
+    },
+    "test": {
+      "en": [
+        "remind me about my next checkup appointment",
+        "add a follow-up date to my care calendar"
+      ],
+      "bn": [
+        "পরের অ্যাপয়েন্টমেন্ট মনে করিয়ে দেবে",
+        "ফলোআপের সময় ক্যালেন্ডারে রাখব"
+      ],
+      "banglish": [
+        "next checkup appointment reminder dibo",
+        "followup date add korbo"
+      ]
+    }
+  },
+  "supplements": {
+    "train": {
+      "en": [
+        "open supplement safety checker",
+        "where can I look up supplement interactions",
+        "check a vitamin supplement against my medications",
+        "show the supplement cautions screen",
+        "find supplement interaction information",
+        "review supplement safety tool"
+      ],
+      "bn": [
+        "সাপ্লিমেন্ট নিরাপত্তা যাচাই খুলুন",
+        "সাপ্লিমেন্টের পারস্পরিক ক্রিয়া দেখব",
+        "ভিটামিন সাপ্লিমেন্টের সতর্কতা যাচাই করব",
+        "সাপ্লিমেন্ট সতর্কতার পাতায় যাব",
+        "সাপ্লিমেন্টের ইন্টারঅ্যাকশন কোথায়",
+        "সাপ্লিমেন্ট চেকার খুলব"
+      ],
+      "banglish": [
+        "supplement safety checker khulo",
+        "supplement interaction dekhbo",
+        "vitamin supplement caution check korbo",
+        "supplement warning page chai",
+        "supplement er interaction koi",
+        "supplement check tool khulo"
+      ]
+    },
+    "validation": {
+      "en": [
+        "where is the supplement interaction tool"
+      ],
+      "bn": [
+        "সাপ্লিমেন্ট সতর্কতা যাচাই কোথায়"
+      ],
+      "banglish": [
+        "supplement safety option koi"
+      ]
+    },
+    "test": {
+      "en": [
+        "take me to the vitamin supplement interaction checker",
+        "where do I view supplement cautions"
+      ],
+      "bn": [
+        "ভিটামিন সাপ্লিমেন্ট চেকার কোথায়",
+        "সাপ্লিমেন্ট নিরাপত্তার তথ্য দেখব"
+      ],
+      "banglish": [
+        "vitamin supplement safety page khulo",
+        "supplement interaction check kothay"
+      ]
+    }
+  },
+  "visit": {
+    "train": {
+      "en": [
+        "prepare my doctor visit summary PDF",
+        "download a health summary for my clinician",
+        "make a visit summary to bring to consultation",
+        "create a share link for my doctor summary",
+        "export my selected records for a doctor visit",
+        "prepare questions for my clinician visit"
+      ],
+      "bn": [
+        "ডাক্তারের জন্য ভিজিট সারাংশ তৈরি করব",
+        "চিকিৎসকের জন্য স্বাস্থ্যসারাংশ ডাউনলোড করব",
+        "পরামর্শে নিয়ে যাওয়ার সারাংশ বানাব",
+        "ভিজিট সারাংশের শেয়ার লিংক তৈরি করব",
+        "ডাক্তার দেখানোর তথ্য পিডিএফ করব",
+        "ভিজিটের প্রশ্ন প্রস্তুত করব"
+      ],
+      "banglish": [
+        "doctor visit summary pdf banabo",
+        "health summary download korbo doctor er jonno",
+        "consultation er summary chai",
+        "visit summary share link banabo",
+        "doctor visit record export korbo",
+        "doctor er jonno questions prepare korbo"
+      ]
+    },
+    "validation": {
+      "en": [
+        "where can I generate my consultation summary PDF"
+      ],
+      "bn": [
+        "ডাক্তারকে দেখানোর ভিজিট সারাংশ চাই"
+      ],
+      "banglish": [
+        "doctor er jonno visit note pdf korbo"
+      ]
+    },
+    "test": {
+      "en": [
+        "make a printable summary for my gynecology consultation",
+        "download my doctor visit note to take with me"
+      ],
+      "bn": [
+        "চিকিৎসকের কাছে নিয়ে যাওয়ার সারাংশ প্রিন্ট করব",
+        "ভিজিট নোট পিডিএফ ডাউনলোড চাই"
+      ],
+      "banglish": [
+        "doctor consultation er printable summary chai",
+        "visit note download kore doctor ke dekhabo"
+      ]
+    }
+  },
+  "other": {
+    "train": {
+      "en": [
+        "write a funny poem",
+        "find cheap train tickets",
+        "what is the weather today",
+        "tell me a programming joke",
+        "I want to buy a phone",
+        "play a football video",
+        "why am I feeling unwell",
+        "what is the capital city",
+        "how do I cook noodles",
+        "is this medicine safe for me",
+        "what illness do I have",
+        "good morning"
+      ],
+      "bn": [
+        "কবিতা লিখে দাও",
+        "ট্রেনের সস্তা টিকিট খুঁজব",
+        "আজকের আবহাওয়া কী",
+        "ফুটবল ভিডিও দেখাও",
+        "ফোন কিনতে চাই",
+        "একটি গল্প বলুন",
+        "আমার শরীর ভালো লাগছে না",
+        "রাজধানীর নাম কী",
+        "নুডুলস রান্না করব",
+        "এই ওষুধ কি আমার জন্য নিরাপদ",
+        "আমার কী রোগ হয়েছে",
+        "শুভ সকাল"
+      ],
+      "banglish": [
+        "funny kobita likhe daw",
+        "train ticket khujbo",
+        "ajker weather ki",
+        "football video dekhaw",
+        "phone kinte chai",
+        "golpo bolo",
+        "amar shorir valo lagche na",
+        "capital city ki",
+        "noodles ranna korbo",
+        "ei medicine ta safe ki",
+        "amar ki rog hoyeche",
+        "shuvo shokal bondhu"
+      ]
+    },
+    "validation": {
+      "en": [
+        "show me tomorrow's train timetable",
+        "am I sick"
+      ],
+      "bn": [
+        "আজকের ক্রিকেট স্কোর দেখাও",
+        "আমি কি অসুস্থ"
+      ],
+      "banglish": [
+        "phone er dam dekhaw",
+        "amar ki rog"
+      ]
+    },
+    "test": {
+      "en": [
+        "search for a cheap laptop",
+        "show a chart of football results",
+        "what is the weather forecast",
+        "do I have a disease",
+        "open a bank account",
+        "how can I edit a school report"
+      ],
+      "bn": [
+        "কম দামের ল্যাপটপ খুঁজব",
+        "ফুটবলের ফলাফলের চার্ট দেখব",
+        "আগামীকালের আবহাওয়া কী",
+        "আমার কী অসুখ",
+        "ব্যাংকে অ্যাকাউন্ট খুলব",
+        "স্কুলের রিপোর্ট বদলাব"
+      ],
+      "banglish": [
+        "sosta laptop khujbo",
+        "football result er graph dekhbo",
+        "kal weather kemon",
+        "amar ki oshukh",
+        "bank account khulbo",
+        "school report edit korbo"
+      ]
+    }
+  }
+}

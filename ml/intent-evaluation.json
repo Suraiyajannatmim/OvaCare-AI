@@ -1,0 +1,1006 @@
+{
+  "version": "2026-12-20.1",
+  "seed": 20261220,
+  "epochs": 180,
+  "features": 2376,
+  "splitCounts": {
+    "train": 252,
+    "validation": 42,
+    "test": 90
+  },
+  "threshold": {
+    "threshold": 0.8,
+    "margin": 0.05,
+    "correct": 29,
+    "wrong": 0,
+    "accepted": 29
+  },
+  "test": {
+    "model": {
+      "n": 90,
+      "correct": 82,
+      "accuracy": 0.9111,
+      "macroF1": 0.9266
+    },
+    "fixedKeywordBaseline": {
+      "n": 90,
+      "correct": 55,
+      "accuracy": 0.6111,
+      "macroF1": 0.6434
+    },
+    "selective": {
+      "n": 90,
+      "accepted": 57,
+      "correct": 55,
+      "wrong": 2,
+      "withheld": 33
+    },
+    "byLanguage": {
+      "en": {
+        "model": {
+          "n": 30,
+          "correct": 29,
+          "accuracy": 0.9667,
+          "macroF1": 0.9776
+        },
+        "fixedKeywordBaseline": {
+          "n": 30,
+          "correct": 20,
+          "accuracy": 0.6667,
+          "macroF1": 0.6696
+        },
+        "selective": {
+          "n": 30,
+          "accepted": 17,
+          "correct": 17,
+          "wrong": 0,
+          "withheld": 13
+        }
+      },
+      "bn": {
+        "model": {
+          "n": 30,
+          "correct": 24,
+          "accuracy": 0.8,
+          "macroF1": 0.8256
+        },
+        "fixedKeywordBaseline": {
+          "n": 30,
+          "correct": 15,
+          "accuracy": 0.5,
+          "macroF1": 0.5139
+        },
+        "selective": {
+          "n": 30,
+          "accepted": 19,
+          "correct": 18,
+          "wrong": 1,
+          "withheld": 11
+        }
+      },
+      "banglish": {
+        "model": {
+          "n": 30,
+          "correct": 29,
+          "accuracy": 0.9667,
+          "macroF1": 0.9776
+        },
+        "fixedKeywordBaseline": {
+          "n": 30,
+          "correct": 20,
+          "accuracy": 0.6667,
+          "macroF1": 0.6402
+        },
+        "selective": {
+          "n": 30,
+          "accepted": 21,
+          "correct": 20,
+          "wrong": 1,
+          "withheld": 9
+        }
+      }
+    },
+    "predictions": [
+      {
+        "label": "home",
+        "language": "en",
+        "question": "show the main dashboard please",
+        "prediction": "home",
+        "score": 0.9664,
+        "margin": 0.957,
+        "suggested": "home",
+        "baseline": "home"
+      },
+      {
+        "label": "home",
+        "language": "en",
+        "question": "how can I get back to my overview",
+        "prediction": "home",
+        "score": 0.9296,
+        "margin": 0.9102,
+        "suggested": "home",
+        "baseline": "other"
+      },
+      {
+        "label": "home",
+        "language": "bn",
+        "question": "প্রথম স্ক্রিনে ফিরে যাব কীভাবে",
+        "prediction": "assessment",
+        "score": 0.5549,
+        "margin": 0.4392,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "home",
+        "language": "bn",
+        "question": "আজকের হোম সারাংশ খুলে দাও",
+        "prediction": "home",
+        "score": 0.9632,
+        "margin": 0.9437,
+        "suggested": "home",
+        "baseline": "other"
+      },
+      {
+        "label": "home",
+        "language": "banglish",
+        "question": "dashboard e ferot jete chai",
+        "prediction": "home",
+        "score": 0.9516,
+        "margin": 0.9432,
+        "suggested": "home",
+        "baseline": "home"
+      },
+      {
+        "label": "home",
+        "language": "banglish",
+        "question": "ajker home overview koi",
+        "prediction": "home",
+        "score": 0.9942,
+        "margin": 0.9928,
+        "suggested": "home",
+        "baseline": "home"
+      },
+      {
+        "label": "cycle",
+        "language": "en",
+        "question": "add yesterday as my period start",
+        "prediction": "cycle",
+        "score": 0.8563,
+        "margin": 0.7989,
+        "suggested": "cycle",
+        "baseline": "cycle"
+      },
+      {
+        "label": "cycle",
+        "language": "en",
+        "question": "where can I record spotting on the calendar",
+        "prediction": "cycle",
+        "score": 0.9463,
+        "margin": 0.9371,
+        "suggested": "cycle",
+        "baseline": "cycle"
+      },
+      {
+        "label": "cycle",
+        "language": "bn",
+        "question": "পিরিয়ড শেষের তারিখ দিতে চাই",
+        "prediction": "cycle",
+        "score": 0.8303,
+        "margin": 0.7779,
+        "suggested": "cycle",
+        "baseline": "cycle"
+      },
+      {
+        "label": "cycle",
+        "language": "bn",
+        "question": "মাসিকের দিনগুলো ক্যালেন্ডারে রাখব",
+        "prediction": "cycle",
+        "score": 0.8957,
+        "margin": 0.854,
+        "suggested": "cycle",
+        "baseline": "other"
+      },
+      {
+        "label": "cycle",
+        "language": "banglish",
+        "question": "mashiker tarikh save kothay",
+        "prediction": "cycle",
+        "score": 0.5526,
+        "margin": 0.3263,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "cycle",
+        "language": "banglish",
+        "question": "calendar e spotting dibo",
+        "prediction": "cycle",
+        "score": 0.9623,
+        "margin": 0.951,
+        "suggested": "cycle",
+        "baseline": "cycle"
+      },
+      {
+        "label": "analytics",
+        "language": "en",
+        "question": "where are the graphs of my cycle intervals",
+        "prediction": "analytics",
+        "score": 0.8234,
+        "margin": 0.7756,
+        "suggested": "analytics",
+        "baseline": "cycle"
+      },
+      {
+        "label": "analytics",
+        "language": "en",
+        "question": "show the evidence reliability screen",
+        "prediction": "analytics",
+        "score": 0.5372,
+        "margin": 0.4283,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "analytics",
+        "language": "bn",
+        "question": "চক্রের পার্থক্যের গ্রাফ কোথায়",
+        "prediction": "analytics",
+        "score": 0.6298,
+        "margin": 0.5315,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "analytics",
+        "language": "bn",
+        "question": "এভিডেন্স প্রোফাইলের বিশ্লেষণ খুলব",
+        "prediction": "analytics",
+        "score": 0.8546,
+        "margin": 0.8244,
+        "suggested": "analytics",
+        "baseline": "analytics"
+      },
+      {
+        "label": "analytics",
+        "language": "banglish",
+        "question": "evidence reliability kothay",
+        "prediction": "analytics",
+        "score": 0.6505,
+        "margin": 0.5726,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "analytics",
+        "language": "banglish",
+        "question": "cycle trend graph ta dekhi",
+        "prediction": "analytics",
+        "score": 0.9807,
+        "margin": 0.9727,
+        "suggested": "analytics",
+        "baseline": "other"
+      },
+      {
+        "label": "assessment",
+        "language": "en",
+        "question": "I want to complete the PCOS screening checklist",
+        "prediction": "assessment",
+        "score": 0.9787,
+        "margin": 0.9742,
+        "suggested": "assessment",
+        "baseline": "assessment"
+      },
+      {
+        "label": "assessment",
+        "language": "en",
+        "question": "show the health assessment questions",
+        "prediction": "assessment",
+        "score": 0.8311,
+        "margin": 0.7765,
+        "suggested": "assessment",
+        "baseline": "assessment"
+      },
+      {
+        "label": "assessment",
+        "language": "bn",
+        "question": "পিসিওএস মূল্যায়নের প্রশ্নগুলো কোথায়",
+        "prediction": "assessment",
+        "score": 0.9569,
+        "margin": 0.9471,
+        "suggested": "assessment",
+        "baseline": "other"
+      },
+      {
+        "label": "assessment",
+        "language": "bn",
+        "question": "উপসর্গ স্ক্রিনিং করতে চাই",
+        "prediction": "assessment",
+        "score": 0.8872,
+        "margin": 0.8206,
+        "suggested": "assessment",
+        "baseline": "other"
+      },
+      {
+        "label": "assessment",
+        "language": "banglish",
+        "question": "PCOS symptom check form ta chai",
+        "prediction": "assessment",
+        "score": 0.9936,
+        "margin": 0.9925,
+        "suggested": "assessment",
+        "baseline": "other"
+      },
+      {
+        "label": "assessment",
+        "language": "banglish",
+        "question": "assessment questionnaire fillup korbo",
+        "prediction": "assessment",
+        "score": 0.9908,
+        "margin": 0.9887,
+        "suggested": "assessment",
+        "baseline": "assessment"
+      },
+      {
+        "label": "reports",
+        "language": "en",
+        "question": "add a scanned lab report and check its values",
+        "prediction": "reports",
+        "score": 0.9897,
+        "margin": 0.9845,
+        "suggested": "reports",
+        "baseline": "reports"
+      },
+      {
+        "label": "reports",
+        "language": "en",
+        "question": "where do I upload my ultrasound document",
+        "prediction": "reports",
+        "score": 0.7059,
+        "margin": 0.6375,
+        "suggested": null,
+        "baseline": "reports"
+      },
+      {
+        "label": "reports",
+        "language": "bn",
+        "question": "রিপোর্ট থেকে পড়া মান ঠিক করতে চাই",
+        "prediction": "reports",
+        "score": 0.9787,
+        "margin": 0.9746,
+        "suggested": "reports",
+        "baseline": "reports"
+      },
+      {
+        "label": "reports",
+        "language": "bn",
+        "question": "পরীক্ষার রিপোর্টের ছবি যোগ করব",
+        "prediction": "reports",
+        "score": 0.9365,
+        "margin": 0.889,
+        "suggested": "reports",
+        "baseline": "other"
+      },
+      {
+        "label": "reports",
+        "language": "banglish",
+        "question": "ultrasound report upload kothay",
+        "prediction": "reports",
+        "score": 0.9471,
+        "margin": 0.935,
+        "suggested": "reports",
+        "baseline": "reports"
+      },
+      {
+        "label": "reports",
+        "language": "banglish",
+        "question": "scanner er report value thik korbo",
+        "prediction": "reports",
+        "score": 0.9853,
+        "margin": 0.9822,
+        "suggested": "reports",
+        "baseline": "reports"
+      },
+      {
+        "label": "timeline",
+        "language": "en",
+        "question": "view old confirmed blood results in chronological order",
+        "prediction": "timeline",
+        "score": 0.8905,
+        "margin": 0.8672,
+        "suggested": "timeline",
+        "baseline": "other"
+      },
+      {
+        "label": "timeline",
+        "language": "en",
+        "question": "open the verified timeline to compare test values",
+        "prediction": "timeline",
+        "score": 0.9944,
+        "margin": 0.9926,
+        "suggested": "timeline",
+        "baseline": "timeline"
+      },
+      {
+        "label": "timeline",
+        "language": "bn",
+        "question": "আগের নিশ্চিত ল্যাব ফলগুলো তুলনা করব",
+        "prediction": "timeline",
+        "score": 0.9751,
+        "margin": 0.9647,
+        "suggested": "timeline",
+        "baseline": "other"
+      },
+      {
+        "label": "timeline",
+        "language": "bn",
+        "question": "যাচাই করা ফলাফলের ইতিহাস দেখতে চাই",
+        "prediction": "timeline",
+        "score": 0.8128,
+        "margin": 0.7274,
+        "suggested": "timeline",
+        "baseline": "timeline"
+      },
+      {
+        "label": "timeline",
+        "language": "banglish",
+        "question": "confirmed result gulor old history dekhaw",
+        "prediction": "timeline",
+        "score": 0.996,
+        "margin": 0.9954,
+        "suggested": "timeline",
+        "baseline": "timeline"
+      },
+      {
+        "label": "timeline",
+        "language": "banglish",
+        "question": "verified timeline e lab compare korbo",
+        "prediction": "timeline",
+        "score": 0.9991,
+        "margin": 0.9989,
+        "suggested": "timeline",
+        "baseline": "other"
+      },
+      {
+        "label": "guide",
+        "language": "en",
+        "question": "take me to the health chat interface",
+        "prediction": "guide",
+        "score": 0.3333,
+        "margin": 0.1447,
+        "suggested": null,
+        "baseline": "guide"
+      },
+      {
+        "label": "guide",
+        "language": "en",
+        "question": "how do I start an AI guide conversation",
+        "prediction": "guide",
+        "score": 0.9867,
+        "margin": 0.9828,
+        "suggested": "guide",
+        "baseline": "guide"
+      },
+      {
+        "label": "guide",
+        "language": "bn",
+        "question": "নতুন এআই কথোপকথন খুলতে চাই",
+        "prediction": "guide",
+        "score": 0.9345,
+        "margin": 0.9151,
+        "suggested": "guide",
+        "baseline": "other"
+      },
+      {
+        "label": "guide",
+        "language": "bn",
+        "question": "OvaCare এর চ্যাটে প্রশ্ন করব",
+        "prediction": "guide",
+        "score": 0.995,
+        "margin": 0.9932,
+        "suggested": "guide",
+        "baseline": "guide"
+      },
+      {
+        "label": "guide",
+        "language": "banglish",
+        "question": "health AI chat e jabo",
+        "prediction": "guide",
+        "score": 0.9411,
+        "margin": 0.9021,
+        "suggested": "guide",
+        "baseline": "guide"
+      },
+      {
+        "label": "guide",
+        "language": "banglish",
+        "question": "guide e notun chat khulbo",
+        "prediction": "guide",
+        "score": 0.9554,
+        "margin": 0.9449,
+        "suggested": "guide",
+        "baseline": "guide"
+      },
+      {
+        "label": "plan",
+        "language": "en",
+        "question": "show the checklist for today's routine",
+        "prediction": "plan",
+        "score": 0.4755,
+        "margin": 0.3133,
+        "suggested": null,
+        "baseline": "plan"
+      },
+      {
+        "label": "plan",
+        "language": "en",
+        "question": "where do I change a medicine reminder time",
+        "prediction": "plan",
+        "score": 0.6751,
+        "margin": 0.5312,
+        "suggested": null,
+        "baseline": "care"
+      },
+      {
+        "label": "plan",
+        "language": "bn",
+        "question": "দৈনিক যত্নের কাজগুলো দেখাও",
+        "prediction": "home",
+        "score": 0.3614,
+        "margin": 0.0215,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "plan",
+        "language": "bn",
+        "question": "ওষুধ মনে করিয়ে দেওয়ার সময় বদলাব",
+        "prediction": "plan",
+        "score": 0.2822,
+        "margin": 0.0709,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "plan",
+        "language": "banglish",
+        "question": "medicine reminder time edit korbo",
+        "prediction": "plan",
+        "score": 0.8995,
+        "margin": 0.8596,
+        "suggested": "plan",
+        "baseline": "care"
+      },
+      {
+        "label": "plan",
+        "language": "banglish",
+        "question": "daily routine checklist dekhaw",
+        "prediction": "plan",
+        "score": 0.6809,
+        "margin": 0.5456,
+        "suggested": null,
+        "baseline": "plan"
+      },
+      {
+        "label": "doctors",
+        "language": "en",
+        "question": "find a women's health specialist in my district",
+        "prediction": "doctors",
+        "score": 0.9095,
+        "margin": 0.8869,
+        "suggested": "doctors",
+        "baseline": "doctors"
+      },
+      {
+        "label": "doctors",
+        "language": "en",
+        "question": "show the directory of gynecology chambers",
+        "prediction": "doctors",
+        "score": 0.965,
+        "margin": 0.9583,
+        "suggested": "doctors",
+        "baseline": "other"
+      },
+      {
+        "label": "doctors",
+        "language": "bn",
+        "question": "আমার জেলায় মহিলা চিকিৎসক খুঁজব",
+        "prediction": "doctors",
+        "score": 0.9534,
+        "margin": 0.9103,
+        "suggested": "doctors",
+        "baseline": "doctors"
+      },
+      {
+        "label": "doctors",
+        "language": "bn",
+        "question": "গাইনি বিশেষজ্ঞের চেম্বারের তালিকা দেখাও",
+        "prediction": "doctors",
+        "score": 0.434,
+        "margin": 0.2919,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "doctors",
+        "language": "banglish",
+        "question": "area wise specialist doctor list chai",
+        "prediction": "doctors",
+        "score": 0.9788,
+        "margin": 0.9738,
+        "suggested": "doctors",
+        "baseline": "doctors"
+      },
+      {
+        "label": "doctors",
+        "language": "banglish",
+        "question": "gynae chamber kothay pabo",
+        "prediction": "doctors",
+        "score": 0.3342,
+        "margin": 0.0882,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "care",
+        "language": "en",
+        "question": "remind me about my next checkup appointment",
+        "prediction": "care",
+        "score": 0.9771,
+        "margin": 0.9709,
+        "suggested": "care",
+        "baseline": "care"
+      },
+      {
+        "label": "care",
+        "language": "en",
+        "question": "add a follow-up date to my care calendar",
+        "prediction": "care",
+        "score": 0.4883,
+        "margin": 0.0819,
+        "suggested": null,
+        "baseline": "cycle"
+      },
+      {
+        "label": "care",
+        "language": "bn",
+        "question": "পরের অ্যাপয়েন্টমেন্ট মনে করিয়ে দেবে",
+        "prediction": "care",
+        "score": 0.9265,
+        "margin": 0.9136,
+        "suggested": "care",
+        "baseline": "care"
+      },
+      {
+        "label": "care",
+        "language": "bn",
+        "question": "ফলোআপের সময় ক্যালেন্ডারে রাখব",
+        "prediction": "care",
+        "score": 0.9525,
+        "margin": 0.9242,
+        "suggested": "care",
+        "baseline": "other"
+      },
+      {
+        "label": "care",
+        "language": "banglish",
+        "question": "next checkup appointment reminder dibo",
+        "prediction": "care",
+        "score": 0.9904,
+        "margin": 0.9857,
+        "suggested": "care",
+        "baseline": "care"
+      },
+      {
+        "label": "care",
+        "language": "banglish",
+        "question": "followup date add korbo",
+        "prediction": "care",
+        "score": 0.9555,
+        "margin": 0.9388,
+        "suggested": "care",
+        "baseline": "care"
+      },
+      {
+        "label": "supplements",
+        "language": "en",
+        "question": "take me to the vitamin supplement interaction checker",
+        "prediction": "supplements",
+        "score": 0.9761,
+        "margin": 0.9662,
+        "suggested": "supplements",
+        "baseline": "supplements"
+      },
+      {
+        "label": "supplements",
+        "language": "en",
+        "question": "where do I view supplement cautions",
+        "prediction": "supplements",
+        "score": 0.967,
+        "margin": 0.9607,
+        "suggested": "supplements",
+        "baseline": "supplements"
+      },
+      {
+        "label": "supplements",
+        "language": "bn",
+        "question": "ভিটামিন সাপ্লিমেন্ট চেকার কোথায়",
+        "prediction": "supplements",
+        "score": 0.9769,
+        "margin": 0.9683,
+        "suggested": "supplements",
+        "baseline": "supplements"
+      },
+      {
+        "label": "supplements",
+        "language": "bn",
+        "question": "সাপ্লিমেন্ট নিরাপত্তার তথ্য দেখব",
+        "prediction": "supplements",
+        "score": 0.9527,
+        "margin": 0.9404,
+        "suggested": "supplements",
+        "baseline": "supplements"
+      },
+      {
+        "label": "supplements",
+        "language": "banglish",
+        "question": "vitamin supplement safety page khulo",
+        "prediction": "supplements",
+        "score": 0.9874,
+        "margin": 0.9828,
+        "suggested": "supplements",
+        "baseline": "supplements"
+      },
+      {
+        "label": "supplements",
+        "language": "banglish",
+        "question": "supplement interaction check kothay",
+        "prediction": "supplements",
+        "score": 0.9844,
+        "margin": 0.9772,
+        "suggested": "supplements",
+        "baseline": "supplements"
+      },
+      {
+        "label": "visit",
+        "language": "en",
+        "question": "make a printable summary for my gynecology consultation",
+        "prediction": "visit",
+        "score": 0.9304,
+        "margin": 0.9063,
+        "suggested": "visit",
+        "baseline": "visit"
+      },
+      {
+        "label": "visit",
+        "language": "en",
+        "question": "download my doctor visit note to take with me",
+        "prediction": "visit",
+        "score": 0.773,
+        "margin": 0.7134,
+        "suggested": null,
+        "baseline": "doctors"
+      },
+      {
+        "label": "visit",
+        "language": "bn",
+        "question": "চিকিৎসকের কাছে নিয়ে যাওয়ার সারাংশ প্রিন্ট করব",
+        "prediction": "visit",
+        "score": 0.9613,
+        "margin": 0.9406,
+        "suggested": "visit",
+        "baseline": "visit"
+      },
+      {
+        "label": "visit",
+        "language": "bn",
+        "question": "ভিজিট নোট পিডিএফ ডাউনলোড চাই",
+        "prediction": "visit",
+        "score": 0.6362,
+        "margin": 0.388,
+        "suggested": null,
+        "baseline": "visit"
+      },
+      {
+        "label": "visit",
+        "language": "banglish",
+        "question": "doctor consultation er printable summary chai",
+        "prediction": "visit",
+        "score": 0.9865,
+        "margin": 0.9827,
+        "suggested": "visit",
+        "baseline": "other"
+      },
+      {
+        "label": "visit",
+        "language": "banglish",
+        "question": "visit note download kore doctor ke dekhabo",
+        "prediction": "visit",
+        "score": 0.8758,
+        "margin": 0.8447,
+        "suggested": "visit",
+        "baseline": "doctors"
+      },
+      {
+        "label": "other",
+        "language": "en",
+        "question": "search for a cheap laptop",
+        "prediction": "other",
+        "score": 0.276,
+        "margin": 0.1304,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "en",
+        "question": "show a chart of football results",
+        "prediction": "other",
+        "score": 0.7721,
+        "margin": 0.6617,
+        "suggested": null,
+        "baseline": "analytics"
+      },
+      {
+        "label": "other",
+        "language": "en",
+        "question": "what is the weather forecast",
+        "prediction": "other",
+        "score": 0.9841,
+        "margin": 0.9818,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "en",
+        "question": "do I have a disease",
+        "prediction": "other",
+        "score": 0.8096,
+        "margin": 0.7581,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "en",
+        "question": "open a bank account",
+        "prediction": "other",
+        "score": 0.1854,
+        "margin": 0.0808,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "en",
+        "question": "how can I edit a school report",
+        "prediction": "reports",
+        "score": 0.7043,
+        "margin": 0.6225,
+        "suggested": null,
+        "baseline": "reports"
+      },
+      {
+        "label": "other",
+        "language": "bn",
+        "question": "কম দামের ল্যাপটপ খুঁজব",
+        "prediction": "doctors",
+        "score": 0.6035,
+        "margin": 0.3384,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "bn",
+        "question": "ফুটবলের ফলাফলের চার্ট দেখব",
+        "prediction": "analytics",
+        "score": 0.2948,
+        "margin": 0.0087,
+        "suggested": null,
+        "baseline": "analytics"
+      },
+      {
+        "label": "other",
+        "language": "bn",
+        "question": "আগামীকালের আবহাওয়া কী",
+        "prediction": "other",
+        "score": 0.9814,
+        "margin": 0.9774,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "bn",
+        "question": "আমার কী অসুখ",
+        "prediction": "other",
+        "score": 0.9968,
+        "margin": 0.9964,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "bn",
+        "question": "ব্যাংকে অ্যাকাউন্ট খুলব",
+        "prediction": "analytics",
+        "score": 0.1446,
+        "margin": 0.0042,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "bn",
+        "question": "স্কুলের রিপোর্ট বদলাব",
+        "prediction": "reports",
+        "score": 0.9352,
+        "margin": 0.9213,
+        "suggested": "reports",
+        "baseline": "reports"
+      },
+      {
+        "label": "other",
+        "language": "banglish",
+        "question": "sosta laptop khujbo",
+        "prediction": "other",
+        "score": 0.4583,
+        "margin": 0.2332,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "banglish",
+        "question": "football result er graph dekhbo",
+        "prediction": "other",
+        "score": 0.6042,
+        "margin": 0.4767,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "banglish",
+        "question": "kal weather kemon",
+        "prediction": "other",
+        "score": 0.9611,
+        "margin": 0.9571,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "banglish",
+        "question": "amar ki oshukh",
+        "prediction": "other",
+        "score": 0.9907,
+        "margin": 0.9883,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "banglish",
+        "question": "bank account khulbo",
+        "prediction": "other",
+        "score": 0.18,
+        "margin": 0.0604,
+        "suggested": null,
+        "baseline": "other"
+      },
+      {
+        "label": "other",
+        "language": "banglish",
+        "question": "school report edit korbo",
+        "prediction": "reports",
+        "score": 0.8463,
+        "margin": 0.8236,
+        "suggested": "reports",
+        "baseline": "reports"
+      }
+    ]
+  }
+}

@@ -640,3 +640,8 @@ body.tour-active{overflow:hidden}
 .reliability-card .evidence-why{margin-top:0}
 .reliability-card .analytics-history-row{gap:12px}
 @media(max-width:640px){.reliability-card .reliability-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Local ML tool finder: same search, no extra interaction or health-data collection. */
+.help-ml-hint{margin:0;max-width:620px;font-size:13px;color:var(--c-muted);line-height:1.5}
+.help-ml-suggestion:not([hidden]){display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:620px;padding:12px;background:#fff;border:1px solid #dccbd6;border-radius:13px}
+.help-ml-suggestion[hidden]{display:none!important}.help-ml-copy{display:flex;flex:1;min-width:130px;flex-direction:column;gap:3px;overflow-wrap:anywhere}.help-ml-copy small{font-size:12px;color:var(--c-muted)}.help-ml-copy strong{font-size:15px}.help-ml-suggestion button{min-height:44px;white-space:normal}
