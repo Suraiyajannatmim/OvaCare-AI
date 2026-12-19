@@ -2,6 +2,15 @@
 
 Competition: Aethermind 2026, 21 December 2026. Branch: `live-integration`. This file is updated after each stage. The earlier release notes are kept in `PROJECT_STATUS.md`.
 
+## Help and onboarding release candidate — 19 December 2026 (Bangladesh time)
+
+- Imported all six Help and onboarding source commits plus an integration fix, preserving the existing branch history. The full-quality 1080p walkthrough is reconstructed from five Git-tracked parts and verified against the original SHA-256; no video bytes were changed.
+- Added guided first-run onboarding, bilingual searchable Help, English and Bangla illustrated manuals, a captioned walkthrough, grouped dashboard tools, verified-report range bars and clearer next steps.
+- Vercel preview build reconstructed the walkthrough successfully. Frontend browser QA passed, including the Help/tour suite and desktop/mobile English/Bangla navigation sweep.
+- No database migrations, secret changes, subscription changes or Edge Function deployments were needed. The existing API v16 remains the backend.
+- See [Help release](docs/HELP_RELEASE.md), [testing report](docs/TESTING_REPORT_2026-12-19.md), and [GitHub browser QA](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50492953204). The public deployment destination is [the judge demo](https://ovacare-ai-bd.vercel.app/live.html?demo=1).
+- Remaining limitations: synthetic narration (listen through once before judging), native-speaker review of localized text, independent clinical review, and testing on a physical Android device.
+
 ## Stage 3 public release — 16 December 2026 (Bangladesh time)
 
 - **GitHub:** nine bundle commits replayed with their original file-tree hashes and source commit IDs recorded in the new commit messages. Merge commit `1d8c24b` preserves all prior remote commits, the existing README and the public release smoke checks. Both `live-integration` and `main` were advanced without force-pushing.

@@ -9,12 +9,15 @@
 | Track | Medical and Healthcare |
 | SDG | SDG 3 — Good Health and Well-being, target 3.7 |
 | Business model | Proposed freemium with future institutional partnerships |
-| Competition demo | [Open OvaCare AI](https://ovacare-ai-bd-git-live-integration-suraiyajannatmim.vercel.app/live.html?demo=1) |
+| Competition demo | [Open OvaCare AI](https://ovacare-ai-bd.vercel.app/live.html?demo=1) |
 | Integrated source | [live-integration](https://github.com/Suraiyajannatmim/OvaCare-AI/tree/live-integration) |
-| Original prototype | [Main website](https://ovacare-ai-bd.vercel.app/) |
+| Public website | [OvaCare AI](https://ovacare-ai-bd.vercel.app/) |
+| User guide | [Help Center](https://ovacare-ai-bd.vercel.app/live.html?demo=1#help) |
+| Walkthrough | [Watch the 1080p guide](https://ovacare-ai-bd.vercel.app/help/ovacare-walkthrough.mp4) |
+| User manuals | [English](https://ovacare-ai-bd.vercel.app/help/OvaCare-User-Manual-EN.pdf) · [বাংলা](https://ovacare-ai-bd.vercel.app/help/OvaCare-User-Manual-BN.pdf) |
 | License | MIT |
 
-> Research and competition MVP. OvaCare supports health education and care navigation; it does not diagnose, prescribe or replace a clinician. Use fictional records in demonstrations. Preview access may require Vercel authorization.
+> Research and competition MVP. OvaCare supports health education and care navigation; it does not diagnose, prescribe or replace a clinician. Use fictional records in demonstrations. The public competition demo requires no account; development previews may require Vercel authorization.
 
 ## Problem and solution
 
@@ -84,7 +87,9 @@ See [AI architecture](docs/AI_ARCHITECTURE.md) for the detailed design.
 
 ## Verification and deployment
 
-Status as checked on 15 December 2026 (Bangladesh time), for application commit `eb9bb01`:
+**19 December Help release:** see the [release overview](docs/HELP_RELEASE.md), [local verification report](docs/TESTING_REPORT_2026-12-19.md), and [release-candidate browser QA](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50492953204). The previous v16 live backend verification is in [the live test report](docs/LIVE_TEST_REPORT.md); this release does not change the backend.
+
+Historical status as checked on 15 December 2026 (Bangladesh time), for application commit `eb9bb01`:
 
 | Check | Result |
 |---|---|
