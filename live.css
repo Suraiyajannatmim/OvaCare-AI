@@ -633,3 +633,10 @@ body.tour-active{overflow:hidden}
 .report-step{color:#71657a}
 .guide-personal-label,.help-number{color:var(--c-primary)}
 .help-muted a,.help-footer a{text-decoration:underline;text-underline-offset:2px}
+
+/* Evidence reliability: compact, uses the existing analytics visual language. */
+.reliability-card{grid-column:1/-1;display:grid;gap:12px}
+.reliability-card .reliability-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.reliability-card .evidence-why{margin-top:0}
+.reliability-card .analytics-history-row{gap:12px}
+@media(max-width:640px){.reliability-card .reliability-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

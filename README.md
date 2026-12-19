@@ -19,6 +19,10 @@
 
 > Research and competition MVP. OvaCare supports health education and care navigation; it does not diagnose, prescribe or replace a clinician. Use fictional records in demonstrations. The public competition demo requires no account; development previews may require Vercel authorization.
 
+## Evidence reliability and reproducible evaluation
+
+The final-round reliability layer audits past cycle estimates without future-data leakage, compares with two simple baselines, reports abstentions, and cross-checks report provenance before analytics. Ten synthetic sequences: 49 opportunities, 35 issued and 14 withheld; matched mean absolute errors of 2.97, 3.31 and 2.97 days (OvaCare, fixed 28 days, last interval). This is engineering validation on artificial data, not clinical accuracy. [Method, limitations and reproduction](docs/EVIDENCE_RELIABILITY.md) · [Passing frontend QA](https://github.com/Suraiyajannatmim/OvaCare-AI/actions/runs/50542153367).
+
 ## Final round — 21 December 2026
 
 **Judges: [launch the public guest demo](https://ovacare-ai-bd.vercel.app/live.html?demo=1).** No account is required. Use the fictional data already provided; the Help Center includes a guided tour for first-time visitors.

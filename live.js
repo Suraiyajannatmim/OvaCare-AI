@@ -1,6 +1,7 @@
 import {assessSafety,urgentNotice,advisoryNote} from './core/safety-core.js';
 import {buildEvidenceProfile,summarizeForVisit} from './core/cycle-intelligence.js';
 import {weeklySummary,hasCheckIn} from './core/care-loop.js';
+import {auditCycleEstimate,cycleEstimate,confirmedStarts,verifiedEvidence} from './core/evidence-reliability.js';
 import {retrieve} from './core/knowledge.js';
 import {helpCenter,openHelpDialog,startTour,closeTour,shouldAutoStartTour,tourIsOpen,helpIcon} from './live-help.js';
 const URL='https://sghdlolcsnujxwchacoh.supabase.co', KEY="sb_publishable_q8NuJFb3Pl-07bZLQDAuIw_tHMLhTYc";
@@ -528,13 +529,12 @@ const dayNumber=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)?Date.parse
 const fromDay=n=>new Date(n*86400000).toISOString().slice(0,10);
 const dateOfTime=t=>Number.isFinite(Date.parse(t))?new Date(Date.parse(t)+6*3600000).toISOString().slice(0,10):'';
 function cycleSummary(records,date){
-  const now=dayNumber(date),starts=[...new Set(records.filter(r=>!r.is_demo&&Number.isFinite(dayNumber(r.start_date))&&dayNumber(r.start_date)<=now).map(r=>r.start_date))].sort();
+  const now=dayNumber(date),starts=confirmedStarts(records.map(r=>({...r,explicit:true})),date);
   if(!starts.length)return {day:null,last:null,average:null,next:null,note:'Log the first day of your period to begin tracking.'};
   const last=starts.at(-1),day=now-dayNumber(last)+1;
   const gaps=starts.slice(1).map((s,i)=>dayNumber(s)-dayNumber(starts[i])).slice(-6);
-  const average=gaps.length?Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length):null;
-  const consistent=gaps.length>=3&&gaps.every(g=>g>=21&&g<=35)&&Math.max(...gaps)-Math.min(...gaps)<=7;
-  const estimate=consistent?fromDay(dayNumber(last)+average):null;
+  const model=cycleEstimate(gaps),average=model.mean,consistent=model.estimate!==null;
+  const estimate=consistent?fromDay(dayNumber(last)+model.estimate):null;
   const next=estimate&&estimate>=date?estimate:null;
   return {day,last,average,next,note:next?'Approximate date based on your recorded intervals. Not a fertility prediction.':consistent?'The previous estimate has passed. Log your next period when it begins.':'More consistent cycle history is needed for a useful estimate.'}
 }
@@ -682,7 +682,7 @@ let careWeekCache=null;
 async function careWeek(date,p=null){
  if(careWeekCache&&careWeekCache.date===date&&careWeekCache.uid===user?.id&&Date.now()-careWeekCache.at<15000)return careWeekCache.week;
  const from=fromDay(dayNumber(date)-13),[logs,checks,medChecks,meds,periods]=await Promise.all([careRangeRows('daily_logs',from,date),careRangeRows('care_daily_checks',from,date),careRangeRows('medication_checkins',from,date),careReminderRows(),cycleRows('cycle_periods','start_date').catch(()=>[])]);
- const observations=await own('observations','collection_date').then(r=>r.filter(o=>o.kind==='lab')).catch(()=>[]);
+ const observations=await loadVerifiedEvidence().then(r=>r.rows.filter(o=>o.kind==='lab')).catch(()=>[]);
  let evidence=null;try{evidence=buildEvidenceProfile({periods,logs:await cycleRows('daily_logs','log_date').catch(()=>logs),observations,today:date,profile:{pregnant:p?.care_context==='pregnancy_possible'}})}catch{}
  const week=weeklySummary({logs:logs.filter(l=>!l.is_demo||demoMode),checks,meds,medChecks,today:date,evidence});
  careWeekCache={date,uid:user?.id,at:Date.now(),week};return week
@@ -935,7 +935,7 @@ function weeklyCard(w,inPlan,actions={}){
 function homeEvidenceCard(p,logs,periods,ok,plus=false){
  const bn=uiLanguage==='bn',L=o=>bn?o.bn:o.en,card=dashCard('Evidence profile','chart',E('p',bn?'আপনার তথ্য দেখা হচ্ছে…':'Reading your records…','dash-muted home-ev-loading'));card.classList.add('home-evidence');
  if(!ok){card.replaceChildren(card.firstChild,E('p','Some records could not be loaded.','dash-muted'));return card}
- (async()=>{let obs=[],labAvailable=true;try{obs=(await own('observations','collection_date')).filter(o=>o.kind==='lab')}catch{labAvailable=false}
+ (async()=>{let obs=[],labAvailable=true;try{obs=(await loadVerifiedEvidence()).rows.filter(o=>o.kind==='lab')}catch{labAvailable=false}
   const ev=buildEvidenceProfile({periods,logs,observations:obs,today:today(),profile:{pregnant:p?.care_context==='pregnancy_possible'}});
   const top=ev.items.filter(i=>i.level!=='info').slice(0,2),conf={good:bn?'পর্যাপ্ত তথ্য':'Good data',limited:bn?'সীমিত তথ্য':'Limited data',insufficient:bn?'আরও তথ্য দরকার':'Needs more data'}[ev.confidence];
   const body=[add(E('div',null,'home-ev-head'),E('span',conf,'evidence-conf evidence-conf-'+ev.confidence),E('small',ev.cycle.median?((bn?'মধ্যমা চক্র ':'Median cycle ')+ev.cycle.median+(bn?' দিন':' days')):'','dash-muted'))];
@@ -967,6 +967,12 @@ async function cycleRows(table,sort){
     const rows=checked(await q.range(offset,offset+499));all.push(...rows.filter(r=>!r.is_demo));if(rows.length<500)return all;
   }
   throw Error('Your cycle history is too large to load at once.')
+}
+async function loadVerifiedEvidence(){
+ const uid=user.id;
+ const [reports,verifications,observations]=await Promise.all([cycleRows('reports','created_at'),cycleRows('verifications','verified_at'),cycleRows('observations','collection_date')]);
+ if(user?.id!==uid)throw Error('Session changed.');
+ return verifiedEvidence({reports,verifications,observations});
 }
 const cycleDateLabel=d=>new Intl.DateTimeFormat(displayLocale(),{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
 function cycleLogState(d,logs,periods){const row=logs.find(l=>l.log_date===d),range=periods.some(p=>p.start_date<=d&&(p.end_date?d<=p.end_date:d===p.start_date));return {row,kind:row?.flow==='spotting'?'spotting':row?.flow==='none'?'none':isPeriodFlow(row?.flow)||range?'period':'unlogged'}}
@@ -1686,6 +1692,32 @@ function analyticsMedication(meds,checks,dates,now){
  for(const date of dates)for(const m of activeMeds(meds,date)){if(date===now&&String(m.reminder_time).slice(0,5)>currentTime)continue;const status=lookup.get(m.id+'|'+date);counts[status==='taken'?'taken':status==='skipped'?'skipped':'not_recorded']++}
  return counts
 }
+function forecastReliabilityPanel(data,profile,proof){
+ const bn=uiLanguage==='bn',t=(en,b)=>bn?b:en,days=v=>v===null?'—':String(v)+t(' days',' দিন');
+ const a=auditCycleEstimate(data.periods.rows,today()),episodes=recordedCycleEpisodes(data.logs.rows,data.periods.rows,today());
+ const summary=realCycleSummary(data.logs.rows,data.periods.rows,today());
+ const why=profile?.care_context==='pregnancy_possible'?t('Current care context: do not rely on cycle estimates.','বর্তমান যত্নের পরিস্থিতিতে মাসিকের অনুমানের ওপর নির্ভর করবেন না।'):
+ episodes.some(e=>!e.explicit)?t('Some bleeding episodes have no confirmed start date.','কিছু রক্তপাতের শুরুর তারিখ নিশ্চিত করা হয়নি।'):
+ a.currentReason==='insufficient'?t('At least four confirmed starts are needed.','অন্তত চারটি নিশ্চিত শুরুর তারিখ প্রয়োজন।'):
+ a.currentReason==='variable'?t('Recorded intervals vary too much for the current estimate rule.','বর্তমান নিয়মে অনুমান দেখানোর জন্য লেখা চক্রগুলোর পার্থক্য বেশি।'):
+ !summary.next?t('The previous estimate has passed.','আগের অনুমানের তারিখ পেরিয়ে গেছে।'):t('The recorded intervals meet the estimate rule.','লেখা চক্রগুলো অনুমানের নিয়ম পূরণ করে।');
+ const metrics=add(E('div',null,'analytics-mini-metrics reliability-metrics'),...[
+  [a.starts,t('Confirmed starts','নিশ্চিত শুরুর তারিখ')],
+  [a.opportunities,t('Past intervals tested','পরীক্ষিত আগের চক্র')],
+  [a.issued+' / '+a.opportunities,t('Estimates issued','দেখানো অনুমান')],
+  [proof.rows.length,t('Current verified results','বর্তমান নিশ্চিত ফলাফল')]
+ ].map(([n,l])=>add(E('div'),E('strong',String(n)),E('small',l))));
+ const details=add(E('details',null,'evidence-why'),E('summary',t('How estimates are tested','অনুমান কীভাবে পরীক্ষা করা হয়')),
+  E('p',t('For each past interval, the engine uses earlier intervals only, never the result it is predicting. It skips predictions when the earlier pattern is too variable.','প্রতিটি অতীত চক্রের জন্য ইঞ্জিন শুধু তার আগের চক্রগুলো ব্যবহার করে, যার অনুমান করা হচ্ছে সেটি নয়। আগের চক্রগুলো বেশি পরিবর্তনশীল হলে অনুমান বাদ দেয়।'),'dash-muted'));
+ if(a.issued>=3){
+   details.append(E('p',t('Average absolute error on the same '+a.issued+' issued estimates (lower is better):','একই '+a.issued+'টি অনুমানে গড় পরম ত্রুটি (কম হলে ভালো):'),'dash-muted'));
+   for(const [label,v] of [[t('OvaCare rolling average','OvaCare চলমান গড়'),a.meanAbsoluteError],[t('Fixed 28-day reference','২৮ দিনের স্থির তুলনা'),a.fixed28Error],[t('Last interval reference','শেষ চক্রের তুলনা'),a.lastIntervalError]])details.append(add(E('div',null,'analytics-history-row'),E('span',label),E('strong',days(v))));
+ }else details.append(E('p',t('Not enough issued historical estimates to compare errors (need at least 3). No accuracy score is claimed.','ত্রুটি তুলনা করার মতো অতীত অনুমান নেই (অন্তত ৩টি প্রয়োজন)। নির্ভুলতার কোনো স্কোর দাবি করা হচ্ছে না।'),'dash-muted'));
+ details.append(E('p',t('Retrospective check against recorded dates only; not a guarantee of future dates, a fertility prediction, or clinical validation.','শুধু লেখা তারিখের ভিত্তিতে অতীতের পরীক্ষা; ভবিষ্যৎ তারিখের নিশ্চয়তা, উর্বরতার অনুমান বা ক্লিনিক্যাল যাচাই নয়।'),'dash-muted'));
+ const card=dashCard(t('Evidence reliability','তথ্যের নির্ভরযোগ্যতা'),'chart',E('p',why,'analytics-lead'),metrics,
+  E('p',proof.excluded?t('Excluded '+proof.excluded+' result(s) without matching current verification.','বর্তমান যাচাইয়ের সঙ্গে না মেলা '+proof.excluded+'টি ফল বাদ দেওয়া হয়েছে।'):t('Only results linked to a current verified report are used.','শুধু বর্তমান নিশ্চিত রিপোর্টের সঙ্গে যুক্ত ফল ব্যবহার করা হয়।'),'dash-muted'),details);
+ card.classList.add('reliability-card');return card
+}
 /* PCOS Evidence Intelligence panel — deterministic, cited, explainable (core/cycle-intelligence.js). */
 function evidencePanel(data,profile){
  const bn=uiLanguage==='bn',L=o=>o?(bn?o.bn:o.en):'';
@@ -1738,7 +1770,9 @@ pages.analytics=async()=>{
   datesLabel.textContent=dashDate(from)+' – '+dashDate(now);
   for(const b of filter.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.days===days));
   panel.replaceChildren();
-  if(data.logs.ok&&data.periods.ok&&data.observations.ok){try{panel.append(evidencePanel(data,profile))}catch(e){console.error('evidence',e)}}
+  if(data.logs.ok&&data.periods.ok&&data.observations.ok&&data.reports.ok&&data.verifications.ok){
+   try{const proof=verifiedEvidence({reports:data.reports.rows,verifications:data.verifications.rows,observations:data.observations.rows});panel.append(evidencePanel({...data,observations:{ok:true,rows:proof.rows}},profile),forecastReliabilityPanel(data,profile,proof))}catch(e){console.error('evidence',e)}
+  }else panel.append(unavailable('Evidence profile','chart'));
   const logs=data.logs.rows.filter(l=>inRange(l.log_date));
   if(data.logs.ok){
    const moods=moodOptions.map(([key,title,emoji])=>({label:emoji+' '+title,value:logs.filter(l=>l.mood===key).length}));const n=moods.reduce((a,b)=>a+b.value,0);
