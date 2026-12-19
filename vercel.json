@@ -1,0 +1,4 @@
+{
+  "buildCommand": "node scripts/materialize-help-video.mjs",
+  "outputDirectory": "."
+}

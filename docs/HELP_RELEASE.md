@@ -37,3 +37,7 @@ Prepared on `live-integration` from `b977cbf` for the Aethermind 2026 final (21 
 - Medical content still needs clinical review, and the existing release gates in `PROJECT_STATUS.md` still apply.
 - The video and manuals reflect the 19 December build. Re-run the pipelines after visible UI changes.
 - Deno-based tests (`tests/guide-safety.test.ts`, `tests/orchestrator.test.ts`) and `tests/db/*.sql` were not run locally (Deno and a database were not available). No backend code was changed.
+
+## GitHub import note
+
+The supplied walkthrough MP4 is retained byte-for-byte as five Git-tracked binary parts. Run `node scripts/materialize-help-video.mjs` before serving locally. Vercel runs this via `vercel.json` and CI materializes it before browser tests. Original SHA-256: `a150c159d4abb7ca95e6660170272f955f01141c00db217237be15a83c6ff9ee`. The assembled asset remains `help/ovacare-walkthrough.mp4`.

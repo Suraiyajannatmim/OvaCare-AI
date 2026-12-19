@@ -112,6 +112,7 @@ OvaCare aligns with SDG 3.7 by improving access to reproductive-health informati
 From the repository root on `live-integration`:
 
 ```bash
+node scripts/materialize-help-video.mjs
 python -m http.server 8000
 ```
 
@@ -159,3 +160,7 @@ The repository was created on 24 November 2026. Earlier experiments included Gro
 ## License
 
 [MIT](LICENSE).
+
+### Walkthrough media
+
+The original 1080p MP4 is stored in five binary parts under `help-source/walkthrough/` because the remote import transport limits individual uploads. Run `node scripts/materialize-help-video.mjs` to assemble and checksum-verify the identical video. CI and Vercel do this automatically. The PDF manuals and subtitles are tracked directly. No video quality was reduced.
