@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})});
 try {
   for(const [width,height] of [[1280,820],[390,844]]) {
     const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'block'});
@@ -30,10 +30,31 @@ try {
     await explanation.getByRole('button',{name:'Analyze report'}).click();
     await explanation.getByText('Explanation ready.',{exact:true}).waitFor();
     assert.match(await explanation.innerText(),/local educational explanation, no AI call/);
+    await page.getByRole('button',{name:'← All medical reports'}).click();
+    await page.locator('.report-library-row').filter({hasText:'Synthetic CBC · recent'}).getByRole('button',{name:'Open report'}).click();
+    await explanation.waitFor();
+    assert.match(await explanation.locator('.report-insight').innerText(),/3 of 3.*0 are outside/);
+    assert.match(await explanation.locator('.report-action-panel').innerText(),/planned follow-up/);
+    assert.match(await explanation.innerText(),/0\.1 g\/dL above the printed lower limit/);
+    assert.match(await explanation.innerText(),/heavy periods/);
+    assert.match(await explanation.innerText(),/cannot rule out infection/);
+    await explanation.getByLabel('Explanation language').selectOption('bn');
+    assert.match(await explanation.innerText(),/এখন কী করবেন/);
+    assert.match(await explanation.innerText(),/অতিরিক্ত মাসিক/);
+    await explanation.getByLabel('Explanation language').selectOption('en');
+    await explanation.getByRole('button',{name:'Analyze report'}).click();
+    await explanation.getByText('Explanation ready.',{exact:true}).waitFor();
+    assert.match(await explanation.innerText(),/heavy periods/);
+    await page.getByRole('button',{name:'← All medical reports'}).click();
+    await page.locator('.report-library-row').filter({hasText:'Synthetic CBC · earlier'}).getByRole('button',{name:'Open report'}).click();
+    await explanation.waitFor();
+    assert.match(await explanation.locator('.report-insight').innerText(),/2 of 3.*1 are outside/);
+    assert.match(await explanation.locator('.report-action-panel').innerText(),/out-of-range/);
+    assert.match(await explanation.innerText(),/blood loss/);
     const overflow=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='fixed'}).slice(0,12).map(e=>({tag:e.tagName,className:String(e.className),right:e.getBoundingClientRect().right,width:e.getBoundingClientRect().width}))}));
     assert.ok(overflow.scroll<=overflow.width+1,JSON.stringify(overflow));
     assert.deepEqual(errors,[]);
-    console.log('PASS report written-finding flow: '+width+'px; verification gate, local explanation, translations, and demo analyze.');
+    console.log('PASS report written-finding flow: '+width+'px; verification gate, local explanation, translations, demo analyze, CBC interpretation and follow-up.');
     await ctx.close();
   }
 }finally{await browser.close()}

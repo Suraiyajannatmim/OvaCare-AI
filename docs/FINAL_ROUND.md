@@ -62,7 +62,7 @@ The published judging rubric weights working product 35%, business/scalability/p
 | Free AI usage (950 × 5, assumed lower usage) | −4,750 |
 | Remaining before hosting, support, marketing, clinical review and other costs | 2,751 |
 
-At BDT 15 average Free AI cost instead of BDT 5, the remaining amount becomes −6,749 before other costs. The model is sensitive to usage and conversion; the team has not validated willingness to pay. See the [full business model](BUSINESS_MODEL.md) for estimates, fair-use constraints and proposed institutional channels.
+At BDT 15 average Free AI cost instead of BDT 5, the remaining amount becomes −6,749 before other costs. At 10% conversion with BDT 5 Free AI cost, it becomes +10,502. The 20 December report update adds useful local explanations and next steps before optional quota-limited AI, reducing dependence on paid inference without an invented cost-saving percentage. [90-day validation and break-even plan](BUSINESS_MODEL.md#9-final-round-viability-and-sustainability-update-20-december-2026). The model is sensitive to usage and conversion; the team has not validated willingness to pay. See the [full business model](BUSINESS_MODEL.md) for estimates, fair-use constraints and proposed institutional channels.
 
 Sources: [WHO PCOS fact sheet](https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome) and [UN SDG 3](https://sdgs.un.org/goals/goal3).
 

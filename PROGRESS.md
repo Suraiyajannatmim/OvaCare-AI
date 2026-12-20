@@ -222,3 +222,8 @@ Trained a privacy-preserving multilingual Help Center tool finder; added a froze
 ## 20 December — report understanding
 
 Visible verify-to-understand workflow, immediate local explanations for both labs and supported written findings, fictional X-ray demo, language selector, explicit optional basic AI analysis (Free limited quotas) and detailed Plus analysis; retained verification gate. See docs/REPORT_UNDERSTANDING.md.
+
+### Report meaning, follow-up and viability (20 December)
+- Combined overview, CBC-specific meaning and clinician discussion prompts, selected common hormone/iron/glucose contexts and written findings. Local no-inference explanation stays visible even if AI is unavailable. Three languages, no diagnosis or treatment advice.
+- Free value and optional capped AI are explained in subscription comparison. Business documentation includes explicit cost sensitivity, validation metrics and proposed B2B sponsorship. No real customers, revenue or clinical validation claimed.
+- Added synthetic unit and browser tests for in-range, out-of-range and uncertain readings.

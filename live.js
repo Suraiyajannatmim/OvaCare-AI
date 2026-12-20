@@ -1,4 +1,4 @@
-import {basicReportExplanation,REPORT_SOURCES} from './core/report-understanding.js';
+import {basicReportExplanation} from './core/report-understanding.js';
 import {assessSafety,urgentNotice,advisoryNote} from './core/safety-core.js';
 import {buildEvidenceProfile,summarizeForVisit} from './core/cycle-intelligence.js';
 import {weeklySummary,hasCheckIn} from './core/care-loop.js';
@@ -480,19 +480,38 @@ function localReadPanel(file,onRead=()=>{}){
   });
   return card('Local document text',progress,b,result)
 }
-function displayInterpretation(target,interpretation,observations,preliminary=false){
-  const data=interpretation?.content||{},out=card('Educational explanation',E('p',data.summary||'No summary returned.'),E('p',preliminary?'AI-read results may contain errors. This is educational guidance, not a diagnosis.':'This explains the confirmed transcription, not a diagnosis.','sub'));
-  const map=new Map(observations.map(o=>[o.id,o]));
-  for(const item of Array.isArray(data.items)?data.items:[]){const ob=map.get(item.observation_id);if(!ob)continue;
-    const box=add(E('div',null,'live-record'),E('strong',ob.test_name),E('p',[ob.value_text,ob.unit,ob.ref_text].filter(Boolean).join(' · ')),E('p',item.what_it_measures||''),E('strong',uiLanguage==='bn'?'সহজ ভাষায় অর্থ':'What this means'),E('p',item.uncertain?'Check this reading before interpreting it.':item.plain_explanation|| (uiLanguage==='bn'?'এই ফলের বিস্তারিত ব্যাখ্যা পাওয়া যায়নি।':'A more specific explanation is not available.')));
-    for(const q of Array.isArray(item.questions)?item.questions:[])box.append(E('p','Ask your clinician: '+q));out.append(box)
-  }
+function displayInterpretation(target,interpretation,observations,language=uiLanguage){
+  // Keep the deterministic, source-linked overview and practical steps even if a
+  // provider or a cached interpretation lacks them. No extra AI call is needed.
+  const data=interpretation?.content||{},local=basicReportExplanation(observations,language),L=(en,bn,bl)=>language==='bn'?bn:language==='banglish'?bl:en;
+  const isLocal=['demo-sample','local-reference','ovacare-library'].includes(interpretation.generator);
+  const out=card(L('Your report explained','আপনার রিপোর্টের ব্যাখ্যা','Apnar report er bekkhya'));
+  const overview=add(E('section',null,'report-insight'),E('h3',L('What these results mean together','সব ফল একসঙ্গে কী বোঝায়','Shob result eksathe ki bojhay')),E('p',local.summary));
+  const steps=E('ol',null,'report-action-list');for(const text of local.practical_steps)steps.append(E('li',text));
+  const next=add(E('section',null,'report-action-panel'),E('h3',L('What to do next','এখন কী করবেন','Ekhon ki korben')),steps,button(L('Open free visit preparation','বিনামূল্যের ভিজিট প্রস্তুতি','Free visit prostuti'),()=>open('doctors')));
+  next.lastChild.className='secondary';
+  out.append(overview,next,E('p',local.limitations[0],'dash-muted'));
   if(data.escalation){const alert=E('p',data.escalation,'report-escalation');out.prepend(alert)}
-  if(Array.isArray(data.practical_steps)&&data.practical_steps.length){const steps=card('What you can do',...data.practical_steps.map(t=>E('p',t)));out.append(steps)}
-  for(const q of Array.isArray(data.general_questions)?data.general_questions:[])out.append(E('p','Ask your clinician: '+q));
-  for(const lim of Array.isArray(data.limitations)?data.limitations:[])out.append(E('p',lim,'dash-muted'));
-  if(Array.isArray(data.sources)){const known=new Set(Object.values(REPORT_SOURCES)),sources=E('div',null,'report-reference-links');for(const source of data.sources){if(!known.has(source.url))continue;const a=E('a',source.label);a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}if(sources.childElementCount)out.append(E('p',uiLanguage==='bn'?'সাধারণ শিক্ষামূলক সূত্র':'General educational sources','dash-muted'),sources)}
-  if(interpretation.generator)out.append(E('p',interpretation.generator==='demo-sample'?'Fictional demo · local educational explanation, no AI call':interpretation.generator==='ovacare-library'||interpretation.generator==='local-reference'?(uiLanguage==='bn'?'মৌলিক শিক্ষামূলক ব্যাখ্যা':'Basic educational reference explanation'):'AI-generated educational explanation','dash-muted'));
+  if(!isLocal&&data.summary)out.append(add(E('div',null,'report-ai-detail'),E('h3',L('Additional AI explanation','AI-এর অতিরিক্ত ব্যাখ্যা','AI er otirikto bekkhya')),E('p',data.summary)));
+  out.append(E('h3',L('Result-by-result meaning','প্রতিটি ফলের অর্থ','Protiti result er mane')));
+  const aiById=new Map((Array.isArray(data.items)?data.items:[]).map(i=>[i.observation_id,i]));
+  const obsById=new Map(observations.map(o=>[o.id,o]));
+  for(const item of local.items){
+    const ob=obsById.get(item.observation_id);if(!ob)continue;const ai=aiById.get(ob.id);
+    const box=add(E('div',null,'report-meaning-row'),E('strong',ob.test_name),E('p',[ob.value_text,ob.unit,ob.ref_text].filter(Boolean).join(' · '),'dash-muted'));
+    if(item.what_it_measures||ai?.what_it_measures)box.append(E('p',item.what_it_measures||ai.what_it_measures));
+    box.append(E('strong',L('Why it matters','কেন গুরুত্বপূর্ণ','Keno guruttopurno')),E('p',item.plain_explanation));
+    if(item.next_step)box.append(add(E('div',null,'report-result-action'),E('strong',L('What to discuss','কী নিয়ে আলোচনা করবেন','Ki niye alochona korben')),E('p',item.next_step)));
+    for(const q of item.questions||[])box.append(E('p',L('Ask your clinician: ','চিকিৎসকের কাছে প্রশ্ন: ','Doctor ke jiggesh korun: ')+q));
+    if(!isLocal&&!ob.uncertain&&ai?.plain_explanation&&ai.plain_explanation!==item.plain_explanation)box.append(add(E('div',null,'report-ai-detail'),E('strong',L('AI detail','AI-এর বিস্তারিত','AI er details')),E('p',ai.plain_explanation)));
+    if(!isLocal&&!ob.uncertain)for(const q of Array.isArray(ai?.questions)?ai.questions:[])box.append(E('p',L('Ask your clinician: ','চিকিৎসকের কাছে প্রশ্ন: ','Doctor ke jiggesh korun: ')+q));
+    out.append(box);
+  }
+  if(!isLocal&&observations.every(o=>!o.uncertain)&&Array.isArray(data.practical_steps)&&data.practical_steps.length)out.append(add(E('div',null,'report-ai-detail'),E('h3',L('AI suggested general steps','AI-এর সাধারণ পরামর্শ','AI er shadharon poramorsho')),...data.practical_steps.map(t=>E('p',t))));
+  if(!isLocal){for(const q of Array.isArray(data.general_questions)?data.general_questions:[])out.append(E('p',L('Ask your clinician: ','চিকিৎসকের কাছে প্রশ্ন: ','Doctor ke jiggesh korun: ')+q));}
+  const sources=E('div',null,'report-reference-links');for(const source of local.sources){const a=E('a',source.label);a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}
+  if(sources.childElementCount)out.append(E('p',L('General educational sources','সাধারণ শিক্ষামূলক সূত্র','Shikkhamulok source'),'dash-muted'),sources);
+  if(interpretation.generator)out.append(E('p',interpretation.generator==='demo-sample'?L('Fictional demo · local educational explanation, no AI call','কাল্পনিক ডেমো · স্থানীয় শিক্ষামূলক ব্যাখ্যা, AI কল হয়নি','Fictional demo · local educational explanation, AI call hoyni'):isLocal?L('Basic educational reference explanation','মৌলিক শিক্ষামূলক ব্যাখ্যা','Basic shikkhamulok bekkhya'):L('Local reference + AI-generated educational explanation','স্থানীয় তথ্যসূত্র ও AI-এর শিক্ষামূলক ব্যাখ্যা','Local reference + AI er shikkhamulok bekkhya'),'dash-muted'));
   target.replaceChildren(out)
 }
 function trendChart(rows){
@@ -1602,7 +1621,7 @@ async function reviewReport(report,scanResult=null){
   for(const o of obs)results.append(observationRow(o));
   const lang=select([['en','English'],['bn','বাংলা'],['banglish','Banglish']],uiLanguage),out=E('div',null,'report-explanation-output'),progress=E('p','','report-explain-progress');progress.setAttribute('role','status');
   const L=(en,bn)=>uiLanguage==='bn'?bn:en;
-  const showBasic=()=>displayInterpretation(out,{generator:demoMode?'demo-sample':'local-reference',content:basicReportExplanation(obs,lang.value)},obs);
+  const showBasic=()=>displayInterpretation(out,{generator:demoMode?'demo-sample':'local-reference',content:basicReportExplanation(obs,lang.value)},obs,lang.value);
   showBasic();
   lang.onchange=()=>{progress.textContent='';showBasic()};
   const analyze=button('Analyze report',async()=>{
@@ -1613,12 +1632,12 @@ async function reviewReport(report,scanResult=null){
       const r=await api('explain',{version_id:vid,language,consent:true});
       if(epoch!==n||user?.id!==uid)return;
       if(!r.interpretation?.content)throw Error('No explanation available.');
-      displayInterpretation(out,r.interpretation,obs);
+      displayInterpretation(out,r.interpretation,obs,language);
       progress.textContent=r.interpretation.generator==='ovacare-library'?L('AI unavailable or daily limit reached; basic reference explanation shown.','AI এখন পাওয়া যাচ্ছে না বা দৈনিক সীমা শেষ; মৌলিক ব্যাখ্যা দেখানো হয়েছে।'):L('Explanation ready.','ব্যাখ্যা প্রস্তুত।');
     }catch{if(epoch===n&&user?.id===uid){showBasic();progress.textContent=L('AI explanation is unavailable right now. Your confirmed results and local explanation are still here. Try again later.','AI ব্যাখ্যা এখন পাওয়া যাচ্ছে না। নিশ্চিত ফল ও স্থানীয় ব্যাখ্যা এখানে রয়েছে। পরে আবার চেষ্টা করুন।');}}
     finally{lang.disabled=false}
   });
-  const explain=card('Understand your report',E('p',L('Your confirmed readings are explained below, including what the words mean and what the report cannot establish.','নিশ্চিত ফলের অর্থ ও রিপোর্ট থেকে কী জানা যায় না—সহজ ভাষায় নিচে দেখুন।'),'dash-muted'),field('Explanation language',lang),out,E('p',demoMode?L('Fictional demo; no AI provider is contacted.','কাল্পনিক ডেমো; কোনো AI provider-কে তথ্য পাঠানো হয় না।'):L('Optional AI explanation: choosing Analyze report sends confirmed result text and printed ranges to the configured AI providers with your consent. Free has limited basic AI explanations; Plus offers more detailed analysis.','ঐচ্ছিক AI ব্যাখ্যা: Analyze report চাপলে আপনার সম্মতিতে নিশ্চিত ফলের লেখা ও ছাপা সীমা AI provider-কে পাঠানো হবে। Free-তে সীমিত মৌলিক AI ব্যাখ্যা, Plus-এ বিস্তারিত বিশ্লেষণ।'),'dash-muted'),analyze,progress);
+  const explain=card('Understand your report',E('p',L('See what your confirmed results mean together, what they cannot tell you, and what to discuss at your next visit.','নিশ্চিত ফলগুলো একসঙ্গে কী বোঝায় এবং পরবর্তী ভিজিটে কী আলোচনা করবেন—নিচে দেখুন।'),'dash-muted'),field('Explanation language',lang),out,E('p',demoMode?L('Fictional demo; no AI provider is contacted.','কাল্পনিক ডেমো; কোনো AI provider-কে তথ্য পাঠানো হয় না।'):L('Optional AI explanation: choosing Analyze report sends confirmed result text and printed ranges to the configured AI providers with your consent. Free has limited basic AI explanations; Plus offers more detailed analysis.','ঐচ্ছিক AI ব্যাখ্যা: Analyze report চাপলে আপনার সম্মতিতে নিশ্চিত ফলের লেখা ও ছাপা সীমা AI provider-কে পাঠানো হবে। Free-তে সীমিত মৌলিক AI ব্যাখ্যা, Plus-এ বিস্তারিত বিশ্লেষণ।'),'dash-muted'),analyze,progress);
   explain.classList.add('report-understand-card');
   right.append(explain,results,card('Next steps',E('p','Review the results with your healthcare professional. OvaCare will not diagnose or change medicines from these values.','dash-muted'),button('See verified health timeline',()=>open('timeline')),button(uiLanguage==='bn'?'চিকিৎসকের প্রশ্নগুলো দেখুন':'Review doctor questions',async()=>{await open('analytics');document.querySelector('.evidence-discuss')?.scrollIntoView({block:'start'})}),button('Plan clinician follow-up',()=>open('care'))));return
  }
@@ -1895,7 +1914,7 @@ function subscriptionOverview(state){
  const b=button(plus?'Manage subscription':'See plans',()=>open('subscription'));b.className='secondary';box.append(b);return box
 }
 const subscriptionFeatures=[
- ['PCOS screening, cycle and mood tracking',true,true],['PCOS · PMOS evidence profile (guideline-cited)',true,true],['Safety alerts and personal records',true,true],['Area-based doctor discovery and visit preparation',true,true],['Basic wellness and meal guidance',true,true],['AI Guide messages per day','free','plus'],['Report reading and basic reference explanation',true,true],['Detailed AI report explanation',false,true],['Personalized AI meal plans',false,true],['7- and 30-day health charts',true,true],['90-day insights and lab comparisons',false,true],['Downloadable health progress summaries',false,true],['Doctor Visit Summary with evidence section (PDF and expiring share link)',false,true]
+ ['PCOS screening, cycle and mood tracking',true,true],['PCOS · PMOS evidence profile (guideline-cited)',true,true],['Safety alerts and personal records',true,true],['Area-based doctor discovery and visit preparation',true,true],['Basic wellness and meal guidance',true,true],['AI Guide messages per day','free','plus'],['Report reading and actionable reference explanation',true,true],['Basic AI report explanation (up to 3/day)',true,true],['Detailed AI report explanation',false,true],['Personalized AI meal plans',false,true],['7- and 30-day health charts',true,true],['90-day insights and lab comparisons',false,true],['Downloadable health progress summaries',false,true],['Doctor Visit Summary with evidence section (PDF and expiring share link)',false,true]
 ];
 pages.subscription=async()=>{
  const uid=user.id,state=await getBilling(),root=E('div',null,'billing-root'),plus=state.plan==='plus',sub=state.subscription;
@@ -1909,7 +1928,7 @@ pages.subscription=async()=>{
   const paid=kind==='plus',active=state.plan===kind,box=E('section',null,'card billing-price-card'+(paid?' billing-plus':''));
   box.append(add(E('div',null,'billing-inline'),E('h3',paid?'OvaCare Plus':'OvaCare Free'),E('span',tr(active?'Current plan':paid?'Personalized care':'Essential care'),active?'billing-plan-label':'dash-muted')),E('p',paid?'Deeper insights and more AI support.':'Your everyday health tools, always available.','dash-muted'),add(E('div',null,'billing-price'),E('strong',moneyBDT(paid?price[cycle]:0)),E('span',paid&&cycle==='yearly'?'/year':'/month')));
   if(paid&&cycle==='yearly'){const saving=price.monthly*12-price.yearly;box.append(E('p',saving>0?'Save '+Math.round(saving/(price.monthly*12)*100)+'% · '+moneyBDT(saving)+' less than 12 monthly plans.':'Yearly billing.','dash-muted'))}
-  const list=E('ul',null,'billing-feature-list');const msgs=n=>uiLanguage==='bn'?n+'টি এআই গাইড বার্তা/দিন':n+' AI Guide messages/day';for(const text of paid?[tr('Everything in Free'),msgs(state.usage.plus_chat_limit),tr('Detailed AI report interpretation'),tr('Personalized AI meals'),tr('90-day analytics and lab comparison'),tr('Downloadable progress and doctor visit summaries')]:[tr('Basic PCOS symptom screening'),tr('PCOS · PMOS evidence profile'),tr('Cycle, mood and symptom tracking'),tr('Area-based doctor finder'),msgs(state.usage.free_chat_limit),tr('Basic report and wellness guidance'),tr('Safety alerts and access to personal records')])list.append(E('li',text));box.append(list);
+  const list=E('ul',null,'billing-feature-list');const msgs=n=>uiLanguage==='bn'?n+'টি এআই গাইড বার্তা/দিন':n+' AI Guide messages/day';for(const text of paid?[tr('Everything in Free'),msgs(state.usage.plus_chat_limit),tr('Detailed AI report interpretation'),tr('Personalized AI meals'),tr('90-day analytics and lab comparison'),tr('Downloadable progress and doctor visit summaries')]:[tr('Basic PCOS symptom screening'),tr('PCOS · PMOS evidence profile'),tr('Cycle, mood and symptom tracking'),tr('Area-based doctor finder'),msgs(state.usage.free_chat_limit),uiLanguage==='bn'?'রিপোর্টের অর্থ ও করণীয় + দিনে ৩টি মৌলিক AI ব্যাখ্যা':'Report meanings, next steps + up to 3 basic AI explanations/day',tr('Safety alerts and access to personal records')])list.append(E('li',text));box.append(list);
   if(active){const b=button(paid?'Manage current plan':'Current plan',()=>management.scrollIntoView({behavior:'smooth'}));b.className='secondary';if(!paid){b.onclick=null;b.disabled=true}box.append(b)}
   else if(paid){const b=button('Upgrade to Plus',async()=>{if(user?.id!==uid)return;status.textContent='Preparing your order…';try{const order=(await api('billing',{action:'checkout',cycle})).result;renderCheckout(order);status.textContent='Review your order below.'}catch(e){status.textContent=e.message;notice(e.message,true)}});b.disabled=!state.demo_enabled;box.append(b);if(!state.demo_enabled)box.append(E('p','Sandbox checkout is disabled here.','dash-muted'))}
   else box.append(E('p','Free resumes at expiry; your records remain available.','dash-muted'));return box

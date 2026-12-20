@@ -28,12 +28,12 @@ Prepared 14 December 2026 for Aethermind 2026. **Measured** figures come from th
 
 | Plan | Price | What is included |
 |---|---|---|
-| **Free** | ৳0 | Tracking, safety screening and essential safety guidance, the PCOS/PMOS Evidence Profile, doctor finder, report reading with patient verification, 8 AI Guide messages a day, raw data export |
+| **Free** | ৳0 | Tracking, safety screening and essential safety guidance, the PCOS/PMOS Evidence Profile, doctor finder, report reading with patient verification, local report meaning and next steps (no explanation-provider call), up to 3 basic AI report explanations/day, 8 AI Guide messages a day, raw data export |
 | **Plus** | **৳199 a month**, or **৳1,999 a year** (16% off) | 30 AI Guide messages a day (fair use), detailed AI report explanation, personalised meal plans, 90-day analytics and lab comparison, Doctor Visit Summary PDF with the evidence section, and an expiring share link |
 
 **Pricing rationale**
 - Price sits below a typical private consultation fee. **Assumption:** most private gynaecology consultations in Dhaka cost more than ৳199; verify with local clinic price lists before quoting a specific figure.
-- One avoided repeat visit or duplicated test justifies a year of Plus.
+- A useful visit-preparation workflow could reduce duplicated effort and improve continuity; any savings and willingness to pay must be measured in a pilot, not promised.
 - Safety and evidence features stay free, which supports SDG 3 and SDG 5 and builds trust. Plus is sold on **depth and convenience**, not access to safety.
 - Payment is **simulated** for the competition. bKash and Nagad wallets are the planned rails. No real gateway is integrated.
 
@@ -84,7 +84,7 @@ Reproduce with `node scripts/unit-economics.mjs`.
 **Break-even.** At 5% Free-to-Plus conversion, each paying user covers 19 free users:
 - ~৳199 × 0.98 after fees ≈ ৳195 of revenue.
 - AI cost ≈ ৳45 (the paying user) + 19 × ~৳5 (typical free user, **Assumption**) ≈ ৳140.
-- Result: positive but thin. **B2B channels carry the margin.** B2C proves engagement and gives every partner a consumer app.
+- Result: positive but thin. **B2B channels could improve the margin**, if pilots demonstrate willingness to pay and delivery costs stay controlled. B2C is the proposed engagement channel; neither stream has demonstrated revenue.
 
 ## 5. Go-to-market (plan)
 
@@ -121,3 +121,33 @@ Reproduce with `node scripts/unit-economics.mjs`.
   - Verification rate of uploaded reports.
   - Number of emergency screens shown.
   - Free-tier retention.
+
+## 9. Final-round viability and sustainability update (20 December 2026)
+
+**Product-to-business connection.** Report understanding now gives a combined result overview, result-specific meaning and conditional next steps in three languages. The core explanation is computed on-device from confirmed words, test codes and printed reference intervals; it makes no paid explanation-provider request. Unknown readings are left unresolved and the reference content still needs clinical review. This is the free value proposition; optional AI is explicit and quota-limited. Plus adds deeper AI analysis and longitudinal convenience; no emergency guidance or access to a person's own records should depend on paying.
+
+**Pilot sequence (proposal, not traction):**
+
+| Stage | Customer and measurable outcome | Commercial test |
+|---|---|---|
+| First 30 days | 30–50 consenting adult campus users using fictional or safely volunteered data after review; measure report comprehension, repeat use, and ability to prepare a question for a clinician | Interview willingness to pay for BDT 199 monthly; offer no real paid plan until validation and payment integration |
+| Days 31–60 | One diagnostic centre or clinic and clinician-reviewed explanations; measure confirmed readings/total, explanation comprehension, visit-preparation time, safety review rate, cost per analyzed report | Test a nonbinding per-report or sponsored-seat offer; measure partner operating costs and willingness to renew |
+| Days 61–90 | Only expand after safety, privacy, cost and trust review; measure retention and active-user conversion with consent | Test net revenue vs AI, hosting, support, acquisition and clinical-review cost |
+
+Avoid counting synthetic test accounts as users, proposed clinics as partners, or simulated orders as revenue. Do not sell patient data. No clinician verification or demonstrated clinical benefit is claimed today.
+
+### Clear financial sensitivity (BDT/month; illustrative, not forecast)
+
+Assume 1,000 monthly active users, 199 monthly price, 2% payment fee, 45 AI cost per paid user, and 5 or 15 AI cost per free user. For simplicity no annual mix, B2B revenue, taxes or refunds. The base cost figures are prior estimates, not actual invoices for this release.
+
+| Scenario | Paid share | Revenue | Fees | Paid AI | Free AI | Contribution before fixed costs |
+|---|---:|---:|---:|---:|---:|---:|
+| Base | 5% | 9,950 | 199 | 2,250 | 4,750 | 2,751 |
+| Higher free usage | 5% | 9,950 | 199 | 2,250 | 14,250 | −6,749 |
+| Improved conversion | 10% | 19,900 | 398 | 4,500 | 4,500 | 10,502 |
+
+If fixed running costs were BDT 5,000/month (illustrative only; including hosting but **not** a verified complete cost budget), the base scenario would lose BDT 2,249/month. Under these assumptions, ~65 paid users out of 1,000 (6.5%) would cover those fixed costs and AI usage. At BDT 15 free AI cost, ~122 paid users (12.2%) would be needed. Staffing, marketing, clinical review, legal/compliance and infrastructure scaling may raise break-even. Track actual usage before deciding any cap or real payment launch.
+
+**Sustainable operations:** use local explanations and cached references before optional AI calls; keep consent and rate limits; measure provider cost per completed report and per retained user; keep clinician review and emergency safeguards budgeted; audit provider quality in Bangla; do not claim the free tier costs zero overall. Pilot B2B sponsorship to subsidize access for low-income women without advertising based on sensitive data.
+
+**45-second pitch:** “Our beachhead is young women managing irregular cycles and hormonal concerns in Bangladesh. We keep tracking, report comprehension and safety free. Plus at a proposed ৳199/month pays for deeper AI analysis, trends and doctor-ready summaries. Local report interpretation and bounded AI usage keep marginal costs lower. We plan a diagnostic-centre pilot and sponsored campus access to reach users affordably. We will validate willingness to pay, retention, clinical safety and cost per active user before scaling. Today's checkout is a simulation, not revenue.”
