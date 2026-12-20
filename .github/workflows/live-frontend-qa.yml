@@ -1,7 +1,7 @@
 name: OvaCare frontend QA
 on:
   push:
-    branches: [main, live-integration, final-evidence-reliability, final-tool-intent, final-report-understanding, final-report-meaning, final-claude-integration]
+    branches: [main, live-integration, final-evidence-reliability, final-tool-intent, final-report-understanding, final-report-meaning, final-claude-integration, final-guide-feedback]
     paths: ['live*', 'help/**', 'help-source/**', 'vercel.json', 'core/**', 'navigation/**', 'ml/**', 'vendor/**', 'supabase/functions/**', 'supabase/migrations/**', 'tests/**', 'scripts/**', '.github/workflows/live-frontend-qa.yml']
   workflow_dispatch:
 permissions:

@@ -30,7 +30,8 @@ await page.route('**/functions/v1/api/billing',async r=>{
  return r.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify(result)});
 });
 const guideRequests=[];
-await page.route('**/functions/v1/api/guide',async r=>{const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers,body:''});const body=r.request().postDataJSON();guideRequests.push(body);return r.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify({conversation_id:'synthetic',message:{content:"Synthetic education reply\n\n### খাবারের তালিকা\n\n| খাবার | উদাহরণ |\n| --- | --- |\n| **সকালের খাবার** | রুটি ও ডাল |\n| দুপুর | ভাত ও সবজি |\n\n### পরবর্তী পদক্ষেপ\n\n- **পরিকল্পনা** অনুসরণ করুন।\n- *ঐচ্ছিক* উদাহরণ।\n\n1. প্রথম ধাপ\n2. দ্বিতীয় ধাপ\n\n<script>window.__qaUnsafe=true</script>",citations:[{ref:"K1",title:"WHO fact sheet: Polycystic ovary syndrome (2026)",url:"https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome"},{ref:"K2",title:"Untrusted host",url:"https://evil.example/x"}]},context_used:Object.keys(body.share||{}).filter(k=>body.share[k])})})});
+let releaseGuideResponse=null,holdGuideResponse=false,failGuideResponse=false;
+await page.route('**/functions/v1/api/guide',async r=>{const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers,body:''});const body=r.request().postDataJSON();guideRequests.push(body);if(holdGuideResponse)await new Promise(resolve=>{releaseGuideResponse=resolve});if(failGuideResponse){failGuideResponse=false;return r.fulfill({status:503,headers,contentType:'application/json',body:JSON.stringify({error:'temporary_unavailable'})})}return r.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify({conversation_id:'synthetic',message:{content:"Synthetic education reply\n\n### খাবারের তালিকা\n\n| খাবার | উদাহরণ |\n| --- | --- |\n| **সকালের খাবার** | রুটি ও ডাল |\n| দুপুর | ভাত ও সবজি |\n\n### পরবর্তী পদক্ষেপ\n\n- **পরিকল্পনা** অনুসরণ করুন।\n- *ঐচ্ছিক* উদাহরণ।\n\n1. প্রথম ধাপ\n2. দ্বিতীয় ধাপ\n\n<script>window.__qaUnsafe=true</script>",citations:[{ref:"K1",title:"WHO fact sheet: Polycystic ovary syndrome (2026)",url:"https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome"},{ref:"K2",title:"Untrusted host",url:"https://evil.example/x"}]},context_used:Object.keys(body.share||{}).filter(k=>body.share[k])})})});
 await page.route('**/functions/v1/api/meal-plan',async route=>{
  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};
  if(route.request().method()==='OPTIONS')return route.fulfill({status:200,headers,body:''});
@@ -47,6 +48,8 @@ const click=async name=>{const target=page.getByRole('button',{name,exact:true})
 const expandHome=async()=>{const el=page.locator('.home-details');await el.waitFor({state:'attached'});if(!(await el.getAttribute('open')!==null))await el.locator('summary').click()};
 try{
   await page.goto('http://127.0.0.1:8080/live.html');
+  assert.equal(await page.locator('.live-qa-label').isVisible(),false,'no preview label in the signed-in or auth shell');
+  assert.equal(await page.getByText(/competition preview/i).count(),0);
   await click('Create account');await page.getByRole('heading',{name:'Create your OvaCare account'}).waitFor();await page.getByLabel('Confirm password',{exact:true}).waitFor();await page.getByLabel('Full name',{exact:true}).waitFor();await page.getByLabel('Date of birth',{exact:true}).waitFor();await page.getByLabel('Gender',{exact:true}).waitFor();await page.getByLabel('Phone number',{exact:true}).waitFor();await page.getByLabel('Height (cm)',{exact:true}).waitFor();await page.getByLabel('Weight (kg)',{exact:true}).waitFor();assert.equal(await page.getByLabel('Email',{exact:true}).inputValue(),'');await click('Back to sign in');await page.getByRole('heading',{name:'Sign in to OvaCare'}).waitFor();await click('Forgot password?');await page.getByRole('heading',{name:'Recover your OvaCare account'}).waitFor();await page.getByRole('button',{name:'Send password reset email'}).waitFor();await click('Back to sign in');
   await page.getByLabel('Email',{exact:true}).fill('synthetic@example.test');await page.getByLabel('Password',{exact:true}).fill('synthetic-only-password');await click('Sign in');
   await page.getByRole('heading',{name:'Complete your health profile'}).waitFor();
@@ -218,7 +221,24 @@ try{
   assert.equal(await page.getByRole('checkbox',{name:'Health profile',exact:true}).isChecked(),false);
   await page.getByRole('checkbox',{name:'Health profile',exact:true}).check();
   await page.getByRole('checkbox',{name:'Cycle history',exact:true}).check();
-  await page.getByLabel('Your question').fill('What is hemoglobin?');await click('Send');await page.getByText('Synthetic education reply',{exact:true}).waitFor();
+  holdGuideResponse=true;
+  await page.getByLabel('Your question').fill('What is hemoglobin?');await click('Send');
+  await page.locator('.guide-pending').waitFor({state:'visible'});
+  assert.equal(await page.getByRole('button',{name:'Please wait…',exact:true}).isDisabled(),true);
+  assert.equal(await page.getByLabel('Your question').isDisabled(),true);
+  assert.equal(await page.locator('.guide-typing-dots span').count(),3);
+  // Navigating away and back must not start a second request or lose the pending indicator.
+  await click('Overview');await click('AI Guide');
+  await page.locator('.guide-pending').waitFor({state:'visible'});
+  assert.equal(await page.getByRole('button',{name:'Please wait…',exact:true}).isDisabled(),true);
+  for(let i=0;i<100&&!releaseGuideResponse;i++)await new Promise(resolve=>setTimeout(resolve,25));
+  assert.equal(guideRequests.length,1);assert.equal(typeof releaseGuideResponse,'function');
+  await page.locator('.guide-sharing>summary').click();
+  holdGuideResponse=false;releaseGuideResponse();
+  await page.getByText('Synthetic education reply',{exact:true}).waitFor();
+  await page.locator('.guide-pending').waitFor({state:'detached'});
+  assert.equal(await page.getByRole('button',{name:'Send',exact:true}).isEnabled(),true);
+  assert.equal(await page.locator('.live-qa-label').isVisible(),false);
   await page.getByText('Context used: Health profile · Cycle history',{exact:true}).waitFor();
   const rendered=page.locator('.guide-markdown');
   { const src=page.locator('.guide-sources').last();await src.locator('summary').click();
@@ -241,6 +261,12 @@ try{
   await page.getByRole('checkbox',{name:'Cycle history',exact:true}).uncheck();
   await page.getByLabel('Your question').fill('Explain a general health concept');await click('Send');await page.getByText('Synthetic education reply',{exact:true}).waitFor();
   assert.equal(guideRequests.at(-1).conversation_id,null);assert.equal(Object.values(guideRequests.at(-1).share).some(Boolean),false);
+  // On a failure restore the question, clear pending feedback and allow retry.
+  failGuideResponse=true;await page.getByLabel('Your question').fill('Explain another health concept');await click('Send');
+  await page.getByText(/Could not get an answer/).waitFor();
+  assert.equal(await page.getByLabel('Your question').inputValue(),'Explain another health concept');
+  assert.equal(await page.locator('.guide-pending').count(),0);
+  assert.equal(await page.getByRole('button',{name:'Send',exact:true}).isEnabled(),true);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'mobile viewport overflow');
   await click('Cycle & wellness');
   await page.getByText('Wellness & notes',{exact:true}).click();
