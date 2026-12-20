@@ -647,10 +647,17 @@ body.tour-active{overflow:hidden}
 .help-ml-suggestion[hidden]{display:none!important}.help-ml-copy{display:flex;flex:1;min-width:130px;flex-direction:column;gap:3px;overflow-wrap:anywhere}.help-ml-copy small{font-size:12px;color:var(--c-muted)}.help-ml-copy strong{font-size:15px}.help-ml-suggestion button{min-height:44px;white-space:normal}
 
 /* Visible verify → understand flow; no automatic confirmation. */
-button.report-step{font:inherit;cursor:pointer;text-align:left;width:100%}
+button.report-step{font-family:inherit;cursor:pointer;text-align:left;width:100%;min-width:0;max-width:100%}
+.report-step strong{min-width:0;overflow-wrap:anywhere}
 button.report-step:focus-visible{outline:2px solid #75415f;outline-offset:2px}
 .report-confirm-panel{display:grid;gap:12px;border:1px solid var(--c-line);border-radius:14px;background:#faf4f7;padding:16px;scroll-margin-top:16px}
 .report-confirm-panel h3{margin:0;color:var(--c-primary);font-size:17px}
 .report-understand-card{scroll-margin-top:16px}
 .report-reference-links{display:flex;flex-wrap:wrap;gap:8px}.report-reference-links a{color:var(--c-primary);text-decoration:underline;font-size:13px}
 .report-explain-progress{font-size:13px;color:var(--c-muted);margin:0}
+
+/* Long written findings and source names must reflow inside small cards. */
+.report-understand-card,.report-explanation-output,.report-understand-card .live-card,.report-confirm-panel,.report-understand-card .live-record,.report-reference-links{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.report-understand-card :is(button,select,input),.report-confirm-panel :is(button,select,input){min-width:0;max-width:100%;white-space:normal}
+.report-result-main,.report-result-main p,.report-result-value,.report-reference-links a{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:500px){.report-step{font-size:11px;gap:4px;padding:5px;line-height:1.2}.report-step strong{overflow-wrap:anywhere}.report-reference-links{flex-direction:column;align-items:flex-start}.report-understand-card .live-card{padding:10px}}

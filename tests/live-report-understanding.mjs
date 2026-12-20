@@ -30,7 +30,8 @@ try {
     await explanation.getByRole('button',{name:'Analyze report'}).click();
     await explanation.getByText('Explanation ready.',{exact:true}).waitFor();
     assert.match(await explanation.innerText(),/local educational explanation, no AI call/);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+    const overflow=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='fixed'}).slice(0,12).map(e=>({tag:e.tagName,className:String(e.className),right:e.getBoundingClientRect().right,width:e.getBoundingClientRect().width}))}));
+    assert.ok(overflow.scroll<=overflow.width+1,JSON.stringify(overflow));
     assert.deepEqual(errors,[]);
     console.log('PASS report written-finding flow: '+width+'px; verification gate, local explanation, translations, and demo analyze.');
     await ctx.close();
