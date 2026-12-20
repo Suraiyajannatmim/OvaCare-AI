@@ -1,7 +1,7 @@
 name: OvaCare frontend QA
 on:
   push:
-    branches: [main, live-integration, final-evidence-reliability, final-tool-intent]
+    branches: [main, live-integration, final-evidence-reliability, final-tool-intent, final-report-understanding]
     paths: ['live*', 'help/**', 'help-source/**', 'vercel.json', 'core/**', 'navigation/**', 'ml/**', 'vendor/**', 'supabase/functions/**', 'tests/**', 'scripts/**', '.github/workflows/live-frontend-qa.yml']
   workflow_dispatch:
 permissions:
@@ -26,6 +26,7 @@ jobs:
           node tests/guide-demo-eval.mjs
           node scripts/train-tool-intent.mjs --check
           node tests/tool-intent.test.mjs
+          node tests/report-understanding.test.mjs
           node --test tests/native-reminders.test.mjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
@@ -45,6 +46,7 @@ jobs:
           node tests/live-guide-demo.mjs
           node tests/live-evidence-reliability.mjs
           node tests/live-tool-intent.mjs
+          node tests/live-report-understanding.mjs
 
       - name: Upload dashboard screenshots
         if: always()

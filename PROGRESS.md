@@ -218,3 +218,7 @@ Competition: Aethermind 2026, 21 December 2026. Branches: `main` (public product
 ## 20 December — local ML navigation model
 
 Trained a privacy-preserving multilingual Help Center tool finder; added a frozen artificial train/validation/test corpus, learned weights, deterministic trainer, per-question evaluation and tests. Raw held-out classification: 82/90; fixed exact-keyword baseline: 55/90. Suggestion gate: 55 correct, 2 incorrect, 33 abstentions. No clinical or backend changes. See [model method and limits](docs/TOOL_INTENT_MODEL.md).
+
+## 20 December — report understanding
+
+Visible verify-to-understand workflow, immediate local explanations for both labs and supported written findings, fictional X-ray demo, language selector, explicit optional basic AI analysis (Free limited quotas) and detailed Plus analysis; retained verification gate. See docs/REPORT_UNDERSTANDING.md.

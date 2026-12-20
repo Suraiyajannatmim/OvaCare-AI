@@ -100,7 +100,7 @@ export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 export async function quota(userId: string, kind: string, plan: string): Promise<boolean> {
   const limits: Record<string, [number, number]> = {
     extract: [Number(Deno.env.get('QUOTA_EXTRACT_FREE') || 8), Number(Deno.env.get('QUOTA_EXTRACT_PREMIUM') || 40)],
-    explain: [20, 80],
+    explain: [3, 80],
     chat: [Number(Deno.env.get('QUOTA_CHAT_FREE') || 40), Number(Deno.env.get('QUOTA_CHAT_PREMIUM') || 200)],
     probe: [10, 10],
   };
