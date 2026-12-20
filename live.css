@@ -841,3 +841,17 @@ button.med-candidate:hover,button.med-candidate:focus-visible{border-color:var(-
 .home-quick-action small{display:block;color:var(--c-muted);font-size:12.5px;margin-top:2px}
 .home-sos{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:#9a3324;font-weight:650;font-size:14px;min-height:40px}
 .dash-cycle-details .cycle-reg-chip{display:inline-block;margin-top:6px}
+
+/* Show immediate, honest feedback while the AI request is in flight. */
+.live-topbar .live-qa-label[hidden]{display:none!important}
+.guide-pending{align-self:flex-start;display:flex;align-items:center;gap:12px;max-width:92%;min-height:62px;padding:12px 14px;background:#fff;border:1px solid var(--c-line);border-radius:16px 16px 16px 4px;box-sizing:border-box}
+.guide-typing-dots{display:flex;align-items:center;gap:4px;flex:none;padding:8px;background:var(--c-lavender);border-radius:999px}
+.guide-typing-dots span{display:block;width:6px;height:6px;border-radius:50%;background:var(--c-primary);animation:guide-typing 1.15s ease-in-out infinite}
+.guide-typing-dots span:nth-child(2){animation-delay:.16s}
+.guide-typing-dots span:nth-child(3){animation-delay:.32s}
+.guide-pending-copy{display:grid;gap:3px;min-width:0}
+.guide-pending-copy strong{font-size:14px;color:var(--c-primary-strong)}
+.guide-pending-copy small{font-size:12px;color:#655963;line-height:1.45}
+.guide-shell .guide-send.is-pending{opacity:1;background:var(--c-lavender);color:var(--c-primary-strong);border:1px solid #d9bdcf;cursor:wait}
+@keyframes guide-typing{0%,60%,100%{opacity:.45;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.guide-typing-dots span{animation:none;opacity:1}}
