@@ -131,7 +131,7 @@ See the [Help release](docs/HELP_RELEASE.md), [19 December testing report](docs/
 
 ## Business model and impact
 
-Proposed free access to core education, tracking, safety guidance and the evidence profile; proposed Plus at BDT 199/month or BDT 1,999/year for additional analysis and convenience. Checkout is demonstration-only and collects no real payment credentials. Clinic, diagnostic-centre and institutional partnerships are proposed, not active. See the [business model and unit economics](docs/BUSINESS_MODEL.md) for assumptions, costs and sustainability analysis.
+Proposed free access to core education, tracking, safety guidance, the evidence profile, actionable local report explanations and up to three basic optional AI report explanations per day; proposed Plus at BDT 199/month or BDT 1,999/year for additional analysis and convenience. Checkout is demonstration-only and collects no real payment credentials. Clinic, diagnostic-centre and institutional partnerships are proposed, not active. See the [business model and unit economics](docs/BUSINESS_MODEL.md) for assumptions, costs and sustainability analysis.
 
 OvaCare aligns with SDG 3.7 by improving access to reproductive-health information and care navigation in a familiar language. Social impact and willingness to pay remain to be validated with real users.
 
