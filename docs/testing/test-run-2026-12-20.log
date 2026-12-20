@@ -1,0 +1,70 @@
+# OvaCare full test run — 2026-12-20T16:44:04Z — commit 4f7affe (+ working tree)
+## Unit / engine
+core in sync
+   bn: recall=100% specificity=100% (tp 26 fn 0 fp 0 tn 22)
+   banglish: recall=100% specificity=100% (tp 27 fn 0 fp 0 tn 21)
+medication filter: 17/17
+-- core-unit
+PASS core-unit: citation bracket normalisation
+-- cycle-intelligence.test
+PASS visit evidence section
+-- care-loop.test
+PASS care-loop: 9 scenarios
+-- evidence-reliability.test
+{"scenarios":10,"opportunities":49,"issued":35,"withheld":14,"meanAbsoluteError":2.97,"fixed28Error":3.31,"lastIntervalError":2.97}
+-- guide-demo-eval
+PASS guide-demo-eval: 30 answered from the expected knowledge-base entries, 16 unsupported questions declined with no sources (English, Bangla, Banglish).
+-- tool-intent.test
+Tool intent: 90 frozen held-out predictions match runtime; route mapping, input bounds, known safety cases and fallbacks pass.
+-- report-understanding.test
+PASS report understanding: written findings, negation, partial coverage, unknown ranges, language and uncertainty.
+-- medicine-safety.test
+PASS medicine-safety: 16 groups — identification (generic, Bangladeshi brands, strengths, misspellings, partial, fictional, random, empty) and screening states (never safe by default).
+-- cycle-view.test
+PASS cycle-view: no-data, insufficient, regular estimate window, irregular range-only, overdue, passed, duplicates, future dates.
+-- image-quality.test
+PASS image-quality: sharp document passes; blurry, dark, small and blank photos are flagged before upload.
+-- consult-rules.test
+PASS consult-rules: credit windows, entitlement, double redemption/booking, lead time, horizon, plan expiry, pay-per-visit, early/late cancellation, reschedule window.
+}
+# pass 3
+# fail 0
+## Database (PostgreSQL 16, all migrations)
+applied 18 migrations
+NOTICE:  PASS consultations: free gate, care checkout, credit booking, double redemption, double booking, cross-user cancel, reschedule, early/late cancel, pay-per-visit order, overlap, foreign report share, lead time, expiry
+NOTICE:  PASS consultation RLS: cross-user read/write blocked, status and inserts not writable by users, RPCs service-role only, owner notes editable
+## Browser (Chrome, guest demo + mocked signed-in backend)
+-- live-smoke
+PASS: registration navigation, initial profile, editable BMI, mobile sign-in, daily log, report verification gate and correction, verified chart, AI Guide request, no horizontal overflow (mocked service)
+-- live-guest
+PASS: unavailable CDN fallback, guest isolation, Free gate, demo Plus checkout, consent-scoped bilingual PDF, selection invalidation, guest reset.
+-- live-safety
+PASS: guest AI Guide safety dialog for 8 cases (6 red-flag, 2 reported false positives) + trust chips and labelled demo retrieval.
+-- live-clinician-view
+PASS: clinician share view (read-only, guidance, evidence section, expiry countdown, QR renderer).
+-- live-checkin
+PASS: daily check-in saves, preserves precise and zero-valued measurements, links weekly coverage, fits mobile and escalates heavy bleeding with dizziness.
+-- live-help
+PASS: first-run tour (focus trap, spotlight, back/next/finish/skip/Escape, persistence, restart from Help and Account), Help Center (12 features, search, FAQ, troubleshooting, safety, video and manuals), Bangla mobile tour and help, signed-out help dialog, published help assets.
+-- live-sections
+PASS: 128 section and navigation checks across desktop/mobile and English/Bangla (no errors, failed loads or overflow).
+-- live-guide-demo
+PASS live-guide-demo: knowledge-base answers with matching sources and disclosure (EN/BN/Banglish), honest decline with no sources for unsupported and pregnancy-food questions, no dosing, emergency screening first — desktop and mobile.
+-- live-evidence-reliability
+PASS: evidence reliability analytics on desktop English and mobile Bangla, offline-network demo, data-provenance counts and safe abstention
+-- live-tool-intent
+Tool finder browser passed: en 1280
+Tool finder browser passed: bn 390
+-- live-report-understanding
+PASS report written-finding flow: 1280px; verification gate, local explanation, translations, and demo analyze.
+PASS report written-finding flow: 390px; verification gate, local explanation, translations, and demo analyze.
+-- live-medicine-checker
+PASS: medicine checker — invalid input, local brand identification, duplicate paracetamol, misspelling suggestion, fictional name not assessed, insufficient-information state, limited no-interaction label, consent context, no overflow.
+-- live-cycle-tracker
+PASS: cycle tracker — irregular range wording, single history list, add missed period, date validation, edit, delete, insights chart, log/end current period, keyboard tabs, no overflow.
+-- live-report-prechecks
+PASS: report pre-checks — sharp photo passes, blurry and dark photos warned, camera capture input, duplicate file detected, guest demo offers sample report only.
+-- live-consultations
+PASS: consultations — demo labels, free pay-per-visit only, Care upgrade, credit booking, no double redemption, private notes, reschedule, early cancel returns credit, demo completion with summary.
+-- live-offline
+PASS: installed service worker boots the fictional guest demo offline.

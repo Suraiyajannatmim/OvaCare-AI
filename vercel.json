@@ -2,7 +2,38 @@
   "buildCommand": "node scripts/materialize-help-video.mjs",
   "outputDirectory": ".",
   "redirects": [
-    { "source": "/", "destination": "/live.html", "permanent": false },
-    { "source": "/index.html", "destination": "/live.html", "permanent": false }
+    {
+      "source": "/",
+      "destination": "/live.html",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/live.html",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(), payment=(), usb=()"
+        }
+      ]
+    }
   ]
 }
