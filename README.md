@@ -19,6 +19,10 @@
 
 > Research and competition MVP. OvaCare supports health education and care navigation; it does not diagnose, prescribe or replace a clinician. Use fictional records in demonstrations. The public competition demo requires no account; development previews may require Vercel authorization.
 
+## Verified report understanding
+
+Plain-language educational explanations after user confirmation, including written radiology findings, local fallback, and optional consent-based AI analysis (limited basic Free, more detailed Plus). [Workflow and limits](docs/REPORT_UNDERSTANDING.md).
+
 ## Trained on-device multilingual tool finder
 
 Help Center now suggests relevant existing tools from English, Bangla and Banglish navigation requests using a locally trained multinomial logistic-regression classifier (no API call). On 90 same-author synthetic held-out examples, raw top-1 was 82/90 (91.1%) versus 55/90 (61.1%) for a fixed exact-keyword baseline; 55/57 displayed suggestions were correct and 33 questions received no suggestion. This is a navigation benchmark, not clinical performance. [Dataset, model, reproduction and limitations](docs/TOOL_INTENT_MODEL.md).
