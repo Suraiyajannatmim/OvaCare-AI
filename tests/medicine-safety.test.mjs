@@ -22,6 +22,17 @@ t('local brands', () => {
   assert.deepEqual(item('Feofol').ingredients.map((i) => i.id), ['iron', 'folic_acid']);
   assert.deepEqual(item('Femara').ingredients.map((i) => i.id), ['letrozole']);
 });
+t('Oramet catalog: verified regular and sustained-release formulations, Bangla aliases', () => {
+  for (const q of ['Oramet','Oramet 500','Oramet-850','Oramet SR','Oramet-SR 500 mg','Oramet SR 1000','ওরামেট ৫০০','ওরামেট এসআর ১০০০','অরামেট']) {
+    const r=identifyMedicine(q);assert.equal(r.status,'identified',q);assert.deepEqual(r.candidates[0].ingredients.map(i=>i.id),['metformin']);assert.equal(r.candidates[0].checkedOn,'2026-12-21');
+  }
+  assert.equal(identifyMedicine('Oramet 850').candidates[0].strength,'850 mg');
+  assert.equal(identifyMedicine('Oramet-SR 1000 mg').candidates[0].form,'Sustained-release tablet');
+  assert.equal(identifyMedicine('Oramet 1000').status,'not_found');
+  assert.equal(identifyMedicine('Oramet SR 850').status,'not_found');
+  assert.notEqual(identifyMedicine('Oramet Plus').status,'identified');
+  assert.equal(assessMedicines([item('Oramet 500'),item('Comet 500')]).state,'interaction');
+});
 t('strength and form words', () => {
   const r = identifyMedicine('Comet XR 1000mg tablet');
   assert.equal(r.status, 'identified'); assert.equal(r.candidates[0].strength, '1000 mg');

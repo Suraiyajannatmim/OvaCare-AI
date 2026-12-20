@@ -12,7 +12,7 @@
 //  * Nothing here gives dosing, clearance, or advice to start, stop or change a prescription.
 //  * Brand listings are a small, manually checked sample. They are not an official DGDA register.
 
-export const MED_SAFETY_VERSION = 'med-safety-2026-12-20.1';
+export const MED_SAFETY_VERSION = 'med-safety-2026-12-21.1';
 export const BRAND_CHECKED_ON = '2026-12-20';
 
 export const MED_SOURCES = Object.freeze({
@@ -30,6 +30,8 @@ export const MED_SOURCES = Object.freeze({
   spiro: ['NHS · Spironolactone', 'https://www.nhs.uk/medicines/spironolactone/'],
   medexLetrozole: ['MedEx · Femara (letrozole) listing', 'https://medex.com.bd/brands/15174/femara-25-mg-tablet'],
   medexNapa: ['MedEx · Beximco brand listing (Napa range)', 'https://medex.com.bd/companies/14/beximco-pharmaceuticals-ltd/brands/n'],
+  drugInternationalOramet: ['Drug International · Oramet product information', 'https://www.drug-international.com/en/products/914'],
+  medexOrametSR: ['MedEx · Oramet-SR product information', 'https://medex.com.bd/brands/5465/oramet-sr-500-mg-sr-tablet'],
   medexMetformin: ['MedEx · Metformin brand listing', 'https://medex.com.bd/generics/734/metformin-hydrochloride/brand-names'],
   medexCalcium: ['MedEx · Calcium + vitamin D3 brand listing', 'https://medex.com.bd/generics/169/conventional-calcium-vitamin-d3/brand-names'],
   medexFeofol: ['MedEx · Ferrous sulfate + folic acid brand listing', 'https://medex.com.bd/generics/466/ferrous-sulfate-folic-acid/brand-names'],
@@ -76,7 +78,7 @@ export const INGREDIENTS = Object.freeze({
 
 // Bangladeshi brand listings checked by hand on BRAND_CHECKED_ON against the cited public pages.
 // Each entry: [brand, form, strength text, [[ingredientId, strength]...], company or '', source].
-const P = (brand, form, strength, ingredients, company, source) => ({ brand, form, strength, ingredients: ingredients.map(([id, s]) => ({ id, strength: s })), company, source });
+const P = (brand, form, strength, ingredients, company, source, checkedOn = BRAND_CHECKED_ON, aliases = []) => ({ brand, form, strength, ingredients: ingredients.map(([id, s]) => ({ id, strength: s })), company, source, checkedOn, aliases });
 export const BD_PRODUCTS = Object.freeze([
   P('Napa', 'Tablet', '500 mg', [['paracetamol', '500 mg']], 'Beximco Pharmaceuticals', 'medexNapa'),
   P('Napa One', 'Tablet', '1000 mg', [['paracetamol', '1000 mg']], 'Beximco Pharmaceuticals', 'medexNapa'),
@@ -89,6 +91,10 @@ export const BD_PRODUCTS = Object.freeze([
   P('Comet', 'Tablet', '850 mg', [['metformin', '850 mg']], 'Square Pharmaceuticals', 'medexMetformin'),
   P('Comet XR', 'Extended-release tablet', '500 mg', [['metformin', '500 mg']], 'Square Pharmaceuticals', 'medexMetformin'),
   P('Comet XR', 'Extended-release tablet', '1000 mg', [['metformin', '1000 mg']], 'Square Pharmaceuticals', 'medexMetformin'),
+  P('Oramet', 'Tablet', '500 mg', [['metformin', '500 mg']], 'Drug International Ltd.', 'drugInternationalOramet', '2026-12-21', ['ওরামেট', 'অরামেট']),
+  P('Oramet', 'Tablet', '850 mg', [['metformin', '850 mg']], 'Drug International Ltd.', 'drugInternationalOramet', '2026-12-21', ['ওরামেট', 'অরামেট']),
+  P('Oramet-SR', 'Sustained-release tablet', '500 mg', [['metformin', '500 mg']], 'Drug International Ltd.', 'medexOrametSR', '2026-12-21', ['ওরামেট এসআর', 'অরামেট এসআর']),
+  P('Oramet-SR', 'Sustained-release tablet', '1000 mg', [['metformin', '1000 mg']], 'Drug International Ltd.', 'medexOrametSR', '2026-12-21', ['ওরামেট এসআর', 'অরামেট এসআর']),
   P('Thyrox', 'Tablet', '12.5 mcg', [['levothyroxine', '12.5 mcg']], 'Renata', 'thyroxListing'),
   P('Thyrox', 'Tablet', '25 mcg', [['levothyroxine', '25 mcg']], 'Renata', 'thyroxListing'),
   P('Thyrox', 'Tablet', '50 mcg', [['levothyroxine', '50 mcg']], 'Renata', 'thyroxListing'),
@@ -168,7 +174,7 @@ const INDEX = (() => {
   const out = [];
   const brands = new Map();
   for (const p of BD_PRODUCTS) { const k = key(normalizeName(p.brand)); if (!brands.has(k)) brands.set(k, []); brands.get(k).push(p); }
-  for (const [k, variants] of brands) out.push({ k, kind: 'brand', label: variants[0].brand, variants });
+  for (const [k, variants] of brands) { for (const alias of new Set([k,...variants.flatMap(p=>p.aliases.map(a=>key(normalizeName(a))))])) out.push({ k:alias, kind:'brand', label:variants[0].brand, variants }); }
   for (const [id, ing] of Object.entries(INGREDIENTS)) {
     for (const a of new Set([ing.name, ...ing.aliases])) out.push({ k: key(splitStrength(normalizeName(a)).name), kind: 'generic', label: ing.name, id });
   }
@@ -192,7 +198,7 @@ function brandCandidate(entry, nums) {
     kind: 'brand', label: p.brand, company: p.company, form: v.length === 1 ? p.form : v.map((x) => x.form).filter((f, i, a) => a.indexOf(f) === i).join(' / '),
     strength: v.length === 1 ? p.strength : 'Strengths listed: ' + v.map((x) => x.strength).join(', '),
     ingredients: sameIngredients ? p.ingredients.map((i) => ({ id: i.id, strength: v.length === 1 ? i.strength : '' })) : null,
-    variants: v, source: p.source, strengthNote, checkedOn: BRAND_CHECKED_ON,
+    variants: v, source: p.source, strengthNote, checkedOn: p.checkedOn || BRAND_CHECKED_ON,
   };
 }
 
