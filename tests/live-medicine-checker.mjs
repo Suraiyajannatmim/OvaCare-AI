@@ -18,6 +18,14 @@ try{
  await box().fill('!!!');await box().press('Enter');
  await page.getByText('That does not look like a medicine name').waitFor();
  assert.equal(await page.locator('.med-verdict').count(),0);
+ // Verified Oramet brand and formulation; single-medicine information visible.
+ await box().fill('Oramet-SR 1000 mg');await box().press('Enter');
+ await page.getByText('Metformin 1000 mg',{exact:true}).waitFor();
+ await page.getByText(/Drug International Ltd.*Sustained-release tablet/).waitFor();
+ await page.getByRole('button',{name:'Add to my list'}).click();
+ assert.equal(await verdict(),'Product identified');
+ await page.getByText(/Used for: Type 2 diabetes/).waitFor({state:'visible'});
+ await page.getByRole('button',{name:'Remove Oramet-SR'}).click();
  // Local brand → identified, single item asks for more.
  await box().fill('Napa');await box().press('Enter');
  await page.getByText('Product identified').first().waitFor();
