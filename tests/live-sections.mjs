@@ -2,7 +2,7 @@
 // overflow, on desktop and mobile, in English and Bangla; every navigation entry works.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-const sections=['home','cycle','reports','timeline','analytics','supplements','subscription','guide','doctors','visit','care','plan','assessment','account','help'];
+const sections=['home','cycle','reports','timeline','analytics','supplements','subscription','guide','consult','doctors','visit','care','plan','assessment','account','help'];
 const browser=await chromium.launch({headless:true});
 const problems=[];let checks=0;
 try{

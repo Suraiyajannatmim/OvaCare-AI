@@ -44,6 +44,7 @@ try{
   await page.reload();await page.getByRole('heading',{name:'Welcome, Demo user'}).waitFor();await page.waitForTimeout(1200);
   assert.equal(await page.locator('.tour-layer').count(),0,'completed tour reappeared');
   // Home: categorized tools and help strip.
+  await page.locator('.home-details summary').click();
   for(const g of ['Track every day','Understand your health','Get care and stay well'])await page.getByRole('heading',{name:g,exact:true}).waitFor();
   assert.equal(await page.locator('.home-tool-list .dash-action').count(),9);
   await page.locator('.home-help-strip').getByRole('button',{name:'Help & user guide'}).click();

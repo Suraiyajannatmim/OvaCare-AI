@@ -19,6 +19,16 @@
 
 > Research and competition MVP. OvaCare supports health education and care navigation; it does not diagnose, prescribe or replace a clinician. Use fictional records in demonstrations. The public competition demo requires no account; development previews may require Vercel authorization.
 
+## 20 December 2026 — product upgrade (`claude/final-polish`)
+
+- **Medicine check.** Type a brand or generic name. It identifies the product (25 hand-checked Bangladeshi listings, with sources) and suggests corrections for misspellings without auto-accepting them. It detects duplicate ingredients such as Napa + N-MAX. Unknown items are never marked safe. See [`core/medicine-safety.js`](core/medicine-safety.js).
+- **Cycle tracker.** A status card with one Log period action, plus Log & calendar · History · Insights tabs. Editing, deleting and adding missed periods work. Irregular cycles get an honest range instead of a single date, and nothing is ever framed as contraception. See [`core/cycle-view.js`](core/cycle-view.js).
+- **Report scanning.** On-device photo-quality check, a camera capture button, duplicate-file detection, and an honest "Compared after you confirm" label before verification.
+- **Doctor consultations and the Care tier.** Book, review, share confirmed reports, keep private notes, reschedule and cancel. Care (৳599/month) includes one consultation per billing month, and Postgres enforces it: no double booking or double redemption, and early cancellation restores the credit. Demo doctors are fictional and clearly labelled.
+- **Home.** Today-first layout with four quick actions, including Talk to a doctor and a one-tap 999 link.
+- **Business model.** A three-tier recommendation backed by a formula-driven [financial model](docs/business/OvaCare_Financial_Model.xlsx). Read [docs/business/BUSINESS_MODEL.md](docs/business/BUSINESS_MODEL.md).
+- **Tests.** 32 automated checks pass (15 unit/engine, 16 browser, plus a new **local PostgreSQL migration test harness** (`scripts/db-test.sh`)). See [docs/testing/test-run-2026-12-20.log](docs/testing/test-run-2026-12-20.log), the [audit](docs/AUDIT_2026-12-20.md), the [demo guide](docs/DEMO_GUIDE.md), [migrations and rollback](docs/MIGRATIONS.md), and the [privacy & security review](docs/PRIVACY_SECURITY_REVIEW.md).
+
 ## Verified report understanding
 
 Plain-language educational explanations after user confirmation, including written radiology findings, local fallback, and optional consent-based AI analysis (limited basic Free, more detailed Plus). [Workflow and limits](docs/REPORT_UNDERSTANDING.md).
@@ -131,7 +141,7 @@ See the [Help release](docs/HELP_RELEASE.md), [19 December testing report](docs/
 
 ## Business model and impact
 
-Proposed free access to core education, tracking, safety guidance, the evidence profile, actionable local report explanations and up to three basic optional AI report explanations per day; proposed Plus at BDT 199/month or BDT 1,999/year for additional analysis and convenience. Checkout is demonstration-only and collects no real payment credentials. Clinic, diagnostic-centre and institutional partnerships are proposed, not active. See the [business model and unit economics](docs/BUSINESS_MODEL.md) for assumptions, costs and sustainability analysis.
+Proposed Free access to core education, tracking, safety, the evidence profile, actionable local report meanings and up to three basic optional AI explanations per day; Plus at BDT 199/month or BDT 1,999/year; proposed Care at BDT 599/month or BDT 5,990/year includes one simulated consultation per billing month. Proposed pay-per-visit price BDT 600. Care checkout and consultation booking are **guest-demo only** in this competition release; no real doctor appointment, transfer or charge. Existing signed-in Free/Plus remains available. See the [updated business model](docs/business/BUSINESS_MODEL.md), [financial workbook](docs/business/OvaCare_Financial_Model.xlsx), and [sustainability sensitivity](docs/BUSINESS_MODEL.md). All partner arrangements and revenue are hypothetical.
 
 OvaCare aligns with SDG 3.7 by improving access to reproductive-health information and care navigation in a familiar language. Social impact and willingness to pay remain to be validated with real users.
 

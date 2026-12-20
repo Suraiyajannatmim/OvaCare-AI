@@ -43,7 +43,7 @@ await page.route('**/functions/v1/api/preview-analysis',route=>{
   unverifiedExplanationRequests++;
   return route.fulfill({status:409,contentType:'application/json',body:'{"error":"verification_required"}'});
 });
-const click=async name=>{const target=page.getByRole('button',{name,exact:true});if(['Verified timeline','Follow-up','Health assessment','Account','Health Analytics','Subscription','Supplement Safety'].includes(name)&&!(await target.isVisible())&&await page.getByRole('button',{name:'More',exact:true}).isVisible())await page.getByRole('button',{name:'More',exact:true}).click();await target.click()};
+const click=async name=>{const target=page.getByRole('button',{name,exact:true});if(['Verified timeline','Follow-up','Health assessment','Account','Health Analytics','Subscription','Supplement Safety','Medicine check','Consultations'].includes(name)&&!(await target.isVisible())&&await page.getByRole('button',{name:'More',exact:true}).isVisible())await page.getByRole('button',{name:'More',exact:true}).click();await target.click()};
 const expandHome=async()=>{const el=page.locator('.home-details');await el.waitFor({state:'attached'});if(!(await el.getAttribute('open')!==null))await el.locator('summary').click()};
 try{
   await page.goto('http://127.0.0.1:8080/live.html');
@@ -185,6 +185,7 @@ try{
   await page.locator('.cal-day.is-period[data-date="'+date+'"]').waitFor();
   if(prior.slice(0,7)!==date.slice(0,7))await click('Previous month');
   await page.locator('.cal-day[data-date="'+prior+'"]').click();
+  await page.getByText('Quick logging & jump to month',{exact:true}).click();
   await page.getByLabel('Calendar logging mode',{exact:true}).selectOption('spotting');
   await page.locator('.cal-day[data-date="'+prior+'"]').click();
   await page.locator('.cal-day.is-spotting[data-date="'+prior+'"]').waitFor();

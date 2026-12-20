@@ -5,13 +5,13 @@ export async function handle(req:Request){
  const auth=await requireUser(req);if(auth instanceof Response)return auth;const uid=auth.user.id,db=admin();
  try{
  const b=await readJson(req,3000);const action=b.action||'state';
- if(action==='state'){const state=await billingState(uid);const {data,error}=await db.from('billing_orders').select('id,billing_cycle,amount_bdt,payment_mode,payment_method,status,created_at,paid_at').eq('user_id',uid).eq('status','paid').order('paid_at',{ascending:false}).limit(50);if(error)return fail(req,500,'history_unavailable');return json(req,{...state,history:data||[]})}
+ if(action==='state'){const state=await billingState(uid);const {data,error}=await db.from('billing_orders').select('id,plan,billing_cycle,amount_bdt,payment_mode,payment_method,status,created_at,paid_at').eq('user_id',uid).eq('status','paid').order('paid_at',{ascending:false}).limit(50);if(error)return fail(req,500,'history_unavailable');return json(req,{...state,history:data||[]})}
  let rpc='',args:any={p_user:uid};
- if(action==='checkout'){if(!['monthly','yearly'].includes(b.cycle))return fail(req,400,'invalid_cycle');rpc='billing_checkout';args.p_cycle=b.cycle}
+ if(action==='checkout'){if(!['monthly','yearly'].includes(b.cycle))return fail(req,400,'invalid_cycle');const plan=b.plan==null?'plus':b.plan;if(!['plus','care'].includes(plan))return fail(req,400,'invalid_plan');rpc='billing_checkout';args.p_cycle=b.cycle;args.p_plan=plan}
  else if(action==='simulate'){if(!UUID_RE.test(String(b.order_id))||!['bkash','nagad','card'].includes(b.method))return fail(req,400,'invalid_order');rpc='billing_simulate';args.p_order=b.order_id;args.p_method=b.method}
  else if(action==='cancel'||action==='preference'){rpc='billing_manage';args.p_action=action;args.p_cycle=b.cycle||null}
  else return fail(req,400,'invalid_action');
- const {data,error}=await db.rpc(rpc,args);if(error){const safe=['Demo checkout disabled','Plus is already active','Order expired','Order not found','Invalid billing cycle','Invalid demo method','Invalid subscription action'];return fail(req,409,'billing_action_failed',safe.includes(error.message)?error.message:'Subscription action could not be completed. Refresh and try again.')}
+ const {data,error}=await db.rpc(rpc,args);if(error){const safe=['Demo checkout disabled','Plus is already active','This plan is already active','Downgrade takes effect at renewal','Invalid plan','Order expired','Order not found','Invalid billing cycle','Invalid demo method','Invalid subscription action'];return fail(req,409,'billing_action_failed',safe.includes(error.message)?error.message:'Subscription action could not be completed. Refresh and try again.')}
  return json(req,{result:data});
  }catch{return fail(req,500,'billing_unavailable','Subscription service unavailable. Your health records remain accessible.')}
 }

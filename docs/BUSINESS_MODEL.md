@@ -1,3 +1,5 @@
+> **Superseded on 20 December 2026** by [business/BUSINESS_MODEL.md](business/BUSINESS_MODEL.md) (three tiers including Care with a monthly consultation, plus a formula-driven workbook). This file is kept for history.
+
 # OvaCare AI — Business model
 
 Prepared 14 December 2026 for Aethermind 2026. **Measured** figures come from the live system or the code. **Sourced** figures link to their source. Everything else is marked **Assumption**. There are no customer interviews, signed partnerships or clinical validation behind this document, and none is claimed.

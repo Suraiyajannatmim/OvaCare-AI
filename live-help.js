@@ -253,12 +253,12 @@ export const FEATURES = [
   },
   {
     id: 'supplements', section: 'supplements', category: 'care', icon: 'shield',
-    en: { name: 'Supplement safety', short: 'Supplement Safety', summary: 'Check known interaction cautions between your medicines and supplements before adding something new.',
-      steps: ['Open Supplement Safety (under Care).', 'Search for and select each active ingredient on the label, including those in multivitamins.', 'Press “Check selected ingredients” to see known cautions.'],
-      note: 'The check runs on your device and is not sent to an AI provider. Do not start, stop or change a prescribed medicine because of this tool. Ask your doctor or pharmacist.', keywords: 'supplement medicine interaction safety iron metformin thyroid vitamin pharmacist' },
-    bn: { name: 'সাপ্লিমেন্ট নিরাপত্তা', short: 'সাপ্লিমেন্টের নিরাপত্তা', summary: 'নতুন কিছু যোগ করার আগে আপনার ওষুধ ও সাপ্লিমেন্টের মধ্যে পরিচিত মিথস্ক্রিয়া-সতর্কতা দেখে নিন।',
-      steps: ['“সাপ্লিমেন্টের নিরাপত্তা” খুলুন (যত্ন অংশে)।', 'লেবেলে থাকা প্রতিটি সক্রিয় উপাদান খুঁজে বেছে নিন, মাল্টিভিটামিনের উপাদানসহ।', 'পরিচিত সতর্কতা দেখতে “নির্বাচিত উপাদান যাচাই করুন” চাপুন।'],
-      note: 'যাচাইটি আপনার ডিভাইসেই হয়, কোনো এআই সেবায় পাঠানো হয় না। এই টুলের ভিত্তিতে নির্ধারিত ওষুধ শুরু, বন্ধ বা পরিবর্তন করবেন না; চিকিৎসক বা ফার্মাসিস্টকে জিজ্ঞেস করুন।', keywords: 'সাপ্লিমেন্ট ওষুধ মিথস্ক্রিয়া নিরাপত্তা আয়রন ভিটামিন' },
+    en: { name: 'Medicine check', short: 'Medicine check', summary: 'Identify a medicine or supplement by brand or generic name and screen your list for known interaction cautions.',
+      steps: ['Open Medicine check (under Care).', 'Type the name on the strip or bottle, e.g. “Napa” or “Comet XR 500”. Choose the right match if asked.', 'Add everything you take. The result appears automatically: interaction, precaution, professional review or insufficient information.'],
+      note: 'An unknown name is never marked safe and is not assessed. The check runs on your device and is not sent to an AI provider. Do not start, stop or change a prescribed medicine because of this tool.', keywords: 'medicine supplement brand generic napa interaction safety iron metformin thyroid vitamin pharmacist duplicate paracetamol' },
+    bn: { name: 'ওষুধ যাচাই', short: 'ওষুধ যাচাই', summary: 'ব্র্যান্ড বা জেনেরিক নাম দিয়ে ওষুধ বা সাপ্লিমেন্ট শনাক্ত করুন এবং পরিচিত পারস্পরিক ক্রিয়ার সতর্কতা দেখুন।',
+      steps: ['“ওষুধ যাচাই” খুলুন (যত্ন অংশে)।', 'স্ট্রিপ বা বোতলের নাম লিখুন, যেমন “Napa”। প্রয়োজনে সঠিক মিলটি বেছে নিন।', 'আপনি যা খান সব যোগ করুন। ফল স্বয়ংক্রিয়ভাবে দেখাবে।'],
+      note: 'অজানা নাম কখনো নিরাপদ বলা হয় না এবং যাচাই হয় না। যাচাই আপনার ডিভাইসেই হয়। এই টুলের ভিত্তিতে নির্ধারিত ওষুধ শুরু, বন্ধ বা পরিবর্তন করবেন না।', keywords: 'ওষুধ সাপ্লিমেন্ট ব্র্যান্ড নাপা পারস্পরিক ক্রিয়া নিরাপত্তা' },
   },
   {
     id: 'visit', section: 'visit', category: 'prepare', icon: 'visit', plus: true,

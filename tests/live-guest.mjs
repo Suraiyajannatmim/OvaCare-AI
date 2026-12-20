@@ -12,6 +12,7 @@ await context.route('**/*',route=>{
  external.push(url.hostname);return route.abort();
 });
 const click=async name=>page.getByRole('button',{name,exact:true}).click();
+const openDetails=async()=>{const d=page.locator('.home-details');await d.waitFor({state:'attached'});if(await d.getAttribute('open')===null)await d.locator('summary').click()};
 try{
  await page.goto('http://127.0.0.1:8080/live.html');
  await page.getByRole('heading',{name:'Connection unavailable'}).waitFor();
@@ -19,7 +20,8 @@ try{
  await page.getByRole('heading',{name:'Welcome, Demo user'}).waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'guest home horizontal overflow');
  await page.screenshot({path:'guest-home-mobile.png',fullPage:true});
- await page.getByRole('button',{name:/Find a doctor/}).click();
+ await openDetails();
+ await page.locator('.home-tool-list').getByRole('button',{name:/Find a doctor/}).click();
  await page.getByLabel('Division',{exact:true}).selectOption('Dhaka');
  await page.getByLabel('District',{exact:true}).selectOption('Dhaka');
  await page.getByLabel('Area / upazila',{exact:true}).selectOption('uttara');
@@ -47,8 +49,8 @@ try{
  const local=await page.getByRole('link',{name:/Search Shibchar.*on Maps/}).getAttribute('href');
  assert.match(decodeURIComponent(local),/Shibchar, Madaripur district/);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'doctor search mobile overflow');
- await click('Overview');
- await page.getByRole('button',{name:/PCOS screening/}).click();
+ await click('Overview');await openDetails();
+ await page.locator('.home-tool-list').getByRole('button',{name:/PCOS screening/}).click();
  await page.getByRole('heading',{name:'PCOS screening support',exact:true}).waitFor();
  await page.getByLabel(/Are you experiencing sudden severe pelvic pain/).selectOption('no');
  await page.getByLabel(/Is pregnancy possible/).selectOption('no');
@@ -69,7 +71,7 @@ try{
  await page.getByRole('heading',{name:'চিকিৎসকের মূল্যায়ন সুপারিশ করা হচ্ছে'}).waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'screening mobile overflow');
  await page.screenshot({path:'guest-pcos-mobile.png',fullPage:true});
- await click('Overview');
+ await click('Overview');await openDetails();
  await click('Doctor Visit Summary');
  await page.getByRole('heading',{name:'Doctor Visit Summary',exact:true}).waitFor();
  assert.equal(await page.getByRole('button',{name:'Generate visit summary'}).count(),0,'Free must not generate premium summary');
@@ -81,7 +83,7 @@ try{
  await page.getByRole('heading',{name:'Demo payment successful'}).waitFor();
  await click('View active subscription');
  await page.locator('.billing-plus').getByText('Current plan',{exact:true}).waitFor();
- await click('Overview');
+ await click('Overview');await openDetails();
  await click('Doctor Visit Summary');
  await page.getByRole('checkbox',{name:'Last four recorded period dates and up to three cycle lengths'}).check();
  await page.getByRole('checkbox',{name:'Latest user-confirmed lab values, dates and printed ranges'}).check();
