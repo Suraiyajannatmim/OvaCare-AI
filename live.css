@@ -897,3 +897,62 @@ body {background:radial-gradient(ellipse at 90% 0%,#f2e7f0 0%,transparent 48%),v
 @media(prefers-reduced-motion:reduce) {
   .home-quick-action,.button,.secondary {transition:none!important;}
 }
+
+/* Small visual elements, keeping the same palette and application structure. */
+.dash-root>.dash-hero {position:relative;isolation:isolate;overflow:hidden;}
+.dash-root>.dash-hero::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;right:10%;top:50%;
+  width:164px;height:164px;transform:translateY(-50%) rotate(-19deg);
+  background:
+    radial-gradient(ellipse 26px 39px at 50% 24%,#c99bb52e 96%,transparent 100%),
+    radial-gradient(ellipse 39px 26px at 76% 50%,#c99bb52e 96%,transparent 100%),
+    radial-gradient(ellipse 26px 39px at 50% 76%,#c99bb52e 96%,transparent 100%),
+    radial-gradient(ellipse 39px 26px at 24% 50%,#c99bb52e 96%,transparent 100%),
+    radial-gradient(circle at center,#f9f0f5 0 13px,#b47f9a66 14px 15px,transparent 16px);
+}
+.dash-root>.dash-hero::after {
+  content:"";position:absolute;z-index:-1;pointer-events:none;right:-26px;top:-76px;
+  width:250px;height:250px;border:1px solid #b98aa632;border-radius:50%;
+  box-shadow:0 0 0 20px #b98aa610,0 0 0 40px #b98aa60b;
+}
+.dash-root>.dash-hero .dash-hero-copy {position:relative;z-index:1;}
+.dash-root>.dash-hero .dash-avatar {flex:none;box-shadow:0 0 0 6px #ffffff65;}
+/* The calendar motif complements the existing text status; it does not encode a new status. */
+.checkin-bar {display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;color:var(--c-ink);border:1px solid #e5d2df;}
+.checkin-bar::before {
+  content:"";display:block;width:42px;height:42px;border-radius:13px;
+  background:
+    linear-gradient(#86546e,#86546e) center 14px/18px 1.5px no-repeat,
+    radial-gradient(circle,#86546e 2px,transparent 2.5px) center 23px/8px 8px no-repeat,
+    linear-gradient(#86546e,#86546e) 14px 8px/2px 7px no-repeat,
+    linear-gradient(#86546e,#86546e) 26px 8px/2px 7px no-repeat,
+    #f0e2ec;
+  box-shadow:inset 0 0 0 1px #dbc1d2;
+}
+.checkin-bar::before {background-image:
+  linear-gradient(#86546e,#86546e),radial-gradient(circle,#86546e 2px,transparent 2.5px),
+  linear-gradient(#86546e,#86546e),linear-gradient(#86546e,#86546e),
+  linear-gradient(#86546e,#86546e),linear-gradient(#86546e,#86546e),
+  linear-gradient(#86546e,#86546e),linear-gradient(#86546e,#86546e);
+  background-size:18px 1.5px,8px 8px,2px 7px,2px 7px,20px 1.5px,20px 1.5px,1.5px 20px,1.5px 20px;
+  background-position:center 16px,center 21px,14px 8px,26px 8px,center 11px,center 30px,11px center,29px center;
+  background-repeat:no-repeat;
+}
+.checkin-bar .dash-muted {color:var(--c-muted);}
+.checkin-bar:not(.is-done)>button {background:var(--c-primary)!important;color:#fff!important;}
+/* Add a directional cue to the four actual navigation actions. */
+.home-quick-action {position:relative;}
+.home-quick-action::after {content:"";position:absolute;right:15px;top:25px;width:7px;height:7px;border-top:1.7px solid #91677f;border-right:1.7px solid #91677f;transform:rotate(45deg);pointer-events:none;}
+.home-quick-action .dash-icon {width:40px;height:40px;border-radius:12px;}
+.home-quick-action .dash-icon svg {width:22px;height:22px;}
+/* Highlight the existing real check-in day markers. */
+.weekly-days {position:relative;}
+.weekly-day-mark {position:relative;box-shadow:0 0 0 3px #fff;}
+.weekly-day.is-logged .weekly-day-mark {box-shadow:0 0 0 3px #d6e8db70;}
+@media(max-width:760px) {
+  .dash-root>.dash-hero::before {width:118px;height:118px;right:2%;opacity:.65;transform:translateY(-50%) rotate(-19deg) scale(.76);}
+  .dash-root>.dash-hero::after {width:156px;height:156px;top:-44px;right:-26px;}
+  .checkin-bar {grid-template-columns:36px minmax(0,1fr);gap:10px;}
+  .checkin-bar::before {width:42px;height:42px;transform:scale(.85);transform-origin:left center;}
+  .checkin-bar>button {grid-column:1/-1;}
+}
