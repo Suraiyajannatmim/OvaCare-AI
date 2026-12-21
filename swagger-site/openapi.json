@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "OvaCare AI API",
-    "version": "2.1.0",
-    "description": "Phase 2 API explorer for OvaCare AI. All 13 router paths and 14 HTTP operations are documented. Request and response examples use fictional test data only; a sample is not a live result. End-user routes retain live testing controls. Account deletion and internal notification dispatch are documentation-only and cannot be executed from this public explorer. Server-side authentication, consent, verification and entitlement requirements remain unchanged."
+    "version": "2.1.1",
+    "description": "Phase 2 API explorer for OvaCare AI. All 13 source-defined router paths and 14 HTTP operations are documented. 12 paths are currently deployed; the /consult route is documented from source but its production backend and database migration are pending. Request and response examples are fictional, not live results. End-user deployed routes retain live testing controls. Account deletion, internal notification dispatch, legacy preview-analysis and the pending consultation route are documentation-only and cannot be executed from this public explorer. Existing authentication, consent, verification and entitlement requirements remain unchanged."
   },
   "servers": [
     {
@@ -30,6 +30,10 @@
     {
       "name": "Restricted (documentation only)",
       "description": "Dangerous or internal operations are included for completeness. Execution is blocked in this public explorer."
+    },
+    {
+      "name": "Pending deployment (documentation only)",
+      "description": "Source-defined API route not currently exposed by the production Edge Function. This route is documented for completeness but cannot be executed in the explorer."
     }
   ],
   "security": [
@@ -1988,10 +1992,10 @@
     "/consult": {
       "post": {
         "tags": [
-          "Care services"
+          "Pending deployment (documentation only)"
         ],
-        "summary": "List consultations or available providers",
-        "description": "Read-oriented list and provider discovery only. Booking, cancellation, rescheduling and demo completion remain in the app. Demo and verified provider statuses are returned by the backend.",
+        "summary": "Consultation API — pending production deployment",
+        "description": "Source-defined consultation list and provider discovery contract. Production verification returned HTTP 404 (not_found); its Edge Function route and consultation database migration are not deployed. The request and response examples are fictional, and public execution is disabled until the production release is completed. Booking, cancellation, rescheduling and demo completion remain outside this explorer.",
         "operationId": "list_consultations_or_available_providers",
         "requestBody": {
           "required": true,
@@ -2064,6 +2068,27 @@
               }
             }
           },
+          "404": {
+            "description": "Route not deployed in production",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "observed": {
+                    "summary": "Observed production error",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "not_found"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "409": {
             "description": "Request rejected",
             "content": {
@@ -2106,7 +2131,8 @@
               }
             }
           }
-        }
+        },
+        "x-docs-only": true
       }
     },
     "/billing": {

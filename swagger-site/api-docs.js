@@ -30,7 +30,7 @@
     const path = url.pathname.slice(new URL(API).pathname.length);
     const method = String(request.method || "GET").toUpperCase();
     if (method === "GET" && path === "/status") return request;
-    if (["/account-delete","/push-dispatch","/preview-analysis"].includes(path)) throw Error("Documentation-only operation. Execution is disabled in this explorer.");
+    if (["/account-delete","/push-dispatch","/preview-analysis","/consult"].includes(path)) throw Error("Documentation-only operation. Execution is disabled in this explorer.");
     if (method !== "POST" || !["/status","/guide","/extract","/explain","/meal-plan","/health-summary","/visit-summary","/consult","/billing","/push"].includes(path)) throw Error("This method is not available in the public explorer.");
     let body = {};
     try { body = typeof request.body === "string" ? JSON.parse(request.body || "{}") : request.body || {}; } catch { throw Error("Use valid JSON."); }
