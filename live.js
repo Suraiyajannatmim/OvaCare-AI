@@ -211,6 +211,8 @@ const nativeHistory=[];
 let nativeReturning=false;
 const sharedVisitMode=location.hash.startsWith('#visit-share=');
 const demoMode=!sharedVisitMode&&new URLSearchParams(location.search).get('demo')==='1';
+const walkthroughMode=demoMode&&new URLSearchParams(location.search).get('walkthrough')==='1';
+const walkthroughQuestion='What should I discuss with my doctor about my irregular periods?';
 function demoLabComparisons(rows,from,to){
  const groups=new Map();
  for(const o of rows){if(o.kind==='finding'||!o.collection_date||o.collection_date<from||o.collection_date>to||!o.unit||o.value_numeric==null||!Number.isFinite(Number(o.value_numeric)))continue;const k=(o.test_code||String(o.test_name).toLowerCase())+'|'+o.unit;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}
@@ -219,9 +221,9 @@ function demoLabComparisons(rows,from,to){
 function createDemoWorkspace(){
  const uid='ovacare-local-demo',now=new Date().toISOString(),today=new Date(Date.now()+21600000).toISOString().slice(0,10);
  const day=offset=>new Date(Date.parse(today)+offset*86400000).toISOString().slice(0,10);
- const sampleUser={id:uid,email:'demo@example.test',user_metadata:{display_name:'Demo user'}};
+ const sampleName=walkthroughMode?'Sara':'Demo user';const sampleUser={id:uid,email:'demo@example.test',user_metadata:{display_name:sampleName}};
  const copy=x=>JSON.parse(JSON.stringify(x)),row=(id,fields)=>({id,user_id:uid,created_at:now,updated_at:now,...fields});
- const profile={id:uid,display_name:'Demo user',date_of_birth:'2001-06-15',gender_identity:'female',contact_phone:'+8801000000000',height_cm:160,weight_kg:63.5,health_concerns:['PCOS','Irregular cycle'],care_condition_codes:['pcos'],care_confirmed_codes:[],care_context:'none',care_food_style:'mixed',meal_budget:'moderate',meal_avoid:[],meal_allergy_status:'none',onboarding_completed_at:now};
+ const profile={id:uid,display_name:sampleName,date_of_birth:walkthroughMode?(Number(today.slice(0,4))-23)+'-01-01':'2001-06-15',gender_identity:'female',contact_phone:'+8801000000000',height_cm:160,weight_kg:63.5,health_concerns:['PCOS','Irregular cycle'],care_condition_codes:['pcos'],care_confirmed_codes:[],care_context:'none',care_food_style:'mixed',meal_budget:'moderate',meal_avoid:[],meal_allergy_status:'none',onboarding_completed_at:now};
  const data={profiles:[profile],user_preferences:[row('preferences',{language:'en',notify_browser:false,notify_daily_tasks:false})],daily_logs:[],cycle_periods:[],care_tasks:[row('followup',{title:'Sample gynecology follow-up',kind:'appointment',due_at:new Date(Date.now()+3*86400000).toISOString(),remind_before_minutes:1440,status:'planned'})],reports:[],report_versions:[],extracted_values:[],observations:[],verifications:[],care_daily_checks:[row('done1',{log_date:today,task_code:'breakfast',completed:true})],medication_reminders:[],medication_checkins:[],ai_conversations:[],ai_messages:[],personal_meal_plans:[],assessments:[]};
  // Fictional PCOS-like pattern for the demo: long, variable cycles with one >90-day gap.
  for(const start of [-330,-279,-226,-128,-77,-12])data.cycle_periods.push(row('period'+start,{start_date:day(start),end_date:day(start+4)}));
@@ -291,7 +293,7 @@ function createDemoWorkspace(){
    if(route==='visit-summary'){
     if(b.action==='status')return {expires_at:null};
     if(b.action!=='preview')throw Error('Guest demo supports local summary only.');
-    if(membership.plan!=='plus')throw Error('Plus is required.');
+    if(!walkthroughMode&&membership.plan!=='plus')throw Error('Plus is required.');
     const selected=['cycles','symptoms','labs','medications','evidence'].filter(k=>b.include?.[k]===true);if(!selected.length||b.consent!==true)throw Error('Select records and confirm consent.');
     const days=b.days===90?90:30,from=day(1-days),logs=data.daily_logs.filter(r=>r.log_date>=from&&r.log_date<=today),periods=data.cycle_periods.slice().sort((a,b)=>a.start_date.localeCompare(b.start_date)).slice(-4),counts=new Map();
     for(const l of logs)for(const v of new Set(l.symptoms||[]))counts.set(v,(counts.get(v)||0)+1);
@@ -300,7 +302,7 @@ function createDemoWorkspace(){
     const meds=[...new Set(data.medication_reminders.filter(m=>!m.archived_at&&m.starts_on<=today&&(!m.ends_on||m.ends_on>=today)).map(m=>m.medication_name))];
     const out={to:today,from,days,language:['en','bn','both'].includes(b.language)?b.language:'en',selected,periods:selected.includes('cycles')?periods.map(r=>({start:r.start_date,end:r.end_date})):[],intervals:selected.includes('cycles')?periods.slice(1).map((r,i)=>(Date.parse(r.start_date)-Date.parse(periods[i].start_date))/86400000):[],symptoms:selected.includes('symptoms')?[...counts].slice(0,8).map(([name,count])=>({name,count})):[],loggedDays:selected.includes('symptoms')?logs.length:undefined,labs:selected.includes('labs')?latest.slice(0,7).map(r=>({name:r.test_name,value:r.value_text,unit:r.unit,range:r.ref_text,date:r.collection_date,status:r.range_status})):[],medications:selected.includes('medications')?meds.slice(0,8):[],omitted:{symptoms:selected.includes('symptoms')?Math.max(0,counts.size-8):0,labs:selected.includes('labs')?Math.max(0,latest.length-7):0,medications:selected.includes('medications')?Math.max(0,meds.length-8):0},questions:visitQuestions};
     if(selected.includes('evidence')){const ev=buildEvidenceProfile({periods:data.cycle_periods,logs:data.daily_logs,observations:data.observations.filter(v=>valid.has(v.verification_id)),today,profile:{pregnant:data.profiles?.[0]?.care_context==='pregnancy_possible'}});out.evidence=summarizeForVisit(ev,visitQuestions);out.questions=out.evidence.questions}
-    return {summary:copy(out),hash:'local-sample'}
+    if(walkthroughMode){out.fictional_patient='Sara';out.fictional=true;}return {summary:copy(out),hash:'local-sample'}
    }
 
    if(route==='billing'){
@@ -326,9 +328,16 @@ function createDemoWorkspace(){
    }
    if(route==='guide'){
     const id=b.conversation_id||newId();if(!data.ai_conversations.some(c=>c.id===id))data.ai_conversations.push(row(id,{title:'Sample educational chat'}));
-    const answer=demoGuideAnswer(b.message,b.language);const msg={role:'assistant',content:answer.content,citations:answer.citations,context_used:[]};
+    const answer=demoGuideAnswer(b.message,b.language);const contextUsed=[];
+    if(walkthroughMode&&b.message.trim()===walkthroughQuestion&&answer.citations.length&&['cycle','symptoms','reports'].some(k=>b.share?.[k]===true)){
+     const ev=buildEvidenceProfile({periods:b.share.cycle?data.cycle_periods:[],logs:b.share.symptoms?data.daily_logs:[],observations:b.share.reports?verifiedEvidence(data).rows:[],today,profile:{}});
+     const questions=summarizeForVisit(ev,visitQuestions).questions;
+     contextUsed.push(...['cycle','symptoms','reports'].filter(k=>b.share[k]));
+     const bn=b.language==='bn';answer.content+='\n\n**'+(bn?'সারার কাল্পনিক রেকর্ড থেকে চিকিৎসকের জন্য প্রশ্ন (স্থানীয় নিয়ম)':'Questions from Sara’s fictional records (local evidence rules)')+'**\n\n'+questions.map((q,i)=>(i+1)+'. '+q[bn?1:0]).join('\n');
+    }
+    const msg={role:'assistant',content:answer.content,citations:answer.citations,context_used:contextUsed};
     // Do not store visitor-entered health questions even in demo history.
-    data.ai_messages.push(row(newId(),{conversation_id:id,...msg}));membership.usage.chat_used=Math.min(membership.usage.chat_limit,membership.usage.chat_used+1);return {conversation_id:id,message:msg,context_used:[]}
+    data.ai_messages.push(row(newId(),{conversation_id:id,...msg}));membership.usage.chat_used=Math.min(membership.usage.chat_limit,membership.usage.chat_used+1);return {conversation_id:id,message:msg,context_used:contextUsed}
    }
    if(route==='preview-analysis'||route==='explain'){
     if(route!=='explain'||!data.reports.some(r=>r.current_version_id===b.version_id&&r.status==='verified'))throw Error('Confirm the report before explaining.');
@@ -471,7 +480,14 @@ mobile.append(more,scrim,extra);nav.append(main,mobile);mobile.addEventListener(
 if(!['home','cycle','reports','guide'].includes(section))more.classList.add('more-selected');
 document.body.classList.add('live-signed-in');document.body.dataset.section=section;
 }
-async function open(id){releaseReportPreview();if(tourIsOpen())closeTour('skipped');if(!user)return login();if(recoveryMode)return recoveryScreen();if(nativeMode&&!nativeReturning&&id!==section&&sections.some(([key])=>key===section)){nativeHistory.push(section);if(nativeHistory.length>30)nativeHistory.shift()}const n=++epoch;section=id;if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);const skeleton=add(E('div',null,'live-skeleton'),...Array.from({length:3},()=>add(E('div',null,'card'),E('div',null,'skeleton-line'),E('div',null,'skeleton-line short'),E('div',null,'skeleton-line'))));skeleton.setAttribute('role','status');skeleton.setAttribute('aria-label',tr('Loading your workspace'));host.replaceChildren(skeleton);try{const p=await getProfile();if(n!==epoch||!user)return;if(!profileComplete(p)){nav.hidden=true;document.body.classList.remove('live-signed-in');document.body.dataset.section='auth';host.replaceChildren(healthProfile({...p,...(readDraft(user.email)||{})},true));return}navigation();const out=await pages[id]();if(n===epoch&&user){host.replaceChildren(out);void syncNativeReminders().catch(()=>{});if(id==='home'&&(pendingTour||shouldAutoStartTour())){pendingTour=false;setTimeout(()=>{if(n===epoch&&section==='home'&&user&&!document.querySelector('dialog[open]'))launchTour()},450)}}}catch(e){if(n===epoch){host.replaceChildren(card('Unable to load',E('p',tr('Your records are unchanged. Check your connection and try again.')),E('p',e.message,'dash-muted'),button('Try again',()=>open(id)),button('Sign out',async()=>{checked(await db.auth.signOut())})));notice(e.message,true)}}}
+const walkthroughStages=[['home','1 · Dashboard'],['assessment','2 · PCOS screening'],['cycle','3 · Cycle & symptoms'],['reports','4 · Report verification'],['guide','5 · AI Guide'],['doctors','6a · Doctor discovery'],['visit','6b · Visit summary']];
+function walkthroughBar(id){
+ const index=walkthroughStages.findIndex(([key])=>key===id),pick=select(walkthroughStages,index>=0?id:'home');pick.setAttribute('aria-label','Walkthrough stage');pick.onchange=()=>open(pick.value);
+ const next=button(index<0?'Back to dashboard':index===walkthroughStages.length-1?'Return to dashboard':'Next step →',()=>open(walkthroughStages[index<0||index===walkthroughStages.length-1?0:index+1][0]));next.className='secondary';
+ const row=add(E('div'),pick,next);row.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap';pick.style.cssText='width:auto;max-width:100%';
+ const bar=add(E('section',null,'card'),add(E('div'),E('strong','Sara’s guided demo'),E('p','Fictional records · local demonstration; no live AI or real booking.','dash-muted')),row);bar.style.cssText='margin:0 0 14px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap';return bar;
+}
+async function open(id){releaseReportPreview();if(tourIsOpen())closeTour('skipped');if(!user)return login();if(recoveryMode)return recoveryScreen();if(nativeMode&&!nativeReturning&&id!==section&&sections.some(([key])=>key===section)){nativeHistory.push(section);if(nativeHistory.length>30)nativeHistory.shift()}const n=++epoch;section=id;if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);const skeleton=add(E('div',null,'live-skeleton'),...Array.from({length:3},()=>add(E('div',null,'card'),E('div',null,'skeleton-line'),E('div',null,'skeleton-line short'),E('div',null,'skeleton-line'))));skeleton.setAttribute('role','status');skeleton.setAttribute('aria-label',tr('Loading your workspace'));host.replaceChildren(skeleton);try{const p=await getProfile();if(n!==epoch||!user)return;if(!profileComplete(p)){nav.hidden=true;document.body.classList.remove('live-signed-in');document.body.dataset.section='auth';host.replaceChildren(healthProfile({...p,...(readDraft(user.email)||{})},true));return}navigation();const out=await pages[id]();if(n===epoch&&user){host.replaceChildren(...(walkthroughMode?[walkthroughBar(id),out]:[out]));void syncNativeReminders().catch(()=>{});if(id==='home'&&(pendingTour||(!walkthroughMode&&shouldAutoStartTour()))){pendingTour=false;setTimeout(()=>{if(n===epoch&&section==='home'&&user&&!document.querySelector('dialog[open]'))launchTour()},450)}}}catch(e){if(n===epoch){host.replaceChildren(card('Unable to load',E('p',tr('Your records are unchanged. Check your connection and try again.')),E('p',e.message,'dash-muted'),button('Try again',()=>open(id)),button('Sign out',async()=>{checked(await db.auth.signOut())})));notice(e.message,true)}}}
 
 async function readDocumentLocally(file,onProgress){
   if(!file||file.size>9*1024*1024||!['application/pdf','image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose a supported document up to 9 MB.');
@@ -905,6 +921,7 @@ pages.home=async()=>{
  const memberStrip=add(E('div',null,'home-membership billing-overview'),E('strong',membership?.plan==='plus'?'OvaCare Plus':membership?'OvaCare Free':'Membership unavailable'),membership?E('small',membership.usage.chat_used+' / '+membership.usage.chat_limit+' AI messages today'):null,button(membership?.plan==='plus'?'Manage subscription':'See plans',()=>open('subscription')));const evCard=homeEvidenceCard(p,logs,periods,periodResult.ok&&logResult.ok,membership?.plan==='plus');
  more.querySelector('.home-expanded').prepend(evCard);
  const openTodayCheckin=()=>logResult.ok?openCheckIn(uid,date,daily,()=>open('home')):open('home');
+ if(demoMode&&!walkthroughMode){const link=E('a','Open Sara’s guided walkthrough','secondary doctor-link');const u=new globalThis.URL(location.href);u.searchParams.set('walkthrough','1');u.hash='home';link.href=u.href;root.append(card('Guided product demo',E('p','Start a separate fictional case with step-by-step navigation and sample visit summary.','dash-muted'),link))}
  root.append(checkInBar(uid,date,daily,logs,()=>open('home'),logResult.ok));root.append(add(E('div',null,'home-priority home-care-grid home-today'),cycleCard,nextCare));
  const qa=(label,sub,icon,go)=>{const b=add(E('button',null,'home-quick-action'),dashIcon(icon),add(E('span'),E('strong',tr(label)),E('small',tr(sub))));b.type='button';b.onclick=go;return b};
  const sos=E('a',uiLanguage==='bn'?'জরুরি? ৯৯৯-এ কল করুন':'Emergency? Call 999','home-sos');sos.href='tel:999';
@@ -1262,7 +1279,7 @@ pages.guide=async()=>{
   pending.append(dots,add(E('div',null,'guide-pending-copy'),E('strong',bn?'OvaCare উত্তর প্রস্তুত করছে…':'OvaCare is preparing your answer…'),E('small',state.pending.slow?(bn?'এতে একটু বেশি সময় লাগছে। আপনার প্রশ্ন পাঠানো হয়েছে।':'This is taking a little longer. Your question has been sent.'):(bn?'নিরাপত্তা যাচাই ও উত্তর প্রস্তুত হচ্ছে।':'Checking your question and preparing a response.'))));
   log.append(pending);
  }log.scrollTop=log.scrollHeight}
- function syncControls(){running=Boolean(state.pending);const chosen=Object.values(state.share).filter(Boolean).length;context.querySelector('summary').textContent='Data shared: '+(chosen?chosen+' categories':'none');for(const [k,c] of checks){c.checked=state.share[k]===true;c.disabled=running||state.historyOnly}msg.disabled=running||state.historyOnly;lang.disabled=running||state.historyOnly;run.disabled=running||state.historyOnly;historyPick.disabled=running;newChat.disabled=running;run.textContent=running?(uiLanguage==='bn'?'অপেক্ষা করুন…':'Please wait…'):tr('Send');run.classList.toggle('is-pending',running);run.setAttribute('aria-busy',String(running));hint.textContent=running?(uiLanguage==='bn'?'প্রশ্ন পাঠানো হয়েছে। উত্তর আসছে।':'Question sent. Waiting for the reply.'):state.historyOnly?'Saved conversation · read only. Start a new conversation to ask more.':Object.values(state.share).some(Boolean)?'Selected records will be shared with the configured AI providers when you send.':'General guidance only · no saved health records shared.'}
+ function syncControls(){running=Boolean(state.pending);const chosen=Object.values(state.share).filter(Boolean).length;context.querySelector('summary').textContent=(walkthroughMode?'Local fictional context: ':'Data shared: ')+(chosen?chosen+' categories':'none');for(const [k,c] of checks){c.checked=state.share[k]===true;c.disabled=running||state.historyOnly}msg.disabled=running||state.historyOnly;lang.disabled=running||state.historyOnly;run.disabled=running||state.historyOnly;historyPick.disabled=running;newChat.disabled=running;run.textContent=running?(uiLanguage==='bn'?'অপেক্ষা করুন…':'Please wait…'):tr('Send');run.classList.toggle('is-pending',running);run.setAttribute('aria-busy',String(running));hint.textContent=running?(uiLanguage==='bn'?'প্রশ্ন পাঠানো হয়েছে। উত্তর আসছে।':'Question sent. Waiting for the reply.'):state.historyOnly?'Saved conversation · read only. Start a new conversation to ask more.':Object.values(state.share).some(Boolean)?(demoMode?'Selected fictional record categories stay in this browser.':'Selected records will be shared with the configured AI providers when you send.'):'General guidance only · no saved health records shared.'}
  function reset(clearShare=true){conversation=null;state.messages=[];state.historyOnly=false;state.draft='';if(clearShare)state.share={};msg.value='';historyPick.value='';draw();syncControls()}
  for(const [key,title,description] of guideContextOptions){const cb=input('checkbox');cb.setAttribute('aria-label',title);checks.set(key,cb);cb.checked=state.share[key]===true;cb.onchange=()=>{const value=cb.checked;if(conversation||state.messages.length){state.messages=[];conversation=null;historyPick.value='';draw();notice('A new chat was started for your changed sharing choices. Previous chats remain in history.')}state.share[key]=value;syncControls()};shareBox.append(add(E('label',null,'guide-context-item'),cb,add(E('span'),E('strong',title),E('small',description))))}
  const context=add(E('details',null,'guide-sharing'),E('summary',tr('Data shared: none')),card('Personalize your answers',E('p',demoMode?'Guest demo answers come from matching summaries in OvaCare’s knowledge base, not live AI. Nothing is sent to an AI provider. Do not enter personal health details.':'Choose which saved records OvaCare may send to Gemini or Groq for this chat. All options are off by default. Your typed messages are always sent when you choose Send.','dash-muted'),shareBox,E('p','Name, email, phone number and raw documents are not included in these selected context blocks. Older messages may contain information you typed or previously shared. Changing sharing choices starts a new chat.','dash-muted')));
@@ -1272,7 +1289,7 @@ pages.guide=async()=>{
  const run=button('Send',async()=>{const m=msg.value.trim();if(!m)throw Error('Enter a question.');if(running||state.historyOnly||user?.id!==uid)return;{const kind=localUrgency(m);if(kind){const content=urgentNotice(kind,state.lang);state.messages.push({role:'user',content:m},{role:'assistant',content,safety_flag:'urgent'});state.draft='';msg.value='';draw();showEmergency(content,state.lang,kind);return}}const pending={slow:false};state.pending=pending;state.draft='';msg.value='';const item={role:'user',content:m};state.messages.push(item);state.refresh?.();
  const timer=setTimeout(()=>{if(state.pending===pending){pending.slow=true;state.refresh?.()}},12000);try{
   const share=Object.fromEntries(guideContextOptions.map(([k])=>[k,state.share[k]===true]));
-  for(const [k,granted] of Object.entries(share))if(granted)await insert('consents',{consent_type:'ai_guide_'+k,granted:true});
+  for(const [k,granted] of Object.entries(share))if(granted&&!demoMode)await insert('consents',{consent_type:'ai_guide_'+k,granted:true});
   if(user?.id!==uid)return;
   const result=await api('guide',{message:m,language:state.lang,conversation_id:conversation,share});
   if(user?.id!==uid||guideDraftState!==state)return;
@@ -1283,6 +1300,7 @@ pages.guide=async()=>{
  msg.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run.click()}};
  usage.className='guide-usage';
  const chat=add(E('section',null,'card guide-shell'),add(E('div',null,'guide-topbar'),add(E('div',null,'guide-toolbar'),field('Language',lang),field('Chat history',historyPick),newChat),usage),context,log,add(E('div',null,'guide-composer'),field('Your question',msg),run,hint),E('p',tr('Emergency? Severe pain, very heavy bleeding or fainting — call 999 or go to an emergency department now. Do not wait for a chat reply.'),'guide-footnote'));
+ if(walkthroughMode){const use=button('Use Sara’s sample question & records',()=>{if(running)return;reset();state.share={cycle:true,symptoms:true,reports:true};state.draft=walkthroughQuestion;msg.value=walkthroughQuestion;state.lang='en';lang.value='en';syncControls();msg.focus()});root.append(card('Ask the demonstration question',E('p','This uses selected fictional history locally. The response combines retrieved educational material with record-based questions, not live AI.','dash-muted'),use))}
  root.append(add(E('header',null,'report-heading'),add(E('div'),E('p',tr('YOUR HEALTH COMPANION'),'dash-eyebrow'),E('h2',tr('Ask OvaCare'))),visitSummaryButton()),add(E('div',null,'guide-grid guide-grid-single'),chat));state.refresh=()=>{if(user?.id!==uid||guideDraftState!==state)return;msg.value=state.draft||'';if(conversation&&!Array.from(historyPick.options).some(o=>o.value===conversation)){const option=E('option',(state.messages.find(i=>i.role==='user')?.content||'Previous conversation').slice(0,60));option.value=conversation;historyPick.append(option)}draw();syncControls()};state.refresh();return root
 };
 
@@ -1347,7 +1365,7 @@ function doctorMaps(query){return 'https://www.google.com/maps/search/?api=1&que
 async function doctorDownload(text){if(nativeMode){if(!confirm('Share this reviewed visit note outside OvaCare? The selected app may retain a copy.'))return;await nativeBridge.share({title:'OvaCare visit preparation',text});return}const url=globalThis.URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=E('a');a.href=url;a.download='OvaCare-visit-preparation-'+today()+'.txt';a.click();setTimeout(()=>globalThis.URL.revokeObjectURL(url),1000)}
 let doctorSelection=null;
 pages.doctors=async()=>{
- const uid=user.id,root=E('div',null,'doctor-root'),results=E('div',null,'doctor-results'),count=E('p','','dash-muted'),guidance=E('p','','dash-muted'),selected=doctorSelection?.uid===uid?doctorSelection:{division:'',district:'',area:'',custom:'',concern:'cycle',specialty:'',name:''};
+ const uid=user.id,root=E('div',null,'doctor-root'),results=E('div',null,'doctor-results'),count=E('p','','dash-muted'),guidance=E('p','','dash-muted'),selected=doctorSelection?.uid===uid?doctorSelection:{division:walkthroughMode?'Dhaka':'',district:walkthroughMode?'Dhaka':'',area:walkthroughMode?'uttara':'',custom:'',concern:'cycle',specialty:'',name:''};
  const division=select([['','Choose division'],...Object.keys(bdDistricts).map(k=>[k,k+' / '+bdDivisionBangla[k]])],selected.division||''),district=select([['','Choose district'],...(bdDistricts[division.value]||[]).map(d=>[d,d])],selected.district||''),area=select(districtAreaOptions(district.value),selected.area),custom=input('text',selected.custom||'','e.g. Sector 7, Agrabad or Shibchar'),concern=select(doctorConcerns.map(([id,label])=>[id,label]),selected.concern),specialty=select([['','Specialties for selected concern'],...Object.entries(doctorSpecialties)],selected.specialty),search=input('search',selected.name||'','Doctor name (optional)');
  custom.maxLength=100;search.maxLength=80;const customField=field('Area / upazila name',custom);customField.hidden=area.value!=='other';district.disabled=!division.value;area.disabled=!district.value;count.setAttribute('role','status');
  const filter=card('Find a specialist near you',E('p','Search across all 8 divisions and 64 districts of Bangladesh. Choose a district, then a neighborhood or upazila if you wish. Precise GPS is not required.','dash-muted'),add(E('div',null,'doctor-filter-grid'),field('Division',division),field('District',district),field('Area / upazila',area),customField,field('Health concern',concern),field('Specialty',specialty),field('Doctor name',search)),guidance,count);
@@ -1706,7 +1724,7 @@ function rangeBar(o){const v=Number(o.value_numeric??o.value_text),lo=Number(o.r
 function reportSteps(stage,onUnderstand=null){const root=E('div',null,'report-steps');root.setAttribute('aria-label','Report workflow');for(const [i,label] of ['Scan','Verify','Understand'].entries()){const item=add(E(i===2&&onUnderstand?'button':'div',null,'report-step'+(i===stage?' current':i<stage?' done':'')),E('span',i<stage?'✓':String(i+1)),E('strong',label));if(i===2&&onUnderstand){item.type='button';item.onclick=onUnderstand;item.setAttribute('aria-label',stage===2?'Understand report':'Understand report — verify first');}if(i===stage)item.setAttribute('aria-current','step');root.append(item)}return root}
 async function reviewReport(report,scanResult=null){
  const uid=user.id,n=++epoch;section='reports';releaseReportPreview();
- const root=E('div',null,'report-workspace');host.replaceChildren(root);
+ const root=E('div',null,'report-workspace');host.replaceChildren(...(walkthroughMode?[walkthroughBar('reports'),root]:[root]));
  const back=button('← All medical reports',()=>open('reports'));back.className='secondary report-back';
  root.append(back,add(E('header',null,'report-heading'),add(E('div'),E('p',tr('MEDICAL REPORTS'),'dash-eyebrow'),E('h2',report.title||'Medical report')),reportChip(report.status)),reportSteps(report.status==='verified'?2:1,()=>root.querySelector(report.status==='verified'?'.report-understand-card':'.report-confirm-panel')?.scrollIntoView({block:'start',behavior:'smooth'})));
  try{
@@ -1846,6 +1864,12 @@ pages.reports=async()=>{
  search.oninput=renderLibrary;filter.onchange=renderLibrary;renderLibrary();
  const pendingCount=reports.filter(r=>r.status==='needs_review').length;
  if(pendingCount){const bn=uiLanguage==='bn',review=button(bn?'যাচাই করা বাকি রিপোর্ট দেখুন':'Show reports needing review',()=>{filter.value='needs_review';search.value='';renderLibrary();library.scrollIntoView({block:'start'});filter.focus({preventScroll:true})});review.className='secondary';root.append(add(E('section',null,'report-review-queue'),add(E('div'),E('strong',bn?pendingCount+'টি রিপোর্ট যাচাই করা বাকি':pendingCount+(pendingCount===1?' report is awaiting your review':' reports are awaiting your review')),E('p',bn?'মূল রিপোর্টের সঙ্গে ফল মিলিয়ে নিন; তারপর ব্যাখ্যা ও টাইমলাইনে যোগ করা যাবে।':'Compare readings with the original before adding them to your verified timeline.','dash-muted')),review))}
+ if(walkthroughMode){const sampleReport=reports.find(r=>r.id==='hormones-new');if(sampleReport){
+  const preview=E('div',null,'report-upload-preview'),state=E('p','No personal file is uploaded. Open Sara’s synthetic document to demonstrate the scan-and-verify workflow.','dash-muted');state.setAttribute('role','status');
+  const scan=button('Load sample readings (simulated scan)',()=>reviewReport(sampleReport));scan.hidden=true;
+  const choose=button('Choose Sara’s sample report',async()=>{const v=checked(await db.from('report_versions').select('*').eq('id',sampleReport.current_version_id).single());const blob=checked(await db.storage.from('reports').download(v.storage_path));if(!root.isConnected)return;documentPreview(preview,new File([blob],'Sara-sample-hormone-panel.png',{type:v.mime_type}));state.textContent='Sample selected. The readings were prepared from this fictional document; live OCR/AI is not called.';scan.hidden=false;});
+  root.append(card('Sara’s example medical report',state,choose,preview,scan));
+ }}
  const sample=reports.find(r=>r.status==='needs_review')||reports[0];root.append(add(E('div',null,'report-review-grid'),demoMode?card('Try a sample report',E('p','Guest demo uses fictional results and local educational explanations. Personal file uploads and live AI processing are disabled.','dash-muted'),sample?button('Open sample report',()=>reviewReport(sample,null,true)):null,...[['hormones-new','Try hormone & glucose panel'],['cbc-old','Understand earlier CBC'],['xray-demo','Try written X-ray report']].map(([id,label])=>{const r=reports.find(x=>x.id===id);return r?button(uiLanguage==='bn'?({ 'hormones-new':'হরমোন ও গ্লুকোজ রিপোর্ট দেখুন','cbc-old':'আগের CBC ব্যাখ্যা দেখুন','xray-demo':'লিখিত এক্স-রে রিপোর্ট দেখুন'}[id]):label,()=>reviewReport(r)):null})):uploadCard,library));return root
 };
 
@@ -2214,6 +2238,7 @@ function visitSheet(d){
  const sheet=E('article',null,'visit-sheet');sheet.id='visit-print-sheet';
  const heading=add(E('header'),E('p','OVACARE AI'),E('h2',t('Doctor Visit Summary','চিকিৎসকের জন্য স্বাস্থ্যসারাংশ')),E('small',t('Prepared','তৈরি')+': '+d.to+' · '+t('Patient-prepared, not a diagnosis','রোগীর প্রস্তুতকৃত তথ্য, রোগনির্ণয় নয়')));
  sheet.append(heading);
+ if(d.fictional)sheet.append(E('p',t('FICTIONAL DEMONSTRATION — Sara · not a real patient record','কাল্পনিক ডেমো — সারা · বাস্তব রোগীর নথি নয়'),'dash-muted'));
  const part=(en,bn,...children)=>add(E('section',null,'visit-sheet-section'),E('h3',t(en,bn)),...children);
  if(d.selected.includes('cycles')){
   const periods=d.periods.map(p=>p.start+' – '+(p.end||unknown)).join('  |  ')||unknown;
@@ -2257,7 +2282,7 @@ pages.visit=async()=>{
  feedback.setAttribute('role','status');root.append(add(E('header',null,'report-heading'),add(E('div'),E('p',tr('VISIT PREPARATION'),'dash-eyebrow'),E('h2',tr('Doctor Visit Summary')),E('p',tr('Bring the important details to your next consultation.'),'dash-muted'))));
  const revoke=button('Revoke existing share link',async()=>{await api('visit-summary',{action:'revoke'});shareState.textContent='Previous link revoked.';const oldLink=output.querySelector('.visit-share-url');if(oldLink){oldLink.value='';oldLink.hidden=true}const copyButton=output.querySelector('.visit-copy-button');if(copyButton)copyButton.hidden=true;output.querySelector('.visit-share-qr')?.remove();notice('Share link revoked.')});revoke.className='secondary';
  if(!demoMode){try{const st=await api('visit-summary',{action:'status'});shareState.textContent=st.expires_at?'A link is active until '+new Date(st.expires_at).toLocaleString()+'.':'No active visit-summary link.'}catch{shareState.textContent='Link status unavailable.'}root.append(add(E('div',null,'card visit-share-control'),shareState,revoke))}
- if(billing?.plan!=='plus'){root.append(upgradePrompt('A consultation-ready summary with Plus','Combine selected records into a printable doctor visit summary. Your own records, essential care and the basic visit note remain free.'),button('Open free visit preparation',()=>open('doctors')));return root}
+ if(!walkthroughMode&&billing?.plan!=='plus'){root.append(upgradePrompt('A consultation-ready summary with Plus','Combine selected records into a printable doctor visit summary. Your own records, essential care and the basic visit note remain free.'),button('Open free visit preparation',()=>open('doctors')));return root}
  const checks=new Map(),options=[['cycles','Last four recorded period dates and up to three cycle lengths'],['symptoms','Logged symptoms'],['labs','Latest user-confirmed lab values, dates and printed ranges'],['medications','Active medication reminder names'],['evidence','Guideline-based observations, lab trends and missing tests (PCOS · PMOS evidence profile)']];
  const includeNotes=input('checkbox'),patientNotes=E('textarea');patientNotes.maxLength=1800;patientNotes.rows=3;
  const notesField=field('Your optional notes',patientNotes);notesField.hidden=true;
@@ -2292,6 +2317,7 @@ pages.visit=async()=>{
   add(E('label',null,'doctor-check'),includeNotes,E('span',tr('Include my notes in the local PDF'))),
   notesField,E('p',tr('Notes are included in the local PDF only.'),'dash-muted'),
   add(E('label',null,'doctor-check'),consent,E('span',tr('I consent to include only the categories selected above in this summary.'))),generate,feedback);
+ if(walkthroughMode){const sample=button('Generate Sara’s fictional visit summary',()=>{for(const c of checks.values())c.checked=true;days.value='90';lang.value='en';consent.checked=true;reset();generate.click()});root.append(card('Full walkthrough preview',E('p','Preview the Plus visit-summary feature using fictional records only. No payment or sharing link is created. The PDF includes a fictional-data label.','dash-muted'),sample))}
  root.append(prefs,output);return root
 };
 async function renderSharedVisit(){

@@ -42,5 +42,32 @@ try{
   assert.deepEqual(errors,[]);
   await ctx.close();
  }
+ // Competition presentation is a distinct fictional session, without unlocking private Free features.
+ const walk=await browser.newContext({viewport:{width:1280,height:820},serviceWorkers:'block'});
+ await walk.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ const page=await walk.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:8080/live.html?demo=1&walkthrough=1#home');
+ await page.getByRole('heading',{name:'Welcome, Sara'}).waitFor();
+ const stage=async id=>{await page.getByLabel('Walkthrough stage').selectOption(id)};
+ await stage('assessment');await page.getByRole('button',{name:'Use fictional sample answers'}).click();
+ await page.getByRole('heading',{name:'Clinical evaluation recommended'}).waitFor();
+ await stage('cycle');await page.getByRole('button',{name:'Log period',exact:true}).waitFor();
+ await stage('reports');await page.getByRole('button',{name:'Choose Sara’s sample report'}).click();
+ await page.getByRole('button',{name:'Load sample readings (simulated scan)'}).click();
+ await page.getByRole('button',{name:'Confirm all & see explanation'}).click();
+ await page.getByRole('heading',{name:'Compare with earlier confirmed results'}).waitFor();
+ await stage('guide');await page.getByRole('button',{name:'Use Sara’s sample question & records'}).click();
+ await page.getByRole('button',{name:'Send',exact:true}).click();
+ await page.getByText('Questions from Sara’s fictional records (local evidence rules)',{exact:true}).waitFor();
+ await stage('doctors');await page.locator('.doctor-result').first().waitFor();
+ await stage('visit');await page.getByRole('button',{name:'Generate Sara’s fictional visit summary'}).click();
+ const sheet=page.locator('#visit-print-sheet');await sheet.waitFor();
+ assert.match(await sheet.innerText(),/FICTIONAL DEMONSTRATION — Sara/);
+ assert.match(await sheet.innerText(),/68 ng\/dL/);
+ assert.match(await sheet.innerText(),/4\.6 mIU\/L/);
+ await page.getByRole('button',{name:'Print / Save as PDF'}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Create 24-hour share link'}).count(),0);
+ assert.deepEqual(errors,[]);
+ await walk.close();
  console.log('PASS: evidence reliability analytics on desktop English and mobile Bangla, offline-network demo, data-provenance counts and safe abstention');
 }finally{await browser.close()}
