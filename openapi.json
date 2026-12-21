@@ -1,0 +1,1564 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OvaCare AI API",
+    "version": "2.0.0",
+    "description": "Phase 2 API explorer for OvaCare AI. Live endpoints are drawn from the existing Supabase Edge Function router. Use synthetic data and a dedicated test account. Account deletion and internal dispatch are not published here. Server-side authentication, consent, verification and entitlement rules remain unchanged. This is a developer testing reference, not medical advice."
+  },
+  "servers": [
+    {
+      "url": "https://sghdlolcsnujxwchacoh.supabase.co/functions/v1/api",
+      "description": "Live Supabase Edge Function"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Platform"
+    },
+    {
+      "name": "AI Health Guide"
+    },
+    {
+      "name": "Report intelligence"
+    },
+    {
+      "name": "Care and insights"
+    },
+    {
+      "name": "Care services"
+    }
+  ],
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/status": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Check API provider status",
+        "description": "Authenticates the caller and returns provider availability. An unauthenticated request safely returns 401; no personal health records are requested.",
+        "operationId": "check_api_provider_status",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "checked_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "gemini": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "groq": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "attempts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "report_scanning": {
+                      "type": "string",
+                      "example": "ai"
+                    },
+                    "guide": {
+                      "type": "string",
+                      "example": "ai"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Request provider status",
+        "description": "Use probe=false for normal status. Live probes are rate limited and intentionally disabled in this public explorer.",
+        "operationId": "request_provider_status",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "probe": {
+                    "type": "boolean",
+                    "example": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "probe": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "checked_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "gemini": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "groq": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "attempts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "report_scanning": {
+                      "type": "string",
+                      "example": "ai"
+                    },
+                    "guide": {
+                      "type": "string",
+                      "example": "ai"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/guide": {
+      "post": {
+        "tags": [
+          "AI Health Guide"
+        ],
+        "summary": "Ask the health guide",
+        "description": "Educational guidance, not a diagnosis. Context sharing is opt-in; keep all share flags false for synthetic examples. May consume AI quota.",
+        "operationId": "ask_the_health_guide",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "example": "What is the purpose of tracking my menstrual cycle?",
+                    "maxLength": 2000
+                  },
+                  "language": {
+                    "type": "string",
+                    "example": "en",
+                    "enum": [
+                      "en",
+                      "bn",
+                      "banglish"
+                    ]
+                  },
+                  "conversation_id": {
+                    "type": "string",
+                    "example": "00000000-0000-4000-8000-000000000001",
+                    "format": "uuid",
+                    "description": "Replace with your own record ID from a dedicated test account.",
+                    "nullable": true
+                  },
+                  "share": {
+                    "type": "object",
+                    "properties": {
+                      "profile": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "reports": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "cycle": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "symptoms": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "wellness": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "medications": {
+                        "type": "boolean",
+                        "example": false
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "message": "What is the purpose of tracking my menstrual cycle?",
+                "language": "en",
+                "share": {
+                  "profile": false,
+                  "reports": false,
+                  "cycle": false,
+                  "symptoms": false,
+                  "wellness": false,
+                  "medications": false
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "conversation_id": {
+                      "type": "string",
+                      "example": "00000000-0000-4000-8000-000000000001",
+                      "format": "uuid",
+                      "description": "Replace with your own record ID from a dedicated test account.",
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "context_used": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "citations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "safety": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "grounding": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "degraded": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/extract": {
+      "post": {
+        "tags": [
+          "Report intelligence"
+        ],
+        "summary": "Extract report readings",
+        "description": "Requires your own current unverified report version, stored consent and quota. Submit only synthetic text from a test account; never upload patient documents through this explorer. Extraction is not verification.",
+        "operationId": "extract_report_readings",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version_id": {
+                    "type": "string",
+                    "example": "00000000-0000-4000-8000-000000000001",
+                    "format": "uuid",
+                    "description": "Replace with your own record ID from a dedicated test account."
+                  },
+                  "page_texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "example": "Synthetic demonstration: Hemoglobin 12.5 g/dL"
+                    },
+                    "maxItems": 20
+                  },
+                  "page_images": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "mime": {
+                          "type": "string",
+                          "example": "image/png",
+                          "enum": [
+                            "image/jpeg",
+                            "image/png",
+                            "image/webp"
+                          ]
+                        },
+                        "data": {
+                          "type": "string",
+                          "description": "Base64-encoded image bytes; omitted in examples."
+                        }
+                      },
+                      "required": [
+                        "mime",
+                        "data"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 6
+                  },
+                  "prefer": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "example": "fast"
+                  }
+                },
+                "required": [
+                  "version_id"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "version_id": "00000000-0000-4000-8000-000000000001",
+                "page_texts": [
+                  "Synthetic demonstration: Hemoglobin 12.5 g/dL"
+                ],
+                "mode": "fast"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "run_id": {
+                      "type": "string",
+                      "example": "00000000-0000-4000-8000-000000000001",
+                      "format": "uuid",
+                      "description": "Replace with your own record ID from a dedicated test account."
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "document_type": {
+                      "type": "string"
+                    },
+                    "value_count": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "uncertain_count": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "consensus": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "detected": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "attempts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/explain": {
+      "post": {
+        "tags": [
+          "Report intelligence"
+        ],
+        "summary": "Explain verified readings",
+        "description": "Requires a current verified report version. Educational explanation only. AI processing requires explicit consent and quota; with consent=false the verified library route may be used.",
+        "operationId": "explain_verified_readings",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version_id": {
+                    "type": "string",
+                    "example": "00000000-0000-4000-8000-000000000001",
+                    "format": "uuid",
+                    "description": "Replace with your own record ID from a dedicated test account."
+                  },
+                  "language": {
+                    "type": "string",
+                    "example": "en",
+                    "enum": [
+                      "en",
+                      "bn",
+                      "banglish"
+                    ]
+                  },
+                  "regenerate": {
+                    "type": "boolean",
+                    "example": false
+                  },
+                  "consent": {
+                    "type": "boolean",
+                    "example": false
+                  }
+                },
+                "required": [
+                  "version_id"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "version_id": "00000000-0000-4000-8000-000000000001",
+                "language": "en",
+                "consent": false,
+                "regenerate": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "interpretation": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "cached": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/preview-analysis": {
+      "post": {
+        "tags": [
+          "Report intelligence"
+        ],
+        "summary": "Preview-analysis verification guard",
+        "operationId": "preview_analysis_guard",
+        "deprecated": true,
+        "description": "This legacy route intentionally rejects unverified analysis. The current workflow requires verified readings and /explain.",
+        "responses": {
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Verification required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meal-plan": {
+      "post": {
+        "tags": [
+          "Care and insights"
+        ],
+        "summary": "Generate an eligible meal plan",
+        "description": "Requires an adult profile, completed food preferences, eligibility checks, consent and OvaCare Plus. A date must be today or within the next six days in Bangladesh. Do not change dietary restrictions to satisfy eligibility.",
+        "operationId": "generate_an_eligible_meal_plan",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "example": "2026-12-21",
+                    "format": "date"
+                  },
+                  "consent": {
+                    "type": "boolean",
+                    "example": true
+                  },
+                  "regenerate": {
+                    "type": "boolean",
+                    "example": false
+                  }
+                },
+                "required": [
+                  "date",
+                  "consent"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "date": "2026-12-21",
+                "consent": true,
+                "regenerate": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "meals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "profile_signature": {
+                      "type": "string"
+                    },
+                    "provider": {
+                      "type": "string"
+                    },
+                    "cached": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health-summary": {
+      "post": {
+        "tags": [
+          "Care and insights"
+        ],
+        "summary": "Read health progress summary",
+        "description": "Plus-only descriptive summary of user-owned records for 30 or 90 days; not a medical interpretation. Use a fictional test account.",
+        "operationId": "read_health_progress_summary",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "days": {
+                    "type": "integer",
+                    "enum": [
+                      30,
+                      90
+                    ],
+                    "example": 30
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "days": 30
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    },
+                    "days": {
+                      "type": "integer",
+                      "example": 30
+                    },
+                    "mood": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "logged_days": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "period_starts": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "wellness": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "completed_tasks": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "medication": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "conditions": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "comparisons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "limitations": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/visit-summary": {
+      "post": {
+        "tags": [
+          "Care and insights"
+        ],
+        "summary": "Preview or check a doctor visit summary",
+        "description": "Only preview and status actions are included in this explorer. Preview requires Plus, explicit consent and selected categories. Sharing, revocation and token-based reading stay in the application.",
+        "operationId": "preview_or_check_a_doctor_visit_summary",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "example": "preview",
+                    "enum": [
+                      "preview",
+                      "status"
+                    ]
+                  },
+                  "days": {
+                    "type": "integer",
+                    "enum": [
+                      30,
+                      90
+                    ],
+                    "example": 30
+                  },
+                  "language": {
+                    "type": "string",
+                    "example": "en",
+                    "enum": [
+                      "en",
+                      "bn",
+                      "both"
+                    ]
+                  },
+                  "include": {
+                    "type": "object",
+                    "properties": {
+                      "cycles": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "symptoms": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "labs": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "medications": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "evidence": {
+                        "type": "boolean",
+                        "example": false
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "consent": {
+                    "type": "boolean",
+                    "example": true
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "action": "preview",
+                "days": 30,
+                "language": "en",
+                "include": {
+                  "cycles": true,
+                  "symptoms": false,
+                  "labs": false,
+                  "medications": false,
+                  "evidence": false
+                },
+                "consent": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/consult": {
+      "post": {
+        "tags": [
+          "Care services"
+        ],
+        "summary": "List consultations or available providers",
+        "description": "Read-oriented list and provider discovery only. Booking, cancellation, rescheduling and demo completion remain in the app. Demo and verified provider statuses are returned by the backend.",
+        "operationId": "list_consultations_or_available_providers",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "example": "list",
+                    "enum": [
+                      "list",
+                      "providers"
+                    ]
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "action": "list"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/billing": {
+      "post": {
+        "tags": [
+          "Care services"
+        ],
+        "summary": "Read subscription status",
+        "description": "Read-only state and paid history for the authenticated test account. Checkout, simulation and subscription changes are intentionally unavailable in this explorer.",
+        "operationId": "read_subscription_status",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "example": "state",
+                    "enum": [
+                      "state"
+                    ]
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "action": "state"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/push": {
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Get notification public key",
+        "description": "Returns the browser notification public key. Subscription, disable and test delivery actions remain in the app.",
+        "operationId": "get_notification_public_key",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "example": "key",
+                    "enum": [
+                      "key"
+                    ]
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "action": "key"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "public_key": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Use only a short-lived access token from your dedicated OvaCare test account. Never enter a service-role or secret key. The token is not persisted by this page."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "not_authenticated"
+              },
+              "message": {
+                "type": "string",
+                "example": "Please sign in again."
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

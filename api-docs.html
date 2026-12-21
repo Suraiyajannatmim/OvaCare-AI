@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Interactive OpenAPI reference for the OvaCare AI Phase 2 API extension.">
+<title>OvaCare AI | API Explorer</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui.css">
+<style>
+:root{color-scheme:light;--ink:#262238;--muted:#62596e;--brand:#713f7b;--line:#e8dfeb;--bg:#f9f6fa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}.top{background:#fff;border-bottom:1px solid var(--line);padding:16px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-size:18px;letter-spacing:-.04em;font-weight:750;color:var(--brand);text-decoration:none}.top a:last-child{color:var(--brand);font-weight:650;text-decoration:none}.hero{max-width:1200px;margin:28px auto 0;padding:0 20px}.hero-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}.eyebrow{margin:0;color:var(--brand);font-weight:700;font-size:12px;letter-spacing:.07em;text-transform:uppercase}h1{margin:6px 0;font-size:clamp(28px,4vw,38px);letter-spacing:-.045em;line-height:1.18}.sub{color:var(--muted);max-width:770px}.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}.actions a,.actions button{border:1px solid #c8accd;border-radius:9px;background:#fff;color:var(--brand);font:inherit;font-weight:650;padding:10px 14px;text-decoration:none;cursor:pointer}.actions button{background:var(--brand);color:#fff;border-color:var(--brand)}.actions button:disabled{opacity:.6;cursor:wait}#health-result{white-space:pre-wrap;color:var(--muted);font-size:14px;margin-top:12px}.notice{margin:18px 0 0;padding:12px 16px;border-left:3px solid #92669d;background:#f2eaf5;color:#4e3c59;border-radius:4px 10px 10px 4px}.notice strong{display:block}.swagger-ui .topbar{display:none}.swagger-ui .info .title{color:var(--ink)}.swagger-ui .info{margin:24px 0}.swagger-ui .wrapper{max-width:1200px;padding:0 20px}.swagger-ui .scheme-container{box-shadow:none;background:transparent;padding:18px 0}.swagger-ui .btn.authorize{color:#713f7b;border-color:#713f7b}.swagger-ui .btn.authorize svg{fill:#713f7b}#load-status{max-width:1200px;margin:18px auto;padding:0 20px;color:var(--muted)}footer{max-width:1200px;margin:30px auto;padding:16px 20px;color:var(--muted);border-top:1px solid var(--line)}@media(max-width:550px){.hero{margin-top:16px}.hero-panel{padding:18px}.actions a,.actions button{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/live.html?demo=1">OvaCare AI</a><a href="/live.html?demo=1">Back to app</a></header>
+<main>
+<section class="hero" aria-label="API explorer overview">
+<div class="hero-panel">
+<p class="eyebrow">Phase 2 · API extension</p>
+<h1>OvaCare AI API Explorer</h1>
+<p class="sub">Explore the real application API with Swagger UI. View endpoint contracts, sample JSON requests, response schemas and authentication requirements.</p>
+<div class="actions"><button id="check-health" type="button">Check live API</button><a href="/openapi.json" download>Download OpenAPI JSON</a><a href="/openapi.json" target="_blank" rel="noopener">View raw specification</a></div>
+<div id="health-result" role="status" aria-live="polite">Check live API makes one unauthenticated, read-only status request.</div>
+<div class="notice"><strong>Test responsibly</strong> The API protects health information with user authentication and server-side checks. Use a dedicated fictional test account and a short-lived access token only. Never enter production patient data or service-role keys. Tokens are not persisted. Account deletion, internal dispatch, billing changes, bookings and sharing mutations are not available here. A status response of 401 without a token is expected.</div>
+</div>
+</section>
+<div id="load-status" role="status">Loading Swagger UI… If it cannot load, the OpenAPI specification remains available above.</div>
+<div id="swagger-ui"></div>
+<noscript>JavaScript is required for interactive API testing. The downloadable specification is available above.</noscript>
+</main>
+<footer>OvaCare AI · API documentation · OpenAPI 3.0.3</footer>
+<script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js" defer></script>
+<script src="/api-docs.js" defer></script>
+</body>
+</html>

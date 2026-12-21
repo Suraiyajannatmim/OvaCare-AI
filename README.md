@@ -12,6 +12,7 @@
 | Competition demo | [Open OvaCare AI](https://ovacare-ai-bd.vercel.app/live.html?demo=1) |
 | Integrated source | [live-integration](https://github.com/Suraiyajannatmim/OvaCare-AI/tree/live-integration) |
 | Public website | [OvaCare AI](https://ovacare-ai-bd.vercel.app/) |
+| Phase 2 API extension | [Swagger UI](https://ovacare-ai-bd.vercel.app/api-docs.html) · [OpenAPI JSON](https://ovacare-ai-bd.vercel.app/openapi.json) |
 | User guide | [Help Center](https://ovacare-ai-bd.vercel.app/live.html?demo=1#help) |
 | Walkthrough | [Watch the 1080p guide](https://ovacare-ai-bd.vercel.app/help/ovacare-walkthrough.mp4) |
 | User manuals | [English](https://ovacare-ai-bd.vercel.app/help/OvaCare-User-Manual-EN.pdf) · [বাংলা](https://ovacare-ai-bd.vercel.app/help/OvaCare-User-Manual-BN.pdf) |
