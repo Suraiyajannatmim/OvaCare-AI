@@ -956,3 +956,57 @@ body {background:radial-gradient(ellipse at 90% 0%,#f2e7f0 0%,transparent 48%),v
   .checkin-bar::before {width:42px;height:42px;transform:scale(.85);transform-origin:left center;}
   .checkin-bar>button {grid-column:1/-1;}
 }
+
+/* Sidebar: compact icon tiles, group dividers and a branded footer motif. */
+.app-sidebar .live-nav-item .dash-icon {
+  flex:none;background:#f4edf2;border-radius:9px;color:#74556b;
+}
+.app-sidebar .live-nav-item[aria-current=page] .dash-icon,
+.app-sidebar .live-nav-item.more-selected .dash-icon {
+  background:#fff8fc;color:#75415f;box-shadow:0 1px 3px #75415f16;
+}
+.app-sidebar .live-nav-item[data-nav-id="cycle"] .dash-icon {background:#f3e2ed;color:#854665;}
+.app-sidebar .live-nav-item[data-nav-id="reports"] .dash-icon,
+.app-sidebar .live-nav-item[data-nav-id="timeline"] .dash-icon,
+.app-sidebar .live-nav-item[data-nav-id="visit"] .dash-icon {background:#e4edf8;color:#355e8a;}
+.app-sidebar .live-nav-item[data-nav-id="guide"] .dash-icon,
+.app-sidebar .live-nav-item[data-nav-id="analytics"] .dash-icon {background:#ece5f8;color:#61438d;}
+.app-sidebar .live-nav-item[data-nav-id="consult"] .dash-icon,
+.app-sidebar .live-nav-item[data-nav-id="doctors"] .dash-icon,
+.app-sidebar .live-nav-item[data-nav-id="plan"] .dash-icon,
+.app-sidebar .live-nav-item[data-nav-id="care"] .dash-icon {background:#e2efe7;color:#376348;}
+.app-sidebar .live-nav-item[aria-current=page]:focus-visible,
+.app-sidebar .live-nav-item:focus-visible {outline:2px solid #94607f;outline-offset:-2px;}
+.app-sidebar .nav-group-label {display:flex;align-items:center;gap:9px;}
+.app-sidebar .nav-group-label::after {content:"";height:1px;flex:1;min-width:6px;background:#e9dce5;}
+@media(min-width:761px) {
+  .app-sidebar .brand {position:relative;isolation:isolate;padding:8px 5px 12px;}
+  .app-sidebar .brand::after {
+    content:"";position:absolute;z-index:-1;right:0;top:0;width:66px;height:66px;pointer-events:none;
+    background:radial-gradient(circle at 50% 21%,#c99bb524 0 13px,transparent 13.5px),
+      radial-gradient(circle at 79% 50%,#c99bb524 0 13px,transparent 13.5px),
+      radial-gradient(circle at 50% 79%,#c99bb524 0 13px,transparent 13.5px),
+      radial-gradient(circle at 21% 50%,#c99bb524 0 13px,transparent 13.5px);
+  }
+  .app-sidebar .live-shell-nav{scrollbar-width:thin;scrollbar-color:#cdb3c3 transparent;}
+  .app-sidebar .live-nav-item .dash-icon{width:29px;height:29px;}
+  .app-sidebar .live-nav-item .dash-icon svg{width:17px;height:17px;}
+  .app-sidebar .sidebar-foot {
+    position:relative;isolation:isolate;overflow:hidden;margin:0;padding:14px 12px 14px 37px;
+    background:linear-gradient(110deg,#f5eaf2,#faf5f0);border:1px solid #eadbe4;border-radius:13px;
+    color:#6b5261;line-height:1.4;
+  }
+  .app-sidebar .sidebar-foot::before {
+    content:"";position:absolute;left:11px;top:50%;transform:translateY(-50%);
+    width:19px;height:19px;background:url("favicon.svg") center/contain no-repeat;
+  }
+  .app-sidebar .sidebar-foot::after {
+    content:"";position:absolute;z-index:-1;right:-18px;bottom:-35px;width:80px;height:80px;
+    border-radius:50%;border:1px solid #c99bb533;box-shadow:0 0 0 7px #c99bb510,0 0 0 14px #c99bb50b;
+  }
+}
+@media(max-width:760px) {
+  .app-sidebar .live-nav-primary .live-nav-item .dash-icon,.app-sidebar .live-more-btn .dash-icon{background:transparent;}
+  .app-sidebar .live-nav-primary .live-nav-item[aria-current=page] .dash-icon,.app-sidebar .live-more-btn.more-selected .dash-icon{background:#fff8fc;}
+  .app-sidebar .live-nav-extra .live-nav-item .dash-icon{border-radius:7px;}
+}
