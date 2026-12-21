@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "OvaCare AI API",
-    "version": "2.0.0",
-    "description": "Phase 2 API explorer for OvaCare AI. Live endpoints are drawn from the existing Supabase Edge Function router. Use synthetic data and a dedicated test account. Account deletion and internal dispatch are not published here. Server-side authentication, consent, verification and entitlement rules remain unchanged. This is a developer testing reference, not medical advice."
+    "version": "2.1.0",
+    "description": "Phase 2 API explorer for OvaCare AI. All 13 router paths and 14 HTTP operations are documented. Request and response examples use fictional test data only; a sample is not a live result. End-user routes retain live testing controls. Account deletion and internal notification dispatch are documentation-only and cannot be executed from this public explorer. Server-side authentication, consent, verification and entitlement requirements remain unchanged."
   },
   "servers": [
     {
@@ -26,6 +26,10 @@
     },
     {
       "name": "Care services"
+    },
+    {
+      "name": "Restricted (documentation only)",
+      "description": "Dangerous or internal operations are included for completeness. Execution is blocked in this public explorer."
     }
   ],
   "security": [
@@ -79,6 +83,29 @@
                     }
                   },
                   "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example — not a live result",
+                    "value": {
+                      "checked_at": "2026-12-21T00:00:00Z",
+                      "gemini": {
+                        "configured": false,
+                        "working_model": null,
+                        "candidates": []
+                      },
+                      "groq": {
+                        "configured": false,
+                        "chat_model": null,
+                        "vision_model": null,
+                        "chat_candidates": [],
+                        "vision_candidates": []
+                      },
+                      "attempts": [],
+                      "report_scanning": "on_device_only",
+                      "guide": "unavailable"
+                    }
+                  }
                 }
               }
             }
@@ -89,6 +116,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -99,6 +137,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Example: request could not be completed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -109,6 +158,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "Example: service temporarily unavailable."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -179,6 +239,29 @@
                     }
                   },
                   "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example — not a live result",
+                    "value": {
+                      "checked_at": "2026-12-21T00:00:00Z",
+                      "gemini": {
+                        "configured": false,
+                        "working_model": null,
+                        "candidates": []
+                      },
+                      "groq": {
+                        "configured": false,
+                        "chat_model": null,
+                        "vision_model": null,
+                        "chat_candidates": [],
+                        "vision_candidates": []
+                      },
+                      "attempts": [],
+                      "report_scanning": "on_device_only",
+                      "guide": "unavailable"
+                    }
+                  }
                 }
               }
             }
@@ -189,6 +272,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -199,6 +293,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "quota_exceeded",
+                        "message": "Example: daily limit reached."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -209,6 +314,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Example: request could not be completed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -219,6 +335,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "Example: service temporarily unavailable."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -359,6 +486,24 @@
                     }
                   },
                   "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example — not a live result",
+                    "value": {
+                      "conversation_id": "00000000-0000-4000-8000-000000000001",
+                      "message": {
+                        "role": "assistant",
+                        "content": "This fictional response illustrates a health-guide message."
+                      },
+                      "context_used": [],
+                      "citations": [],
+                      "grounding": {
+                        "kb_version": "demo",
+                        "retrieved": []
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -369,6 +514,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Example: request validation failed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -379,6 +535,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -389,6 +556,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "consent_required",
+                        "message": "Example: required consent or entitlement missing."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -399,6 +577,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "verification_required",
+                        "message": "Example: current state does not permit this operation."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -409,6 +598,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "quota_exceeded",
+                        "message": "Example: daily limit reached."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -419,6 +619,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Example: request could not be completed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -429,6 +640,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "Example: service temporarily unavailable."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -569,6 +791,31 @@
                     }
                   },
                   "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example — not a live result",
+                    "value": {
+                      "run_id": "00000000-0000-4000-8000-000000000001",
+                      "method": "demo",
+                      "model": "fictional",
+                      "document_type": "lab",
+                      "value_count": 1,
+                      "uncertain_count": 0,
+                      "consensus": {},
+                      "warnings": [
+                        "Synthetic example only"
+                      ],
+                      "detected": {
+                        "lab_name": "Example Lab",
+                        "collection_date": "2026-12-01",
+                        "report_date": "2026-12-01",
+                        "category": "lab",
+                        "date_needs_confirmation": false
+                      },
+                      "attempts": []
+                    }
+                  }
                 }
               }
             }
@@ -579,6 +826,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Example: request validation failed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -589,6 +847,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -599,6 +868,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "consent_required",
+                        "message": "Example: required consent or entitlement missing."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -609,6 +889,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Example: record not found."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -619,6 +910,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "verification_required",
+                        "message": "Example: current state does not permit this operation."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -629,6 +931,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "payload_too_large",
+                        "message": "Example: request too large."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -639,6 +952,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "invalid_input",
+                        "message": "Example: request could not be processed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -649,6 +973,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "quota_exceeded",
+                        "message": "Example: daily limit reached."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -659,6 +994,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Example: request could not be completed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -669,6 +1015,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "extraction_failed",
+                        "message": "Example: extraction provider failed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -679,6 +1036,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "Example: service temporarily unavailable."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -757,6 +1125,17 @@
                     }
                   },
                   "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example — not a live result",
+                    "value": {
+                      "interpretation": {
+                        "summary": "Fictional example only. This is not a medical interpretation."
+                      },
+                      "cached": false
+                    }
+                  }
                 }
               }
             }
@@ -767,6 +1146,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Example: request validation failed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -777,6 +1167,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -787,6 +1188,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Example: record not found."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -797,6 +1209,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "verification_required",
+                        "message": "Example: current state does not permit this operation."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -807,6 +1230,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "payload_too_large",
+                        "message": "Example: request too large."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -817,6 +1251,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Example: request could not be completed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -840,6 +1285,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -850,6 +1306,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "method_not_allowed",
+                        "message": "Example: method not permitted."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -860,6 +1327,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "verification_required",
+                        "message": "Example: current state does not permit this operation."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -937,6 +1415,17 @@
                     }
                   },
                   "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example — not a live result",
+                    "value": {
+                      "meals": [],
+                      "profile_signature": "demo-signature",
+                      "provider": "fictional",
+                      "cached": false
+                    }
+                  }
                 }
               }
             }
@@ -947,6 +1436,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Example: request validation failed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -957,6 +1457,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -967,6 +1478,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "consent_required",
+                        "message": "Example: required consent or entitlement missing."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -977,6 +1499,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Example: record not found."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -987,6 +1520,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "invalid_input",
+                        "message": "Example: request could not be processed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -997,6 +1541,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "quota_exceeded",
+                        "message": "Example: daily limit reached."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1007,6 +1562,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Example: request could not be completed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1104,6 +1670,28 @@
                     }
                   },
                   "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example — not a live result",
+                    "value": {
+                      "from": "2026-11-22",
+                      "to": "2026-12-21",
+                      "days": 30,
+                      "mood": {},
+                      "logged_days": 0,
+                      "period_starts": 0,
+                      "wellness": {},
+                      "completed_tasks": 0,
+                      "medication": {
+                        "taken": 0,
+                        "skipped": 0
+                      },
+                      "conditions": {},
+                      "comparisons": [],
+                      "limitations": "Fictional example only; no health records."
+                    }
+                  }
                 }
               }
             }
@@ -1114,6 +1702,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1124,6 +1723,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "consent_required",
+                        "message": "Example: required consent or entitlement missing."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1134,6 +1744,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Example: request could not be completed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1241,6 +1862,17 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example — not a live result",
+                    "value": {
+                      "summary": {
+                        "note": "Fictional summary example; no patient records."
+                      },
+                      "hash": "demo-hash-not-valid"
+                    }
+                  }
                 }
               }
             }
@@ -1251,6 +1883,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Example: request validation failed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1261,6 +1904,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1271,6 +1925,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "consent_required",
+                        "message": "Example: required consent or entitlement missing."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1281,6 +1946,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "verification_required",
+                        "message": "Example: current state does not permit this operation."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1291,6 +1967,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "Example: service temporarily unavailable."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1341,6 +2028,17 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example — not a live result",
+                    "value": {
+                      "consultations": [],
+                      "billing": {
+                        "plan": "free"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1351,6 +2049,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1361,6 +2070,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "verification_required",
+                        "message": "Example: current state does not permit this operation."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1371,6 +2091,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Example: request could not be completed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1420,6 +2151,15 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example — not a live result",
+                    "value": {
+                      "plan": "free",
+                      "history": []
+                    }
+                  }
                 }
               }
             }
@@ -1430,6 +2170,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1440,6 +2191,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Example: request could not be completed."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1494,6 +2256,14 @@
                     }
                   },
                   "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example — not a live result",
+                    "value": {
+                      "public_key": "DEMO_PUBLIC_KEY_NOT_VALID"
+                    }
+                  }
                 }
               }
             }
@@ -1504,6 +2274,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1514,6 +2295,287 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Illustrative error response",
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Example: request could not be completed."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account-delete": {
+      "post": {
+        "tags": [
+          "Restricted (documentation only)"
+        ],
+        "summary": "Account deletion — documentation only",
+        "operationId": "account_delete_documentation_only",
+        "x-docs-only": true,
+        "description": "Permanent account deletion. Requires an authenticated user, recent verification and explicit confirmation within the application. Do not attempt this operation here; the Swagger request guard rejects execution. The example is deliberately invalid and is not a real confirmation.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirm": {
+                    "type": "string",
+                    "description": "Explicit confirmation handled by the application; the dummy value shown is deliberately invalid."
+                  }
+                },
+                "required": [
+                  "confirm"
+                ]
+              },
+              "example": {
+                "confirm": "DEMO_ONLY"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Illustrative success contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example",
+                    "value": {
+                      "deleted": true,
+                      "files_removed": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Confirmation required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example",
+                    "value": {
+                      "error": {
+                        "code": "confirmation_required",
+                        "message": "Confirmation required."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recent authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example",
+                    "value": {
+                      "error": {
+                        "code": "recent_login_required",
+                        "message": "Recent authentication required."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cleanup not complete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example",
+                    "value": {
+                      "error": {
+                        "code": "files_remaining",
+                        "message": "Records remain."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Deletion service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example",
+                    "value": {
+                      "error": {
+                        "code": "account_delete_failed",
+                        "message": "Example: deletion could not be completed."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/push-dispatch": {
+      "post": {
+        "tags": [
+          "Restricted (documentation only)"
+        ],
+        "summary": "Dispatch notifications — internal documentation only",
+        "operationId": "dispatch_notifications_documentation_only",
+        "x-docs-only": true,
+        "security": [
+          {
+            "InternalWorker": []
+          }
+        ],
+        "description": "Internal notification scheduler operation, not an end-user API. A server-only worker credential is required; no example credential is supplied. Execution from this explorer is blocked.",
+        "responses": {
+          "200": {
+            "description": "Illustrative dispatch counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example",
+                    "value": {
+                      "claimed": 0,
+                      "accepted": 0,
+                      "failed": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Internal authorization required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example",
+                    "value": {
+                      "error": {
+                        "code": "not_authenticated",
+                        "message": "Internal authorization required."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Invalid method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example",
+                    "value": {
+                      "error": {
+                        "code": "method_not_allowed",
+                        "message": "Method not allowed."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Dispatch failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "synthetic": {
+                    "summary": "Fictional response example",
+                    "value": {
+                      "error": {
+                        "code": "dispatch_failed",
+                        "message": "Example: dispatch could not complete."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1529,6 +2591,12 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "description": "Use only a short-lived access token from your dedicated OvaCare test account. Never enter a service-role or secret key. The token is not persisted by this page."
+      },
+      "InternalWorker": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-reminder-worker",
+        "description": "Internal scheduler credential. DOCUMENTATION ONLY. Never enter server credentials into this explorer."
       }
     },
     "schemas": {
